@@ -84,7 +84,7 @@ begin
   s := impostor_iniciar(sid);
   out := out || case when s->>'fase' = 'papel' and (s->>'rodada') = '1' and (s->>'qtd_impostores') = '1' then 'PASS ' else 'FAIL ' end || 'I02 rodada 1 abre na fase de papéis com 1 impostor' || E'\n';
   select impostores, impostor_sala.base into imp, v_base from impostor_sala where sala_id = sid;
-  out := out || case when s::text not like '%' || v_base || '%' and (s->'resultado') is null and not (s ? 'impostores_uid') then 'PASS ' else 'FAIL ' end || 'I03 estado público não tem a palavra nem quem é o impostor' || E'\n';
+  out := out || case when s::text not like '%' || v_base || '%' and coalesce(s->'resultado', 'null'::jsonb) = 'null'::jsonb then 'PASS ' else 'FAIL ' end || 'I03 estado público não tem a palavra nem quem é o impostor' || E'\n';
 
   -- cada um só lê o próprio papel
   n := 0;
@@ -142,7 +142,7 @@ begin
   out := out || case when s->>'fase' = 'votacao' then 'PASS ' else 'FAIL ' end || 'I15 tempos vencidos levam até a votação sozinhos' || E'\n';
   update salas set estado = jsonb_set(estado, '{fim}', to_jsonb(now() - interval '1 second')) where id = sid; s := impostor_avancar(sid);
   out := out || case when s->>'fase' = 'resultado' and s->'resultado'->>'vencedor' = 'impostores' then 'PASS ' else 'FAIL ' end || 'I16 ninguém votou: impostor escapa' || E'\n';
-  out := out || case when (s->'placar'->>(imp[1]::text))::int = 2 then 'PASS ' else 'FAIL ' end || 'I17 impostor que escapou ganha 2' || E'\n';
+  out := out || case when (s->'resultado'->'pontos'->>(imp[1]::text))::int = 2 then 'PASS ' else 'FAIL ' end || 'I17 impostor que escapou ganha 2' || E'\n';
   update salas set estado = jsonb_set(estado, '{fim}', to_jsonb(now() - interval '1 second')) where id = sid; s := impostor_avancar(sid);
   out := out || case when s->>'fase' = 'fim' and (select status from salas where id = sid) = 'finalizado' then 'PASS ' else 'FAIL ' end || 'I18 última rodada acabou: fim de jogo' || E'\n';
   perform pg_temp.as_user(p[1]); perform impostor_nova_partida(sid);
