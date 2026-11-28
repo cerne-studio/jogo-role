@@ -17,7 +17,7 @@ declare
   rm int; i int; k int; j int; steps int;
   users uuid[]; sid uuid; code text; rr jsonb; est jsonb; st text; fase text; vez text; esc text;
   host uuid; troll uuid; spy uuid; sleeper uuid; spammer uuid; resp uuid; chooser uuid; guesser uuid;
-  pick text; priv jsonb; carta jsonb; txt text; teams jsonb; troll_ok boolean;
+  pick text; priv jsonb; txt text; teams jsonb; troll_ok boolean;
   out text := ''; unexpected int := 0; leaks int := 0; spyreads int := 0; finished int := 0; stuck int := 0;
   nomes_ok int := 0; turnos_tot int := 0; spam_ok int := 0; expirados int := 0; palpites int := 0; desenhos int := 0;
   maxsteps int := 900;
