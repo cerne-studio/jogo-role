@@ -9,7 +9,7 @@ do $$
 declare
   p uuid[] := array(select gen_random_uuid() from generate_series(1, 6));
   out text := ''; sid uuid; code text; rr jsonb; s jsonb; k int; n int; i int; txt text;
-  resp numeric; certo numeric; imp uuid[]; pego uuid; base text; priv record; r jsonb; antes jsonb;
+  resp numeric; certo numeric; imp uuid[]; pego uuid; v_base text; priv record; r jsonb; antes jsonb;
   esp uuid := gen_random_uuid();
 begin
   -- ================= PALPITE =================
@@ -83,8 +83,8 @@ begin
   perform pg_temp.as_user(p[1]);
   s := impostor_iniciar(sid);
   out := out || case when s->>'fase' = 'papel' and (s->>'rodada') = '1' and (s->>'qtd_impostores') = '1' then 'PASS ' else 'FAIL ' end || 'I02 rodada 1 abre na fase de papéis com 1 impostor' || E'\n';
-  select impostores, base into imp, base from impostor_sala where sala_id = sid;
-  out := out || case when s::text not like '%' || base || '%' and (s->'resultado') is null and not (s ? 'impostores_uid') then 'PASS ' else 'FAIL ' end || 'I03 estado público não tem a palavra nem quem é o impostor' || E'\n';
+  select impostores, impostor_sala.base into imp, v_base from impostor_sala where sala_id = sid;
+  out := out || case when s::text not like '%' || v_base || '%' and (s->'resultado') is null and not (s ? 'impostores_uid') then 'PASS ' else 'FAIL ' end || 'I03 estado público não tem a palavra nem quem é o impostor' || E'\n';
 
   -- cada um só lê o próprio papel
   n := 0;
@@ -123,12 +123,12 @@ begin
   out := out || case when s->>'fase' = 'chute' and (s->>'pego')::uuid = imp[1] then 'PASS ' else 'FAIL ' end || 'I10 todos votaram: impostor pego vai pro chute da palavra' || E'\n';
   pego := imp[1];
   perform pg_temp.as_user(case when p[1] = pego then p[2] else p[1] end);
-  begin perform impostor_chutar(sid, base); out := out || 'FAIL I11 inocente chutou' || E'\n';
+  begin perform impostor_chutar(sid, v_base); out := out || 'FAIL I11 inocente chutou' || E'\n';
   exception when others then out := out || case when sqlerrm like '%so o impostor pego%' then 'PASS ' else 'FAIL ' end || 'I11 só o impostor pego chuta' || E'\n'; end;
   perform pg_temp.as_user(pego);
   s := impostor_chutar(sid, 'palavra-errada-qualquer');
   r := s->'resultado';
-  out := out || case when s->>'fase' = 'resultado' and r->>'vencedor' = 'grupo' and r->>'palavra_base' = base then 'PASS ' else 'FAIL ' end || 'I12 chute errado: grupo vence e a palavra é revelada' || E'\n';
+  out := out || case when s->>'fase' = 'resultado' and r->>'vencedor' = 'grupo' and r->>'palavra_base' = v_base then 'PASS ' else 'FAIL ' end || 'I12 chute errado: grupo vence e a palavra é revelada' || E'\n';
   n := 0; for i in 1..5 loop if p[i] <> pego then n := n + (s->'placar'->>(p[i]::text))::int; end if; end loop;
   out := out || case when n = 8 and (s->'placar'->>(pego::text))::int = 0 then 'PASS ' else 'FAIL ' end || 'I13 grupo vence: inocentes +1 e +1 por ter votado certo (8 no total, impostor 0) [' || n || ']' || E'\n';
 
@@ -136,7 +136,7 @@ begin
   update salas set estado = jsonb_set(estado, '{fim}', to_jsonb(now() - interval '1 second')) where id = sid;
   perform pg_temp.as_user(p[3]); s := impostor_avancar(sid);
   out := out || case when s->>'fase' = 'papel' and (s->>'rodada') = '2' then 'PASS ' else 'FAIL ' end || 'I14 resultado vencido: abre a rodada 2' || E'\n';
-  select impostores, base into imp, base from impostor_sala where sala_id = sid;
+  select impostores, impostor_sala.base into imp, v_base from impostor_sala where sala_id = sid;
   update salas set estado = jsonb_set(estado, '{fim}', to_jsonb(now() - interval '1 second')) where id = sid; s := impostor_avancar(sid);  -- papel -> discussão
   update salas set estado = jsonb_set(estado, '{fim}', to_jsonb(now() - interval '1 second')) where id = sid; s := impostor_avancar(sid);  -- discussão -> votação
   out := out || case when s->>'fase' = 'votacao' then 'PASS ' else 'FAIL ' end || 'I15 tempos vencidos levam até a votação sozinhos' || E'\n';
