@@ -46,11 +46,11 @@ function Botao({ onClick, children, disabled, cor = 'accent', pequeno }) {
   )
 }
 
-function useAcao() {
+function useAcao(concorrente = false) {
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState('')
   async function rodar(fn, args) {
-    if (ocupado) return null
+    if (ocupado && !concorrente) return null
     setOcupado(true)
     setErro('')
     const { data, error } = await supabase.rpc(fn, args)
@@ -149,7 +149,7 @@ function Selecao({ salaId, est, jogadores, userId, restante }) {
 function Revelacao({ salaId, est, jogadores, userId, restante }) {
   const { ocupado, erro, rodar } = useAcao()
   const souResp = est.responsavel === userId
-  const { carta } = useCartaPrivada(souResp, est.turno, est.fase)
+  const { carta } = useCartaPrivada(salaId, souResp, est.turno, est.fase)
   const m = MODS[est.carta.modalidade]
 
   return (
@@ -206,10 +206,10 @@ function Revelacao({ salaId, est, jogadores, userId, restante }) {
 
 // ------------------------------------------------------------------ RODADA
 function Rodada({ salaId, est, jogadores, userId, restante }) {
-  const { ocupado, erro, rodar } = useAcao()
+  const { ocupado, erro, rodar } = useAcao(true)
   const minhaEq = equipeDe(est, userId)
   const souResp = est.responsavel === userId
-  const { carta, acertos, setAcertos, proibidaDita, setProibidaDita } = useCartaPrivada(souResp, est.turno, est.fase)
+  const { carta, acertos, setAcertos, proibidaDita, setProibidaDita } = useCartaPrivada(salaId, souResp, est.turno, est.fase)
   const m = MODS[est.carta.modalidade]
   const desenhar = est.carta.modalidade === 'desenhar'
   const proibidaOn = est.regras?.proibida !== false
@@ -252,7 +252,6 @@ function Rodada({ salaId, est, jogadores, userId, restante }) {
               return (
                 <li key={i}>
                   <button
-                    disabled={ocupado}
                     onClick={() => alternar(i)}
                     className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm font-semibold transition ${
                       certa ? 'border-success bg-success/15 text-success' : 'border-border bg-surface text-primary'
@@ -269,7 +268,6 @@ function Rodada({ salaId, est, jogadores, userId, restante }) {
           </ol>
           {proibidaOn && carta && (
             <button
-              disabled={ocupado}
               onClick={proibida}
               className={`mt-2 flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left text-sm font-semibold ${
                 proibidaDita ? 'border-danger bg-danger text-white' : 'border-danger/50 bg-danger/10 text-danger'

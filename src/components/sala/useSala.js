@@ -16,18 +16,22 @@ export default function useSala(salaId) {
         supabase.from('sala_jogadores').select('*').eq('sala_id', salaId).order('entrou_em'),
       ])
       if (cancelado) return
-      setSala(salaData ?? null)
-      setJogadores(jogadoresData ?? [])
+      // falha de rede não pode apagar o que já está na tela
+      if (salaData) setSala(salaData)
+      if (jogadoresData) setJogadores(jogadoresData)
     }
 
     // Rede de segurança: o realtime pode cair em silêncio (celular dormindo, wifi trocando). Sem isso a tela
     // fica presa na rodada antiga ("Abrindo a próxima rodada...") até recarregar. Busca de novo a cada 3 s
     // e sempre que a aba volta a ficar visível.
     async function atualizarSala() {
-      const { data } = await supabase.from('salas').select('*').eq('id', salaId).single()
-      if (!cancelado && data) {
-        setSala((atual) => (atual && Date.parse(atual.atualizada_em) >= Date.parse(data.atualizada_em) ? atual : data))
-      }
+      const [{ data }, { data: jogs }] = await Promise.all([
+        supabase.from('salas').select('*').eq('id', salaId).single(),
+        supabase.from('sala_jogadores').select('*').eq('sala_id', salaId).order('entrou_em'),
+      ])
+      if (cancelado) return
+      if (data) setSala((atual) => (atual && Date.parse(atual.atualizada_em) > Date.parse(data.atualizada_em) ? atual : data))
+      if (jogs) setJogadores(jogs)
     }
     const intervalo = setInterval(atualizarSala, 3000)
     const aoVoltar = () => {

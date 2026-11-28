@@ -39,6 +39,10 @@ export default function CriarOuEntrarSala({ jogo, capa, onEntrou, onExit }) {
       setErro(error.message)
       return
     }
+    if (data.jogo !== jogo) {
+      setErro('Esse código é de outro jogo. Volte e escolha o jogo certo na tela inicial.')
+      return
+    }
     salvarSalaAtiva(jogo, { codigo: data.codigo, nome: nomeLimpo })
     onEntrou({ salaId: data.sala_id, codigo: data.codigo })
   }

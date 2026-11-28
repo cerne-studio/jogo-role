@@ -113,13 +113,13 @@ export function useHostAusente(salaId, hostId, souHost, offset) {
 }
 
 // A carta completa do responsável (a única cópia que sai do servidor). Só ele consegue ler esta linha.
-export function useCartaPrivada(ativo, turno, fase) {
+export function useCartaPrivada(salaId, ativo, turno, fase) {
   const [carta, setCarta] = useState(null)
   const [acertos, setAcertos] = useState([])
   const [proibidaDita, setProibidaDita] = useState(false)
 
   async function recarregar() {
-    const { data } = await supabase.from('hint_privado').select('turno,carta,acertos,proibida_dita').maybeSingle()
+    const { data } = await supabase.from('hint_privado').select('turno,carta,acertos,proibida_dita').eq('sala_id', salaId).maybeSingle()
     if (data && data.turno === turno) {
       setCarta(data.carta)
       setAcertos(data.acertos ?? [])
