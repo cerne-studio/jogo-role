@@ -178,7 +178,7 @@ begin
   if not found or v_s.jogo <> 'palpite' then raise exception 'sala nao encontrada'; end if;
   if v_s.host_id is distinct from auth.uid() then raise exception 'so o host muda a configuracao'; end if;
   if v_s.status <> 'lobby' then raise exception 'a partida ja comecou'; end if;
-  if p_total < 3 or p_total > 30 then raise exception 'escolha de 3 a 30 perguntas'; end if;
+  if p_total < 1 or p_total > 30 then raise exception 'escolha de 1 a 30 perguntas'; end if;
   if p_tempo not in (30, 45, 60, 90) then raise exception 'o tempo vai de 30 a 90 segundos'; end if;
   update salas set estado = estado || jsonb_build_object('config', jsonb_build_object('total', p_total, 'tempo', p_tempo)), atualizada_em = now() where id = p_sala_id;
   return (select estado from salas where id = p_sala_id);
@@ -236,7 +236,7 @@ begin
   if v_n < 2 then raise exception 'precisa de pelo menos 2 jogadores'; end if;
   v_cfg := coalesce(v_s.estado->'config', jsonb_build_object('total', 10, 'tempo', 45));
   v_fila := array(select id from palpite_perguntas order by random() limit (v_cfg->>'total')::int);
-  if cardinality(v_fila) < 3 then raise exception 'o banco de perguntas esta vazio'; end if;
+  if cardinality(v_fila) < 1 then raise exception 'o banco de perguntas esta vazio'; end if;
 
   insert into palpite_sala (sala_id, fila, ptr, atual) values (p_sala_id, v_fila, 0, null)
   on conflict (sala_id) do update set fila = excluded.fila, ptr = 0, atual = null;

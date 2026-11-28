@@ -15,6 +15,8 @@ const NOMES_JOGO = {
   themind: 'The Mind',
   respostas: 'Respostas sem Perguntas',
   draft: 'Draft FC',
+  palpite: 'Palpite',
+  impostor: 'Impostor',
 }
 
 const nomeDe = (jogs, id) => jogs.find((j) => j.user_id === id)?.nome ?? '...'
@@ -228,11 +230,19 @@ function TvGenerico({ dados }) {
       .map((k) => est.reveladas[k])
       .join(' · ')
   }
+  if (dados.jogo === 'palpite' && est.pergunta) {
+    destaque = est.fase === 'revelacao' && est.resultado ? `${est.pergunta}
+= ${new Intl.NumberFormat('pt-BR').format(est.resultado.resposta)} ${est.resultado.unidade}` : est.pergunta
+  }
+  if (dados.jogo === 'impostor' && est.fase) {
+    const t = { papel: 'Cada um olhando o seu papel...', discussao: 'Conversem! Quem é o impostor?', votacao: 'Hora de votar!', chute: 'O impostor foi pego e tem uma última chance...', resultado: est.resultado?.vencedor === 'grupo' ? 'O grupo venceu!' : 'Os impostores venceram!' }
+    destaque = t[est.fase] ?? null
+  }
   if (dados.jogo === 'themind') destaque = `Rodada ${est.rodada ?? 1} · vidas ${est.vidas ?? '-'} · shurikens ${est.shurikens ?? '-'}`
 
   return (
     <div className="flex flex-1 flex-col gap-10 px-16 pb-12">
-      {destaque && <p className="rounded-3xl border border-border-strong bg-elevated p-10 text-center text-6xl font-bold leading-tight">{destaque}</p>}
+      {destaque && <p className="whitespace-pre-line rounded-3xl border border-border-strong bg-elevated p-10 text-center text-6xl font-bold leading-tight">{destaque}</p>}
       {est.vez && typeof est.vez === 'string' && est.vez.length > 20 && <p className="text-center text-4xl text-secondary">Vez de {nomeDe(jogs, est.vez)}</p>}
       {ranking ? (
         <ul className="mx-auto grid w-full max-w-5xl gap-4">

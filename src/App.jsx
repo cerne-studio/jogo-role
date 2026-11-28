@@ -21,6 +21,8 @@ const JOGOS_CELULARES = {
   draft: lazy(() => import('./components/futebol/draft/DraftGame.jsx')),
   respostas: lazy(() => import('./components/respostas/RespostasGame.jsx')),
   hint: lazy(() => import('./components/hint/HintGame.jsx')),
+  palpite: lazy(() => import('./components/palpite/PalpiteOnline.jsx')),
+  impostor: lazy(() => import('./components/impostor/ImpostorOnline.jsx')),
 }
 const NbaCarreira = lazy(() => import('./components/nba/NbaCarreira.jsx'))
 const TvView = lazy(() => import('./components/tv/TvView.jsx'))
@@ -90,7 +92,8 @@ export default function App() {
 
   if (screen === 'home') return <Home onSelectGame={abrir} />
 
-  const Jogo = selectedGame && (JOGOS_CELULARES[selectedGame.id] ?? JOGOS_PASSA[selectedGame.id])
+  const chaveOnline = selectedGame && (selectedGame.jogoOnline ?? selectedGame.id)
+  const Jogo = selectedGame && (JOGOS_CELULARES[chaveOnline] ?? JOGOS_PASSA[selectedGame.id])
 
   return (
     <Suspense fallback={<Carregando />}>
@@ -111,7 +114,7 @@ export default function App() {
         />
       )}
 
-      {screen === 'game' && Jogo && (JOGOS_CELULARES[selectedGame.id] ? <Jogo onBack={goHome} /> : <Jogo players={players} onBack={goHome} />)}
+      {screen === 'game' && Jogo && (JOGOS_CELULARES[chaveOnline] ? <Jogo onBack={goHome} /> : <Jogo players={players} onBack={goHome} />)}
     </Suspense>
   )
 }
