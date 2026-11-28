@@ -16,7 +16,7 @@ export const wordBank = [
   par('Comida', 'Moqueca', 'Bobó de camarão'), par('Comida', 'Esfiha', 'Quibe'), par('Comida', 'Taco', 'Burrito'),
   par('Comida', 'Pudim', 'Mousse'), par('Comida', 'Acarajé', 'Abará'), par('Comida', 'Panetone', 'Chocotone'),
   // Bebidas
-  par('Bebidas', 'Cerveja', 'Chopp'), par('Bebidas', 'Café', 'Chá'), par('Bebidas', 'Caipirinha', 'Mojito'),
+  par('Bebidas', 'Café', 'Chá'), par('Bebidas', 'Caipirinha', 'Mojito'),
   par('Bebidas', 'Refrigerante', 'Suco de caixinha'), par('Bebidas', 'Vinho', 'Espumante'), par('Bebidas', 'Água de coco', 'Isotônico'),
   par('Bebidas', 'Leite', 'Iogurte'), par('Bebidas', 'Vodka', 'Cachaça'), par('Bebidas', 'Milkshake', 'Vitamina'),
   par('Bebidas', 'Energético', 'Café expresso'),
@@ -101,7 +101,7 @@ export const wordBank = [
   par('Roupas', 'Casaco', 'Jaqueta'), par('Roupas', 'Gravata', 'Cachecol'), par('Roupas', 'Meia', 'Luva'),
   par('Roupas', 'Fantasia', 'Uniforme'),
   // Corpo e saúde
-  par('Corpo e saúde', 'Dor de cabeça', 'Enxaqueca'), par('Corpo e saúde', 'Soluço', 'Espirro'), par('Corpo e saúde', 'Braço', 'Perna'),
+  par('Corpo e saúde', 'Soluço', 'Espirro'), par('Corpo e saúde', 'Braço', 'Perna'),
   par('Corpo e saúde', 'Barba', 'Bigode'), par('Corpo e saúde', 'Dente', 'Unha'), par('Corpo e saúde', 'Cirurgia', 'Consulta'),
   par('Corpo e saúde', 'Vacina', 'Remédio'), par('Corpo e saúde', 'Tatuagem', 'Piercing'),
   // Escola e trabalho
