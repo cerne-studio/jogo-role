@@ -24,7 +24,10 @@ export function ensureAnonSession() {
       const { data, error } = await supabase.auth.signInAnonymously()
       if (error) throw error
       return data.user
-    })()
+    })().catch((e) => {
+      sessaoPromise = null // sem rede agora: a próxima tentativa começa do zero
+      throw e
+    })
   }
   return sessaoPromise
 }

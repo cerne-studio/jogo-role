@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Home from './components/Home.jsx'
 import PlayerSetup from './components/PlayerSetup.jsx'
 import { CAPAS, FOCOS } from './assets/role/index.js'
@@ -23,6 +23,7 @@ const JOGOS_CELULARES = {
   hint: lazy(() => import('./components/hint/HintGame.jsx')),
 }
 const NbaCarreira = lazy(() => import('./components/nba/NbaCarreira.jsx'))
+const TvView = lazy(() => import('./components/tv/TvView.jsx'))
 const FutebolDemo = lazy(() => import('./components/futebol/FutebolDemo.jsx'))
 
 function Carregando() {
@@ -34,10 +35,14 @@ function Carregando() {
 }
 
 export default function App() {
-  const demo = new URLSearchParams(window.location.search).get('demo') === 'futebol'
+  const params = new URLSearchParams(window.location.search)
+  const demo = params.get('demo') === 'futebol'
+  const codigoTv = /^[0-9]{6}$/.test(params.get('tv') ?? '') ? params.get('tv') : null
   const [screen, setScreen] = useState('home')
   const [selectedGame, setSelectedGame] = useState(null)
   const [players, setPlayers] = useState([])
+  const emJogoRef = useRef(null)
+  emJogoRef.current = screen === 'home' ? null : (selectedGame?.id ?? 'jogo')
 
   const goHome = useCallback(() => {
     setScreen('home')
@@ -47,7 +52,14 @@ export default function App() {
 
   // Botão "voltar" do celular volta pra Home em vez de sair do site no meio de uma partida
   useEffect(() => {
-    const aoVoltar = () => goHome()
+    // voltar do celular no meio de um jogo pergunta antes: um gesto sem querer não pode perder a partida
+    const aoVoltar = () => {
+      if (emJogoRef.current && !window.confirm('Sair da partida e voltar pra tela inicial?')) {
+        window.history.pushState({ jogo: emJogoRef.current }, '')
+        return
+      }
+      goHome()
+    }
     window.addEventListener('popstate', aoVoltar)
     return () => window.removeEventListener('popstate', aoVoltar)
   }, [goHome])
@@ -58,6 +70,14 @@ export default function App() {
     if (game.id === 'carreira') setScreen('carreira')
     else if (game.multiDispositivo) setScreen('game')
     else setScreen('setup')
+  }
+
+  if (codigoTv) {
+    return (
+      <Suspense fallback={<Carregando />}>
+        <TvView codigo={codigoTv} />
+      </Suspense>
+    )
   }
 
   if (demo) {

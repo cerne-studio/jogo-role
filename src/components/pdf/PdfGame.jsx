@@ -1,3 +1,4 @@
+import { sairDaSala } from '../sala/sairDaSala.js'
 import { useEffect, useState } from 'react'
 import ExitButton from '../core/ExitButton.jsx'
 import CriarOuEntrarSala from '../sala/CriarOuEntrarSala.jsx'
@@ -31,9 +32,10 @@ export default function PdfGame({ onBack }) {
   const [reconectando, setReconectando] = useState(true)
   const [erroIniciar, setErroIniciar] = useState('')
   const [iniciando, setIniciando] = useState(false)
-  const { sala, jogadores } = useSala(salaInfo?.salaId)
+  const { sala, jogadores, removido } = useSala(salaInfo?.salaId)
 
   function sair() {
+    if (salaInfo?.salaId) sairDaSala(salaInfo.salaId)
     limparSalaAtiva(JOGO)
     onBack()
   }
@@ -69,6 +71,7 @@ export default function PdfGame({ onBack }) {
     return <CriarOuEntrarSala capa={CAPAS.pdf} jogo={JOGO} onEntrou={setSalaInfo} onExit={sair} />
   }
 
+  if (removido) return <TelaMensagem mensagem="Você não está mais nessa sala (saiu ou foi removido pelo host)." onExit={sair} />
   if (!sala) return <TelaMensagem mensagem="Entrando na sala..." onExit={sair} />
 
   const souHost = sala.host_id === userId
@@ -76,6 +79,8 @@ export default function PdfGame({ onBack }) {
   if (sala.status === 'lobby') {
     return (
       <SalaLobby
+          salaId={salaInfo.salaId}
+          userId={userId}
         capa={CAPAS.pdf}
         codigo={salaInfo.codigo}
         jogadores={jogadores}

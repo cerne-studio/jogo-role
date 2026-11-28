@@ -53,7 +53,7 @@ function pintar(canvas, lista) {
   }
 }
 
-export default function HintQuadro({ salaId, turno, userId, podeDesenhar, ativo }) {
+export default function HintQuadro({ salaId, turno, userId, podeDesenhar, ativo, tvCodigo }) {
   const canvasRef = useRef(null)
   const caixaRef = useRef(null)
   const [lista, setLista] = useState([])
@@ -70,6 +70,19 @@ export default function HintQuadro({ salaId, turno, userId, podeDesenhar, ativo 
   const traco = useRef(null) // traço em andamento
   const [erroEnvio, setErroEnvio] = useState('')
 
+  // linhas do quadro depois de `apos`: pela tabela (jogador da sala) ou pela função pública da TV
+  const buscarLinhas = useCallback(
+    async (apos) => {
+      if (tvCodigo) {
+        const { data } = await supabase.rpc('tv_tracos', { p_codigo: tvCodigo, p_apos: apos })
+        return data ?? []
+      }
+      const { data } = await supabase.from('hint_tracos').select('id,ops').eq('sala_id', salaId).eq('turno', turno).gt('id', apos).order('id')
+      return data ?? []
+    },
+    [tvCodigo, salaId, turno],
+  )
+
   const mudar = useCallback((nova) => {
     listaRef.current = nova
     setLista(nova)
@@ -82,10 +95,10 @@ export default function HintQuadro({ salaId, turno, userId, podeDesenhar, ativo 
     mudar([])
     setPronto(false)
     ;(async () => {
-      const { data } = await supabase.from('hint_tracos').select('id,ops').eq('sala_id', salaId).eq('turno', turno).order('id')
+      const data = await buscarLinhas(0)
       if (cancelado) return
       let l = []
-      for (const r of data ?? []) {
+      for (const r of data) {
         l = aplicarOps(l, r.ops)
         ultimoId.current = r.id
       }
@@ -95,7 +108,7 @@ export default function HintQuadro({ salaId, turno, userId, podeDesenhar, ativo 
     return () => {
       cancelado = true
     }
-  }, [salaId, turno, mudar])
+  }, [salaId, turno, mudar, buscarLinhas])
 
   // quem só assiste: realtime avisa, busca incremental traz, polling garante
   useEffect(() => {
@@ -105,15 +118,9 @@ export default function HintQuadro({ salaId, turno, userId, podeDesenhar, ativo 
     async function buscar() {
       if (ocupado) return
       ocupado = true
-      const { data } = await supabase
-        .from('hint_tracos')
-        .select('id,ops')
-        .eq('sala_id', salaId)
-        .eq('turno', turno)
-        .gt('id', ultimoId.current)
-        .order('id')
+      const data = await buscarLinhas(ultimoId.current)
       ocupado = false
-      if (cancelado || !data?.length) return
+      if (cancelado || !data.length) return
       let l = listaRef.current
       for (const r of data) {
         if (r.id <= ultimoId.current) continue
@@ -122,11 +129,14 @@ export default function HintQuadro({ salaId, turno, userId, podeDesenhar, ativo 
       }
       mudar(l)
     }
-    const canal = supabase
-      .channel(`tracos:${salaId}:${turno}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'hint_tracos', filter: `sala_id=eq.${salaId}` }, () => buscar())
-      .subscribe()
-    const id = setInterval(buscar, 1500)
+    // a TV não tem sessão: só o polling. Os celulares da sala também ouvem o realtime.
+    const canal = tvCodigo
+      ? null
+      : supabase
+          .channel(`tracos:${salaId}:${turno}`)
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'hint_tracos', filter: `sala_id=eq.${salaId}` }, () => buscar())
+          .subscribe()
+    const id = setInterval(buscar, tvCodigo ? 1000 : 1500)
     const aoVoltar = () => {
       if (document.visibilityState === 'visible') buscar()
     }
@@ -135,9 +145,9 @@ export default function HintQuadro({ salaId, turno, userId, podeDesenhar, ativo 
       cancelado = true
       clearInterval(id)
       document.removeEventListener('visibilitychange', aoVoltar)
-      supabase.removeChannel(canal)
+      if (canal) supabase.removeChannel(canal)
     }
-  }, [salaId, turno, podeDesenhar, pronto, mudar])
+  }, [salaId, turno, podeDesenhar, pronto, mudar, buscarLinhas, tvCodigo])
 
   // redesenha quando a lista ou o tamanho mudam
   useEffect(() => {

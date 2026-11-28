@@ -24,12 +24,12 @@ function setorPath(i) {
   return `M${x0} ${y0} A${R_FORA} ${R_FORA} 0 0 1 ${x1} ${y1} L${x2} ${y2} A${R_DENTRO} ${R_DENTRO} 0 0 0 ${x3} ${y3} Z`
 }
 
-export default function HintRoda({ roda = [], zonas, regras, obrigatoriaId, selecionadaId, destaqueId }) {
+export default function HintRoda({ roda = [], zonas, regras, obrigatoriaId, selecionadaId, destaqueId, larguraMax = 320 }) {
   const bonus = regras?.bonus === false ? [] : (zonas?.bonus ?? [1, 3])
   const obrig = regras?.obrigatoria === false ? -1 : (zonas?.obrigatoria ?? 4)
 
   return (
-    <svg viewBox="0 0 300 300" className="mx-auto block w-full max-w-[320px]" role="img" aria-label="Roda de cartas">
+    <svg viewBox="0 0 300 300" className="mx-auto block w-full" style={{ maxWidth: larguraMax }} role="img" aria-label="Roda de cartas">
       {[0, 1, 2, 3, 4].map((i) => {
         const ehBonus = bonus.includes(i)
         const ehObrig = i === obrig
