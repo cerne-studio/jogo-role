@@ -17,7 +17,17 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms))
 
 async function bot(nome) {
   const c = createClient(URL, KEY, { auth: { persistSession: false, autoRefreshToken: false } })
-  const { data } = await c.auth.signInAnonymously()
+  let data
+  for (let t = 1; t <= 6; t++) {
+    const r = await c.auth.signInAnonymously()
+    if (!r.error) {
+      data = r.data
+      break
+    }
+    console.log(nome, 'login falhou:', r.error.message, '- tentando de novo')
+    await espera(15000 * t)
+  }
+  if (!data) throw new Error(`${nome}: sem login`)
   const { data: s, error } = await c.rpc('entrar_sala', { p_codigo: codigo, p_nome: nome })
   if (error) throw new Error(`${nome}: ${error.message}`)
   return { c, id: data.user.id, nome, salaId: s.sala_id, memo: {} }

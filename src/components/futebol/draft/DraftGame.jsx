@@ -1,3 +1,4 @@
+import { sairDaSala } from '../../sala/sairDaSala.js'
 import { useEffect, useState } from 'react'
 import ExitButton from '../../core/ExitButton.jsx'
 import CriarOuEntrarSala from '../../sala/CriarOuEntrarSala.jsx'
@@ -71,7 +72,7 @@ export default function DraftGame({ onBack }) {
   const [salaInfo, setSalaInfo] = useState(null)
   const [reconectando, setReconectando] = useState(true)
   const [caminho, setCaminho] = useState('entrada')
-  const { sala, jogadores } = useSala(salaInfo?.salaId)
+  const { sala, jogadores, removido } = useSala(salaInfo?.salaId)
   const est = sala?.estado
   const { agora, pronto: relogioPronto } = useRelogio()
   useAvancador(salaInfo?.salaId, est, agora, userId)
@@ -79,6 +80,7 @@ export default function DraftGame({ onBack }) {
   const times = useTimes(salaInfo?.salaId, `${est?.rodada}:${(est?.ja_escolheu ?? []).length}:${est?.fase}`)
 
   function sair() {
+    if (salaInfo?.salaId) sairDaSala(salaInfo.salaId)
     limparSalaAtiva(JOGO)
     onBack()
   }
@@ -112,6 +114,7 @@ export default function DraftGame({ onBack }) {
     return <DraftEntrada jogo={JOGO} onSolo={setSalaInfo} onAmigos={() => setCaminho('amigos')} onExit={sair} />
   }
 
+  if (removido) return <TelaMensagem mensagem="Você não está mais nessa sala (saiu ou foi removido pelo host)." onExit={sair} />
   if (!sala) return <TelaMensagem mensagem="Entrando na sala..." onExit={sair} />
 
   const souHost = sala.host_id === userId

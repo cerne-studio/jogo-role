@@ -1,7 +1,11 @@
+import { useState } from 'react'
 import { motion } from 'motion/react'
-import { Users } from 'lucide-react'
+import { Copy, Tv, UserX, Users } from 'lucide-react'
+import { supabase } from '../../lib/supabase.js'
 import ExitButton from '../core/ExitButton.jsx'
 import CapaJogo from '../core/CapaJogo.jsx'
+import QrCode from '../tv/QrCode.jsx'
+import { urlDaTv } from '../../lib/urlPublica.js'
 
 // Cor estável por nome (o mesmo jogador tem sempre a mesma cor)
 function corDoNome(nome) {
@@ -10,8 +14,22 @@ function corDoNome(nome) {
   return `hsl(${h % 360}, 55%, 42%)`
 }
 
-export default function SalaLobby({ capa, codigo, jogadores, souHost, minimo = 3, erro, iniciando, onIniciar, onExit, children }) {
+export default function SalaLobby({ salaId, userId, capa, codigo, jogadores, souHost, minimo = 3, erro, iniciando, onIniciar, onExit, children }) {
   const podeIniciar = jogadores.length >= minimo
+  const [mostrarTv, setMostrarTv] = useState(false)
+  const [copiado, setCopiado] = useState(false)
+  const linkTv = urlDaTv(codigo)
+
+  async function compartilharTv() {
+    try {
+      if (navigator.share) await navigator.share({ title: 'Rolê na TV', url: linkTv })
+      else await navigator.clipboard.writeText(linkTv)
+      setCopiado(true)
+      setTimeout(() => setCopiado(false), 2000)
+    } catch {
+      // cancelou o compartilhamento: sem problema
+    }
+  }
 
   return (
     <div className="flex min-h-[100dvh] flex-col px-6 py-8">
@@ -45,9 +63,41 @@ export default function SalaLobby({ capa, codigo, jogadores, souHost, minimo = 3
                 </span>
                 {j.nome}
               </span>
+              {souHost && salaId && j.user_id !== userId && (
+                <button
+                  aria-label={`Remover ${j.nome} da sala`}
+                  onClick={() => {
+                    if (window.confirm(`Remover ${j.nome} da sala?`)) supabase.rpc('expulsar_jogador', { p_sala_id: salaId, p_user: j.user_id }).then(() => {})
+                  }}
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-muted"
+                >
+                  <UserX className="h-4 w-4" />
+                </button>
+              )}
             </li>
           ))}
         </ul>
+
+        <div className="mt-6">
+          <button
+            onClick={() => setMostrarTv((v) => !v)}
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-secondary"
+          >
+            <Tv className="h-4 w-4" /> {mostrarTv ? 'Esconder' : 'Mostrar na TV (opcional)'}
+          </button>
+          {mostrarTv && (
+            <div className="mt-3 flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface p-4 text-center">
+              <QrCode texto={linkTv} tamanho={168} className="rounded-lg" />
+              <p className="text-xs text-secondary">
+                Aponte a câmera na TV (ou abra o link no navegador dela, ou espelhe a tela do celular). A TV só mostra o jogo, ninguém joga por ela.
+              </p>
+              <p className="break-all text-[11px] text-muted">{linkTv}</p>
+              <button onClick={compartilharTv} className="flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-black">
+                <Copy className="h-4 w-4" /> {copiado ? 'Copiado!' : 'Copiar / enviar link'}
+              </button>
+            </div>
+          )}
+        </div>
 
         {children}
 
