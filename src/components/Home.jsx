@@ -73,6 +73,32 @@ const GAMES_BASE = [
     tag: 'Times · 4 a 12',
   },
   {
+    id: 'palpite-online',
+    jogoOnline: 'palpite',
+    capaDe: 'palpite',
+    nome: 'Palpite',
+    desc: 'Cada um chuta em segredo no próprio celular. Quem chega mais perto ganha ponto.',
+    icon: Target,
+    minPlayers: 2,
+    multiDispositivo: true,
+    secao: 'celulares',
+    cor: '#14b8a6',
+    tag: 'Online · 2 a 20',
+  },
+  {
+    id: 'impostor-online',
+    jogoOnline: 'impostor',
+    capaDe: 'impostor',
+    nome: 'Impostor',
+    desc: 'Cada um vê a palavra no seu celular, menos o impostor. Conversem, votem e descubram quem é.',
+    icon: Skull,
+    minPlayers: 3,
+    multiDispositivo: true,
+    secao: 'celulares',
+    cor: '#f43f5e',
+    tag: 'Online · 3 a 12',
+  },
+  {
     id: 'impostor',
     nome: 'Impostor',
     desc: 'Todo mundo recebe a mesma palavra, menos o impostor. Descubra quem é.',
@@ -165,7 +191,7 @@ const GAMES_BASE = [
 ]
 
 // cada jogo recebe a capa de mesmo id
-const GAMES = GAMES_BASE.map((g) => ({ ...g, capa: CAPAS[g.id] }))
+const GAMES = GAMES_BASE.map((g) => ({ ...g, capa: CAPAS[g.capaDe ?? g.id] }))
 
 const SECOES = [
   { id: 'celulares', titulo: 'Cada um no seu celular', icon: Smartphone, dica: 'Entra com código de sala' },
