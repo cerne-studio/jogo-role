@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Crown, Trophy } from 'lucide-react'
 import { LOGO } from '../../assets/role/index.js'
 import { URL_PUBLICA } from '../../lib/urlPublica.js'
@@ -261,6 +262,19 @@ function TvGenerico({ dados }) {
 
 export default function TvView({ codigo }) {
   const { dados, erro, offset } = useTvSala(codigo)
+
+  // Tudo na TV é dimensionado pra 1920 px de largura: 1rem = largura/120, então cabe em qualquer TV ou janela.
+  useEffect(() => {
+    const ajustar = () => {
+      document.documentElement.style.fontSize = `${Math.max(6, window.innerWidth / 120)}px`
+    }
+    ajustar()
+    window.addEventListener('resize', ajustar)
+    return () => {
+      window.removeEventListener('resize', ajustar)
+      document.documentElement.style.fontSize = ''
+    }
+  }, [])
 
   let corpo
   if (!dados) corpo = <div className="flex flex-1 items-center justify-center text-4xl text-secondary">{erro || 'Conectando na sala...'}</div>
