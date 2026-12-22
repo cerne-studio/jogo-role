@@ -10,6 +10,9 @@ Registro de alterações. Mais recente no topo.
 
 ---
 
+## 2026-12-22 — Claude
+- Keep-alive do Supabase (`.github/workflows/keepalive.yml`): leitura leve a cada 6 h para o plano grátis não pausar o banco. Não é backup nem garantia; o GitHub desativa o agendamento após ~60 dias sem atividade no repositório
+
 ## 2026-11-28 — Claude (2)
 - **Palpite e Impostor agora também "cada um no seu celular"** (os modos de passar o celular continuam como estavam; na Home cada jogo aparece nas duas seções)
 - **Palpite online**: host escolhe 5/10/15/20 perguntas e 30–90 s; cada um digita o palpite no próprio celular, trancado no servidor até todos enviarem ou o tempo acabar; revelação com resposta certa, diferença de cada um e placar (em cheio 2, mais perto 1); host pode pular a revelação; nova partida no mesmo grupo. A resposta certa nunca sai antes da revelação
