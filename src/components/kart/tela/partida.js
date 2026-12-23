@@ -1,4 +1,4 @@
-import { CORES, CORES_JOGADOR, KARTS, NOMES_BOT, PILOTOS } from '../dados/garagem.js'
+import { CORES, CORES_JOGADOR, KARTS, NOMES_BOT, PILOTOS, ROUPAS_BOT } from '../dados/garagem.js'
 import { PISTAS, pistaPorId } from '../dados/pistas.js'
 import { classificar, somarCorrida } from '../motor/campeonato.js'
 import { criarRng } from '../motor/corrida.js'
@@ -28,10 +28,12 @@ export function criarPartida(config, jogadores, semente = Date.now()) {
   const rng = criarRng(semente)
   const total = config.modo === 'eliminacao' ? 24 : config.grid
   const usados = new Set(jogadores.map((j) => j.piloto))
-  const pilotos = embaralhar(PILOTOS.filter((p) => !usados.has(p.id)), rng).concat(embaralhar(PILOTOS, rng), embaralhar(PILOTOS, rng), embaralhar(PILOTOS, rng))
+  // reveza o elenco inteiro antes de repetir; quem é de jogador entra por último
+  const pilotos = [...embaralhar(PILOTOS.filter((p) => !usados.has(p.id)), rng), ...embaralhar(PILOTOS.filter((p) => !usados.has(p.id)), rng), ...embaralhar(PILOTOS, rng)]
+  const roupas = embaralhar(ROUPAS_BOT, rng)
   const nomes = embaralhar(NOMES_BOT, rng)
   const cores = CORES.filter((c) => !CORES_JOGADOR.slice(0, jogadores.length).includes(c))
-  const bots = Array.from({ length: Math.max(0, total - jogadores.length) }, (_, i) => ({ id: `bot${i}`, nome: nomes[i % nomes.length], piloto: pilotos[i].id, kart: KARTS[Math.floor(rng() * KARTS.length)].id, cor: cores[i % cores.length], humano: false, habilidade: rng() }))
+  const bots = Array.from({ length: Math.max(0, total - jogadores.length) }, (_, i) => ({ id: `bot${i}`, nome: nomes[i % nomes.length], piloto: pilotos[i].id, kart: KARTS[Math.floor(rng() * KARTS.length)].id, cor: cores[i % cores.length], roupa: roupas[i % roupas.length], humano: false, habilidade: rng() }))
   const humanos = jogadores.map((j) => ({ id: j.id, nome: j.nome, piloto: j.piloto, kart: j.kart, cor: j.cor, humano: true }))
   const inicio = PISTAS.findIndex((p) => p.id === config.pista)
   const n = config.modo === 'copa' ? config.corridas : 1

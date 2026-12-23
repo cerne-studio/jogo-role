@@ -10,6 +10,11 @@ Registro de alterações. Mais recente no topo.
 
 ---
 
+## 2026-12-23 — Claude (6)
+- **Nitro Rumble — elenco completo**: os 7 pilotos e 5 karts que faltavam refeitos com escultura por código, mais 4 pilotos novos (Coral, Duke, Bandit e Hoot), 12 no total. Bots usam os mesmos modelos, com macacão e acessório em 12 combinações de cor; o elenco reveza antes de repetir
+- Desempenho: cada modelo tem versão cheia (perto da câmera) e leve (longe), quem ninguém vê não é desenhado, dados da frota enviados uma vez por quadro, modelos reaproveitados entre corridas. Aviso "Montando os karts…" ao abrir a TV
+- Arquivos: `cena/{pilotos,karts}.js` (substituem `cena/modelos.js`), `cena/{escultura,frota,material,geo,Palco}.js`, `dados/garagem.js`
+
 ## 2026-12-23 — Claude (5)
 - **Nitro Rumble — visual**: materiais de verdade na frota (pintura brilhante, cromado, borracha) com reflexo do céu, asfalto com relevo, marcas de pneu e tinta gasta, chão com textura, luz menos tingida, clarão no drift e chama no turbo
 - Piloto Blaze e kart Roadster refeitos com escultura por código (`cena/escultura.js`: formas que se fundem numa malha só). Os outros 7 pilotos e 5 karts seguem no modelo antigo até aprovação. Com 3 ou 4 telas entram malhas mais leves e asfalto sem relevo

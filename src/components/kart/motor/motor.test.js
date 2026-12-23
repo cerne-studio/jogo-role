@@ -6,7 +6,7 @@ import { montarPista } from './pista.js'
 import { Corrida } from './corrida.js'
 import { classificar, pontosDaPosicao, somarCorrida } from './campeonato.js'
 
-const grid = (n, humanos = 0) => Array.from({ length: n }, (_, i) => ({ id: `k${i}`, nome: `K${i}`, piloto: PILOTOS[i % 8].id, kart: KARTS[i % 6].id, humano: i < humanos }))
+const grid = (n, humanos = 0) => Array.from({ length: n }, (_, i) => ({ id: `k${i}`, nome: `K${i}`, piloto: PILOTOS[i % PILOTOS.length].id, kart: KARTS[i % 6].id, humano: i < humanos }))
 test('pontos: 24 karts dão 30, 26, 23, 21 ... 1, sempre decrescente', () => {
   for (const n of [8, 12, 16, 20, 24]) {
     const p = Array.from({ length: n }, (_, i) => pontosDaPosicao(i + 1, n))

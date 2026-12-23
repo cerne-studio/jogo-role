@@ -6,7 +6,7 @@ import { KARTS, PILOTOS } from '../../dados/garagem.js'
 import { montarPista } from '../pista.js'
 import { Corrida } from '../corrida.js'
 
-const grid = (n) => Array.from({ length: n }, (_, i) => ({ id: `k${i}`, nome: `K${i}`, piloto: PILOTOS[i % 8].id, kart: KARTS[i % 6].id }))
+const grid = (n) => Array.from({ length: n }, (_, i) => ({ id: `k${i}`, nome: `K${i}`, piloto: PILOTOS[i % PILOTOS.length].id, kart: KARTS[i % 6].id }))
 function rodar(c, max = 900) {
   for (let i = 0; i < max * 60 && c.fase !== 'fim'; i++) { c.passo(); c.lerEventos() }
   return c

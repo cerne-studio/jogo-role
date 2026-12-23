@@ -2,32 +2,37 @@ import * as THREE from 'three'
 
 // Escultor: junta formas simples numa superfície só, com emenda suave (campo de distância + surface nets).
 // Peça: { t: 'bola'|'capsula'|'bloco', p, r, ... , cor, k: suavidade da emenda, corta: true pra escavar }
-// Tinta: { p, r, cor } pinta a superfície dentro do elipsoide, sem mudar a forma.
-const V = new THREE.Vector3(), C = new THREE.Color()
+// material: [aspereza, metal, tinta], por peça ou da escultura toda. Tinta: { p, r, cor } pinta a superfície dentro do elipsoide, sem mudar a forma.
+const V = new THREE.Vector3(), C = new THREE.Color(), COR2 = new THREE.Color()
 
 // 1 = modelo cheio; maior = malha mais leve (telas divididas em 3 ou 4)
-let economia = 1
+export let economia = 1
 export const definirEconomia = (v) => { economia = v }
+
+// Math.hypot é bem mais lento e isto roda milhões de vezes
+const norma = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c)
 
 function preparar(o) {
   const inv = o.rot ? new THREE.Quaternion().setFromEuler(new THREE.Euler(...o.rot)).invert() : null
-  return { ...o, inv, c: new THREE.Color(o.cor ?? '#ffffff').toArray(), r: Array.isArray(o.r) || o.t === 'capsula' ? o.r : [o.r, o.r, o.r] }
+  // esfera que envolve a peça: descarta rápido quem está longe demais pra influir
+  const e = o.t === 'capsula' ? { cx: (o.a[0] + o.b[0]) / 2, cy: (o.a[1] + o.b[1]) / 2, cz: (o.a[2] + o.b[2]) / 2, raio: norma(o.a[0] - o.b[0], o.a[1] - o.b[1], o.a[2] - o.b[2]) / 2 + Math.max(...[o.r].flat()) } : { cx: o.p[0], cy: o.p[1], cz: o.p[2], raio: o.t === 'bloco' ? norma(...o.r) : Math.max(...[o.r].flat()) }
+  return { ...o, ...e, inv, c: new THREE.Color(o.cor ?? '#ffffff').toArray(), r: Array.isArray(o.r) || o.t === 'capsula' ? o.r : [o.r, o.r, o.r] }
 }
 function distancia(o, x, y, z) {
   if (o.t === 'capsula') {
     const [ax, ay, az] = o.a, bx = o.b[0] - ax, by = o.b[1] - ay, bz = o.b[2] - az
     const h = Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by + (z - az) * bz) / (bx * bx + by * by + bz * bz)))
     const r = Array.isArray(o.r) ? o.r[0] + (o.r[1] - o.r[0]) * h : o.r
-    return Math.hypot(x - ax - bx * h, y - ay - by * h, z - az - bz * h) - r
+    return norma(x - ax - bx * h, y - ay - by * h, z - az - bz * h) - r
   }
   let dx = x - o.p[0], dy = y - o.p[1], dz = z - o.p[2]
   if (o.inv) { V.set(dx, dy, dz).applyQuaternion(o.inv); dx = V.x; dy = V.y; dz = V.z }
   const [a, b, c] = o.r
   if (o.t === 'bloco') {
     const e = o.canto ?? 0.05, qx = Math.abs(dx) - a + e, qy = Math.abs(dy) - b + e, qz = Math.abs(dz) - c + e
-    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - e
+    return norma(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - e
   }
-  const k0 = Math.hypot(dx / a, dy / b, dz / c), k1 = Math.hypot(dx / (a * a), dy / (b * b), dz / (c * c))
+  const k0 = norma(dx / a, dy / b, dz / c), k1 = norma(dx / (a * a), dy / (b * b), dz / (c * c))
   return k1 === 0 ? -Math.min(a, b, c) : (k0 * (k0 - 1)) / k1
 }
 
@@ -37,7 +42,9 @@ export function esculpir(pecas, { passo: passoBase = 0.05, tintas = [], material
   const campo = (x, y, z) => {
     let d = 1e3
     for (const o of P) {
-      const e = distancia(o, x, y, z), k = o.k ?? 0.06
+      const k = o.k ?? 0.06, minimo = norma(x - o.cx, y - o.cy, z - o.cz) - o.raio
+      if (o.corta ? minimo > k - d : minimo > d + k) continue
+      const e = distancia(o, x, y, z)
       if (o.corta) { const h = Math.max(k - Math.abs(d + e), 0) / k; d = Math.max(d, -e) + h * h * k * 0.25 } else { const h = Math.max(k - Math.abs(d - e), 0) / k; d = Math.min(d, e) - h * h * k * 0.25 }
     }
     return d
@@ -51,7 +58,12 @@ export function esculpir(pecas, { passo: passoBase = 0.05, tintas = [], material
   caixa.expandByScalar(passo * 2)
   const t = caixa.getSize(new THREE.Vector3()), nx = Math.ceil(t.x / passo) + 1, ny = Math.ceil(t.y / passo) + 1, nz = Math.ceil(t.z / passo) + 1
   const o0 = caixa.min, val = new Float32Array(nx * ny * nz), id = (i, j, k) => i + nx * (j + ny * k)
-  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) val[id(i, j, k)] = campo(o0.x + i * passo, o0.y + j * passo, o0.z + k * passo)
+  // só calcula fino perto da superfície: bloco cujo centro está longe dela é preenchido de uma vez
+  const L = 4, folga = passo * L * 0.87 * 1.7
+  for (let k = 0; k < nz; k += L) for (let j = 0; j < ny; j += L) for (let i = 0; i < nx; i += L) {
+    const meio = campo(o0.x + (i + 1.5) * passo, o0.y + (j + 1.5) * passo, o0.z + (k + 1.5) * passo), longe = Math.abs(meio) > folga
+    for (let c = k; c < Math.min(k + L, nz); c++) for (let b = j; b < Math.min(j + L, ny); b++) for (let a = i; a < Math.min(i + L, nx); a++) val[id(a, b, c)] = longe ? meio : campo(o0.x + a * passo, o0.y + b * passo, o0.z + c * passo)
+  }
 
   const pos = [], idx = [], vert = new Int32Array(val.length).fill(-1)
   const cantos = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]]
@@ -82,11 +94,17 @@ export function esculpir(pecas, { passo: passoBase = 0.05, tintas = [], material
     const d = campo(x, y, z) // encosta o ponto na superfície exata
     x = pos[i * 3] -= V.x * d; y = pos[i * 3 + 1] -= V.y * d; z = pos[i * 3 + 2] -= V.z * d
     V.toArray(nor, i * 3)
-    let r = 0, g = 0, b = 0, soma = 0
-    for (const o of P) { if (o.corta) continue; const w = Math.exp(-Math.max(0, distancia(o, x, y, z)) / 0.014); r += o.c[0] * w; g += o.c[1] * w; b += o.c[2] * w; soma += w }
+    let r = 0, g = 0, b = 0, soma = 0, menor = 1e3, m = material
+    const perto = P.map((o) => { if (o.corta) return 1e3; const dist = distancia(o, x, y, z); if (dist < menor) { menor = dist; m = o.material ?? material } return dist })
+    for (let q = 0; q < P.length; q++) {
+      // peça tingida não mistura cor com peça de cor fixa: evita borda clara entre luva e macacão
+      const o = P[q], dist = perto[q]
+      if (o.corta || (o.material ?? material)[2] !== m[2]) continue
+      const w = Math.exp(-Math.max(0, dist) / 0.014); r += o.c[0] * w; g += o.c[1] * w; b += o.c[2] * w; soma += w
+    }
     C.setRGB(r / (soma || 1), g / (soma || 1), b / (soma || 1))
-    let m = material
-    for (const q of T) if (distancia(q, x, y, z) < 0) { C.fromArray(q.c); m = q.material ?? m }
+    // a borda da pintura é suavizada na largura de uma malha, senão sai serrilhada
+    for (const q of T) { const f = Math.max(0, Math.min(1, 0.5 - distancia(q, x, y, z) / passo)); if (f > 0) { C.lerp(COR2.fromArray(q.c), f); if (q.material) m = m.map((v, z2) => v + (q.material[z2] - v) * f) } }
     C.toArray(cor, i * 3)
     mat.set(m, i * 3)
   }

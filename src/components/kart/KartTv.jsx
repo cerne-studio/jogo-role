@@ -22,7 +22,7 @@ const lerConfig = () => { try { return limparConfig(JSON.parse(localStorage.getI
 
 function corridaDemo() {
   const pista = obterPista(PISTAS[Math.floor(Math.random() * PISTAS.length)].id)
-  const c = new Corrida({ pista, dificuldade: 'dificil', voltas: 99, semente: Math.random() * 1e9, participantes: Array.from({ length: 16 }, (_, i) => ({ id: `d${i}`, nome: '', piloto: PILOTOS[i % 8].id, kart: KARTS[(i * 5) % 6].id, cor: CORES[i % CORES.length] })) })
+  const c = new Corrida({ pista, dificuldade: 'dificil', voltas: 99, semente: Math.random() * 1e9, participantes: Array.from({ length: 16 }, (_, i) => ({ id: `d${i}`, nome: '', piloto: PILOTOS[i % PILOTOS.length].id, kart: KARTS[(i * 5) % 6].id, cor: CORES[i % CORES.length] })) })
   for (let i = 0; i < 700; i++) { c.passo(); c.lerEventos() }
   return c
 }

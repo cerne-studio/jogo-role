@@ -1,15 +1,21 @@
 // Pilotos e karts (todos originais). Atributos de 1 a 5; o motor converte em multiplicadores perto de 1,
 // então nenhuma escolha decide a corrida sozinha.
+// traje e acento são as cores do macacão e do acessório; bot usa uma combinação de ROUPAS_BOT
 export const PILOTOS = [
-  { id: 'blaze', nome: 'Blaze', bicho: 'raposa', cor: '#ff7a1a', cor2: '#fff3e0' },
-  { id: 'mochi', nome: 'Mochi', bicho: 'gata', cor: '#f7f1ea', cor2: '#ff9fc4' },
-  { id: 'boulder', nome: 'Boulder', bicho: 'urso', cor: '#8a5a3c', cor2: '#e8c9a0' },
-  { id: 'pico', nome: 'Pico', bicho: 'pinguim', cor: '#26344f', cor2: '#ffffff' },
-  { id: 'nova', nome: 'Nova', bicho: 'astronauta', cor: '#f3f6fb', cor2: '#3fc6ff' },
-  { id: 'volt', nome: 'Volt', bicho: 'robo', cor: '#9fb2c8', cor2: '#39f2b0' },
-  { id: 'clover', nome: 'Clover', bicho: 'coelho', cor: '#c9b6ff', cor2: '#ffd9ec' },
-  { id: 'rex', nome: 'Fang', bicho: 'lobo', cor: '#5d6b82', cor2: '#e5ebf5' },
+  { id: 'blaze', nome: 'Blaze', traje: '#27324d', acento: '#17b3a6' },
+  { id: 'mochi', nome: 'Mochi', traje: '#e8557f', acento: '#ffd23a' },
+  { id: 'boulder', nome: 'Boulder', traje: '#2f6b45', acento: '#e0a92b' },
+  { id: 'pico', nome: 'Pico', traje: '#3a4f7d', acento: '#ff4d5e' },
+  { id: 'nova', nome: 'Nova', traje: '#e6ebf3', acento: '#ff7a2e' },
+  { id: 'volt', nome: 'Volt', traje: '#46566e', acento: '#39f2b0' },
+  { id: 'clover', nome: 'Clover', traje: '#6a4fd0', acento: '#8be04e' },
+  { id: 'rex', nome: 'Fang', traje: '#262c38', acento: '#e2364a' },
+  { id: 'coral', nome: 'Coral', traje: '#2a8fb8', acento: '#ffe27a' },
+  { id: 'duke', nome: 'Duke', traje: '#8f2f33', acento: '#2b2f3a' },
+  { id: 'bandit', nome: 'Bandit', traje: '#e07b26', acento: '#2f5fd0' },
+  { id: 'hoot', nome: 'Hoot', traje: '#7a4526', acento: '#e2364a' },
 ]
+export const ROUPAS_BOT = [['#b3303c', '#f2f2f0'], ['#2459c4', '#ffb52e'], ['#1f8f5f', '#f2e6c4'], ['#e3a51f', '#27324d'], ['#6b3fb5', '#46e0c8'], ['#30343f', '#ff7a2e'], ['#dfe4ec', '#e2364a'], ['#16808f', '#ffd9e6'], ['#c9558f', '#3b2f6b'], ['#5b7a2e', '#ff9d2e'], ['#8a5a3c', '#8fd3ff'], ['#3d4f73', '#b8f04a']].map(([traje, acento]) => ({ traje, acento }))
 export const KARTS = [
   { id: 'roadster', nome: 'Roadster', desc: 'Equilibrado em tudo', vel: 3, acel: 3, curva: 3, peso: 3, terra: 3 },
   { id: 'apex', nome: 'Apex GT', desc: 'O mais rápido, demora a embalar', vel: 5, acel: 1, curva: 2, peso: 4, terra: 2 },

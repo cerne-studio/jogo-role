@@ -55,7 +55,7 @@ export class Palco {
     this.ambiente = pm.fromScene(amb, 0.02)
     this.cena.environment = this.ambiente.texture
     pm.dispose()
-    this.frota = new Frota(this.cena, corrida.karts, tema.ceu[1], focos.length > 2)
+    this.frota = new Frota(this.cena, corrida.karts, tema.ceu[1])
     this.efeitos = new Efeitos(this.cena, corrida)
     for (const k of corrida.karts) this.guardar(k)
     this.definirFocos(focos)
@@ -106,15 +106,16 @@ export class Palco {
     this.mundo.animar(this.tempo)
     this.frota.atualizar(this.pose, dt, this.tempo)
     this.efeitos.atualizar(this.pose, dt, this.tempo, this.mundo.tema.acost)
-    this.r.setScissorTest(true)
     const quadros = this.quadros ?? QUADROS[this.cams.length]
+    this.cams.forEach((c, i) => this.moverCamera(c, dt, (quadros[i][2] * this.larg) / (quadros[i][3] * this.alt)))
+    this.frota.paraCameras(this.cams.map((c) => c.cam), this.cams.length > 2 ? 8 : 15)
+    this.r.setScissorTest(true)
     this.cams.forEach((c, i) => {
       const [x, y, w, h] = quadros[i]
       const px = Math.round(x * this.larg), pw = Math.round(w * this.larg), ph = Math.round(h * this.alt), py = this.alt - Math.round(y * this.alt) - ph
       this.r.setViewport(px, py, pw, ph)
       this.r.setScissor(px, py, pw, ph)
       this.r.clear()
-      this.moverCamera(c, dt, pw / ph)
       this.efeitos.pontos.material.uniforms.alt.value = (ph * this.escala) / Math.tan((c.cam.fov * Math.PI) / 360) / 2
       if (this.r.shadowMap.enabled) {
         // encaixa a sombra numa grade pra borda não ficar tremendo enquanto anda

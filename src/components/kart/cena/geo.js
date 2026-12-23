@@ -1,7 +1,10 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { economia } from './escultura.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
+// Segmentos de uma peça redonda; a versão leve do modelo (vista de longe) usa bem menos
+const seg_ = (n, min) => Math.max(min, Math.round(n / (economia > 1 ? 2 : 1)))
 // Peças low-poly com cor por vértice. Tudo vira uma geometria só no fim (poucas chamadas de desenho).
 const cor = new THREE.Color()
 // aspereza e metal de cada cor com significado; o resto é plástico/tecido
@@ -25,11 +28,11 @@ export function pos(g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   if (rz) g.rotateZ(rz)
   return g.translate(x, y, z)
 }
-export const caixa = (w, h, d, c, r = 0.06) => pintar(r ? new RoundedBoxGeometry(w, h, d, 1, Math.min(r, w / 2.01, h / 2.01, d / 2.01)) : new THREE.BoxGeometry(w, h, d), c)
-export const bola = (r, c, sx = 1, sy = 1, sz = 1, seg = 12) => pintar(new THREE.SphereGeometry(r, seg, Math.max(6, Math.round(seg * 0.7))).scale(sx, sy, sz), c)
-export const tubo = (r1, r2, h, c, seg = 12) => pintar(new THREE.CylinderGeometry(r1, r2, h, seg), c)
+export const caixa = (w, h, d, c, r = 0.06) => pintar(r && economia === 1 ? new RoundedBoxGeometry(w, h, d, 1, Math.min(r, w / 2.01, h / 2.01, d / 2.01)) : new THREE.BoxGeometry(w, h, d), c)
+export const bola = (r, c, sx = 1, sy = 1, sz = 1, seg = 12) => pintar(new THREE.SphereGeometry(r, seg_(seg, 5), Math.max(4, Math.round(seg_(seg, 5) * 0.7))).scale(sx, sy, sz), c)
+export const tubo = (r1, r2, h, c, seg = 12) => pintar(new THREE.CylinderGeometry(r1, r2, h, seg_(seg, 4)), c)
 export const cone = (r, h, c, seg = 10) => pintar(new THREE.ConeGeometry(r, h, seg), c)
-export const aro = (r, t, c, seg = 18, arco = Math.PI * 2) => pintar(new THREE.TorusGeometry(r, t, 5, seg, arco), c)
+export const aro = (r, t, c, seg = 18, arco = Math.PI * 2) => pintar(new THREE.TorusGeometry(r, t, seg_(6, 3), seg_(seg, 7), arco), c)
 export const pedra = (r, c, det = 0) => pintar(new THREE.IcosahedronGeometry(r, det), c)
 // perfil lateral [z, y] extrudado na largura: dá carenagem com cara de carro
 export function perfil(pontos, largura, c, chanfro = 0.05) {
@@ -44,7 +47,7 @@ export function paralama(r, larg, x, y, z) {
   const s = new THREE.Shape(), de = 0.5, ate = 2.75
   s.absarc(0, 0, r + 0.045, de, ate, false)
   s.absarc(0, 0, r, ate, de, true)
-  const g = new THREE.ExtrudeGeometry(s, { depth: larg - 0.06, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.022, bevelSegments: 2, curveSegments: 14 })
+  const g = new THREE.ExtrudeGeometry(s, { depth: larg - 0.06, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.022, bevelSegments: 2, curveSegments: seg_(14, 6) })
   g.translate(0, 0, -(larg - 0.06) / 2).rotateY(-Math.PI / 2).translate(x, y, z)
   return pintar(g, '#ffffff')
 }
@@ -58,6 +61,12 @@ export function juntar(lista) {
 export function comTinta(g) {
   const a = g.attributes.mat
   for (let i = 0; i < a.count; i++) a.setXYZ(i, 0.2, 0.08, 1)
+  return g
+}
+// Acessório do piloto: recebe a cor de acento
+export function comAcento(g, asp = 0.6) {
+  const a = g.attributes.mat
+  for (let i = 0; i < a.count; i++) a.setXYZ(i, asp, 0, 2)
   return g
 }
 // Peças do cenário usam material simples: sem o atributo extra

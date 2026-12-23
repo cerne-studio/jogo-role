@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { criarRng } from '../motor/corrida.js'
 import { alturaEm, limitar, pontoEm, voltaIdx } from '../motor/pista.js'
 import { aro, bola, caixa, cone, juntar, pedra, pintar, pos, semAcabamento, tela, tubo } from './geo.js'
+import { definirEconomia } from './escultura.js'
 import { TEMAS } from './temas.js'
 
 const suave = (a, b, x) => { const t = limitar((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -182,6 +183,7 @@ function pecas(tema) {
 }
 
 export function montarMundo(p) {
+  definirEconomia(1)
   const t = TEMAS[p.def.tema]
   const g = new THREE.Group()
   const rng = criarRng(p.id.length * 977 + 5)
