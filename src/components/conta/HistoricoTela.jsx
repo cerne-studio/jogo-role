@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { carregarHistorico, mensagemErroConta, migracaoHistoricoAusente } from '../../lib/conta.js'
+import { Estatisticas, Ranking } from './EstatisticasRanking.jsx'
 
 const NOMES = { manada: 'Efeito Manada', themind: 'The Mind', pdf: 'P.D.F', respostas: 'Respostas sem Perguntas', hint: 'HINT', palpite: 'Palpite', impostor: 'Impostor', mimica: 'Mímica', tabu: 'Tabu', papelitos: 'Papelitos', quemsoueu: 'Quem Sou Eu', nota: 'Jogo da Nota', resistencia: 'Resistência' }
+const ABAS = { partidas: 'Partidas', numeros: 'Números', ranking: 'Ranking' }
 const RESULTADOS = { vitoria: 'Vitória', derrota: 'Derrota', sem_vencedor: 'Sem vencedor' }
 
 export default function HistoricoTela({ onBack }) {
+  const [aba, setAba] = useState('partidas')
   const [pagina, setPagina] = useState(0)
   const [dados, setDados] = useState({ partidas: [], total: 0 })
   const [erro, setErro] = useState('')
@@ -28,6 +31,14 @@ export default function HistoricoTela({ onBack }) {
       <div className="mx-auto w-full max-w-md">
         <button onClick={onBack} className="flex items-center gap-1 text-sm text-secondary"><ArrowLeft className="h-4 w-4" /> Voltar</button>
         <h1 className="mt-6 text-2xl font-bold tracking-tight">Histórico</h1>
+        <div role="group" aria-label="Seções do histórico" className="mt-5 flex gap-1 rounded-xl border border-border bg-surface p-1">
+          {Object.entries(ABAS).map(([chave, nome]) => (
+            <button key={chave} aria-pressed={aba === chave} onClick={() => setAba(chave)} className={`flex-1 rounded-lg py-2 text-sm font-medium ${aba === chave ? 'bg-accent text-black' : 'text-secondary'}`}>{nome}</button>
+          ))}
+        </div>
+        {aba === 'numeros' && <Estatisticas />}
+        {aba === 'ranking' && <Ranking />}
+        {aba === 'partidas' && (<>
         <p className="mt-3 text-sm leading-relaxed text-secondary">Só entram partidas online em sala que foram até o fim. O resultado vem do servidor do jogo.</p>
         <p className="mt-2 text-xs leading-relaxed text-muted">Jogos elegíveis: Efeito Manada, The Mind, P.D.F, Respostas sem Perguntas, HINT, Palpite, Impostor, Mímica, Tabu, Jogo da Nota, Quem Sou Eu, Papelitos e Resistência.</p>
 
@@ -45,6 +56,7 @@ export default function HistoricoTela({ onBack }) {
           </ul>
         )}
         {!erro && dados.total > 20 && <nav aria-label="Páginas do histórico" className="mt-6 flex items-center justify-between"><button disabled={pagina === 0} onClick={() => setPagina((p) => p - 1)} className="text-sm text-secondary disabled:opacity-30">Anterior</button><span className="text-xs text-muted">Página {pagina + 1} de {totalPaginas}</span><button disabled={pagina + 1 >= totalPaginas} onClick={() => setPagina((p) => p + 1)} className="text-sm text-secondary disabled:opacity-30">Próxima</button></nav>}
+        </>)}
       </div>
     </main>
   )

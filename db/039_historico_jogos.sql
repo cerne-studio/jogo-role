@@ -30,6 +30,9 @@ begin
     return new;
   end if;
 
+  -- a 042 usa a sala para pegar apelidos e ignorar partida abortada
+  perform set_config('jogorole.sala', new.id::text, true);
+
   select count(*) into v_jogadores from sala_jogadores where sala_id = new.id;
 
   if new.jogo in ('manada', 'pdf') then
@@ -115,6 +118,9 @@ begin
           case when not v_tem_pontos then 'sem_vencedor'
                -- papelitos é por time: empate não tem vencedor
                when new.jogo = 'papelitos' and v_estado->'pontos'->'azul' = v_estado->'pontos'->'vermelha' then 'sem_vencedor'
+               -- quem não entrou em time nenhum (saiu cedo ou chegou no fim) não perdeu
+               when new.jogo = 'papelitos' and jsonb_typeof(v_estado->'equipes') = 'object'
+                    and not jsonb_path_exists(v_estado->'equipes', '$.*[*] ? (@ == $u)', jsonb_build_object('u', r.user_id::text)) then 'sem_vencedor'
                when v_pontos = v_top then 'vitoria' else 'derrota' end,
           v_pontos, v_jogadores);
       exception when others then

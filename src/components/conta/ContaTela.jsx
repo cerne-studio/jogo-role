@@ -189,7 +189,7 @@ export default function ContaTela({ onBack, onHistorico }) {
         {fase === 'conta' && (
           <div className="mt-7">
             <p className="text-sm text-secondary">{email}</p>
-            <button onClick={onHistorico} className="mt-6 flex w-full items-center gap-3 rounded-xl border border-border bg-surface px-4 py-4 text-left text-sm font-medium"><History className="h-5 w-5 text-accent" /> Histórico de partidas</button>
+            <button onClick={onHistorico} className="mt-6 flex w-full items-center gap-3 rounded-xl border border-border bg-surface px-4 py-4 text-left text-sm font-medium"><History className="h-5 w-5 text-accent" /> Histórico e ranking</button>
             <button onClick={() => executar(async () => { await sairDaConta(); setSenha(''); mudarFase('escolha') })} disabled={enviando} className="mt-3 flex w-full items-center gap-3 rounded-xl border border-border px-4 py-4 text-left text-sm text-secondary"><LogOut className="h-5 w-5" /> Sair</button>
             <div className="mt-8 border-t border-border pt-6">
               <p className="text-sm text-secondary">Para excluir sua conta, digite <span className="font-medium text-primary">EXCLUIR MINHA CONTA</span>.</p>

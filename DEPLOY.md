@@ -26,12 +26,12 @@ npm run dev            # http://localhost:5188/jogo-role/
   (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).
 
 ## Publicar esta versão (ainda pendente)
-As migrations `db/033` a `db/041` **ainda não foram aplicadas**. O front e o banco precisam ir ao ar juntos.
+As migrations `db/033` a `db/042` **ainda não foram aplicadas**. O front e o banco precisam ir ao ar juntos.
 1. Painel do Supabase (feito em 23/12): Site URL e Redirect URLs, `{{ .Token }}` nos e-mails "Change email address" e "Reset password", senha mínima de 8, SMTP próprio. O código do e-mail tem 8 dígitos.
 2. Antes, rodar `bash .route/dbtest/run.sh` (ou `db/tests/*.sql`) em banco local ou branch, nunca em produção.
 3. `git fetch`; se a `origin/main` andou, integrar e rodar build e testes. Enviar a branch (repo público: conferir segredos no diff).
 4. Em produção, só leitura: conferir que o schema bate com `001`–`032`, que `pg_cron` está disponível e se há partidas em andamento.
-5. Sem ninguém jogando, aplicar em ordem numérica, de `033` a `041`, parando no primeiro erro. Partidas de Manada e de Impostor em andamento voltam ao lobby; a `034` revoga as RPCs `impostor_*` usadas pelo front antigo, então o Impostor online fica indisponível até o front novo entrar. Se rodar a `033` de novo sozinha, rode `039` e `041` depois.
+5. Sem ninguém jogando, aplicar em ordem numérica, de `033` a `042`, parando no primeiro erro. Partidas de Manada e de Impostor em andamento voltam ao lobby; a `034` revoga as RPCs `impostor_*` usadas pelo front antigo, então o Impostor online fica indisponível até o front novo entrar. Se rodar a `033` de novo sozinha, rode `039`, `041` e `042` depois.
 6. Conferir a limpeza automática: `select * from cron.job where jobname = 'limpar-historico-anonimo';` (sem essa linha, o prazo de retenção do aviso de privacidade não é cumprido).
 7. Merge na `main` (que publica) logo em seguida e esperar o Pages terminar.
 8. No site publicado: um cadastro com e-mail real e uma partida de Impostor online.

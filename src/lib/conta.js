@@ -158,6 +158,20 @@ export async function carregarHistorico(pagina) {
   return { partidas: data ?? [], total: count ?? 0 }
 }
 
+export async function carregarEstatisticas() {
+  exigirSupabase()
+  const { data, error } = await supabase.rpc('minhas_estatisticas')
+  if (error) throw error
+  return data ?? {}
+}
+
+export async function carregarRanking() {
+  exigirSupabase()
+  const { data, error } = await supabase.rpc('ranking_geral')
+  if (error) throw error
+  return data ?? []
+}
+
 export async function excluirConta() {
   exigirSupabase()
   const { error } = await supabase.rpc('excluir_minha_conta')

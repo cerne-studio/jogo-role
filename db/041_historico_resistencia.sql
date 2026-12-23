@@ -15,6 +15,9 @@ declare
   v_jogadores int := jsonb_array_length(coalesce(new.estado->'participantes', '[]'::jsonb));
   v_uid uuid;
 begin
+  -- a 042 usa a sala para pegar os apelidos
+  perform set_config('jogorole.sala', new.id::text, true);
+
   -- quem entrou depois do sorteio não jogou essa partida
   for v_uid in
     -- quem saiu antes do fim continua contando: sair não apaga a derrota
