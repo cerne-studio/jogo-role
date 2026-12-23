@@ -11,7 +11,7 @@ Registro de alterações. Mais recente no topo.
 ---
 
 ## 2026-12-23 — Claude (2)
-- Histórico ganhou as abas **Números** (freguês, carrasco, dupla favorita, dupla que mais ganha) e **Ranking** geral (1 ponto por partida, +3 por vitória, só quem tem conta). Começa do zero; `db/042`, **ainda não aplicada**
+- Histórico ganhou as abas **Números** (freguês, carrasco, dupla favorita, dupla que mais ganha) e **Ranking** geral (1 ponto por partida, +3 por vitória, só quem tem conta). Começa do zero; `db/042`, aplicada em produção e publicada em 23/12
 
 ## 2026-12-23 — Claude
 - **Online, cada um no seu celular**: Mímica, Tabu, Papelitos, Resistência, Quem Sou Eu e Jogo da Nota (os modos de passar o celular continuam). Motor de rodadas em `db/034` a `db/041`, **ainda não aplicadas**
