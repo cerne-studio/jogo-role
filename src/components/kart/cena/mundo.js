@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { criarRng } from '../motor/corrida.js'
 import { alturaEm, limitar, pontoEm, voltaIdx } from '../motor/pista.js'
-import { aro, bola, caixa, cone, juntar, pedra, pintar, pos, tela, tubo } from './geo.js'
+import { aro, bola, caixa, cone, juntar, pedra, pintar, pos, semAcabamento, tela, tubo } from './geo.js'
 import { TEMAS } from './temas.js'
 
 const suave = (a, b, x) => { const t = limitar((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -37,23 +37,73 @@ function fita(p, d0, y0, d1, y1, vPorMetro, { de = 0, ate = p.L, material, passo
   return m
 }
 
+// Asfalto: brita, remendos, marcas de pneu e trincas; o relevo sai do mesmo desenho em tons de cinza.
+const LADO = 1024
+function brita(c, claro, rng) {
+  const im = c.getImageData(0, 0, LADO, LADO), d = im.data
+  for (let i = 0; i < d.length; i += 4) { const g = (rng() - 0.5) * claro; d[i] += g; d[i + 1] += g; d[i + 2] += g }
+  c.putImageData(im, 0, 0)
+}
 function texEstrada(t, tema) {
-  return tela(512, 512, (c, w, h) => {
+  const liso = tema === 'espaco' || tema === 'neon', rng = criarRng(77)
+  const riscos = Array.from({ length: 7 }, () => { const x = (rng() < 0.5 ? 0.3 : 0.7) * LADO + (rng() - 0.5) * 190; return [x, rng() * LADO, 200 + rng() * 500, (rng() - 0.5) * 70] })
+  const trincas = Array.from({ length: 4 }, () => { let x = rng() * LADO, y = rng() * LADO; return Array.from({ length: 9 }, () => { x += (rng() - 0.5) * 34; y += 12 + rng() * 26; return [x, y] }) })
+  const linha = (c, pts) => { for (const dy of [0, -LADO]) { c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y + dy)); c.stroke() } }
+  const cor = tela(LADO, LADO, (c, w, h) => {
     c.fillStyle = t.estrada
     c.fillRect(0, 0, w, h)
-    for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(${i % 2 ? '255,255,255' : '0,0,0'},${Math.random() * 0.06})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2) }
-    // trilho mais escuro onde os karts passam
-    for (const x of [0.3, 0.7]) { const g = c.createLinearGradient((x - 0.12) * w, 0, (x + 0.12) * w, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(0,0,0,.14)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h) }
-    if (tema === 'espaco') { c.strokeStyle = 'rgba(125,243,255,.16)'; c.lineWidth = 3; for (let y = 0; y < h; y += 64) for (let x = 0; x < w; x += 64) c.strokeRect(x + 3, y + 3, 58, 58) }
-    if (tema === 'neon') { c.shadowColor = t.faixa; c.shadowBlur = 16 }
+    for (let i = 0; i < 70; i++) { const x = rng() * w, y = rng() * h, r = 60 + rng() * 150, a = rng() < 0.5 ? '0,0,0' : '255,255,255'; for (const dy of [-h, 0, h]) { const g = c.createRadialGradient(x, y + dy, 0, x, y + dy, r); g.addColorStop(0, `rgba(${a},.05)`); g.addColorStop(1, `rgba(${a},0)`); c.fillStyle = g; c.fillRect(0, 0, w, h) } }
+    for (const x of [0.3, 0.7]) { const g = c.createLinearGradient((x - 0.14) * w, 0, (x + 0.14) * w, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(0,0,0,.2)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h) }
+    if (!liso) {
+      brita(c, 62, rng)
+      c.lineCap = 'round'
+      c.strokeStyle = 'rgba(18,18,20,.26)'
+      c.lineWidth = 15
+      for (const [x, y, l, dx] of riscos) for (const lado of [-26, 26]) linha(c, [[x + lado, y], [x + lado + dx * 0.4, y + l / 2], [x + lado + dx, y + l]])
+      c.strokeStyle = 'rgba(15,15,17,.38)'
+      c.lineWidth = 2.4
+      for (const q of trincas) linha(c, q)
+    }
+    if (tema === 'espaco') { c.strokeStyle = 'rgba(125,243,255,.16)'; c.lineWidth = 5; for (let y = 0; y < h; y += 128) for (let x = 0; x < w; x += 128) c.strokeRect(x + 6, y + 6, 116, 116) }
+    if (tema === 'neon') { c.shadowColor = t.faixa; c.shadowBlur = 26 }
     c.fillStyle = t.faixa
-    c.globalAlpha = 0.92
+    c.globalAlpha = 0.9
     c.fillRect(w * 0.035, 0, w * 0.014, h)
     c.fillRect(w * 0.951, 0, w * 0.014, h)
-    c.globalAlpha = 0.7
-    for (const x of [1 / 3, 2 / 3]) c.fillRect(w * x - 3, h * 0.12, 6, h * 0.36)
+    for (const x of [1 / 3, 2 / 3]) c.fillRect(w * x - 6, h * 0.12, 12, h * 0.36)
+    c.globalAlpha = 1
+    c.shadowBlur = 0
+    if (!liso) { // tinta gasta
+      c.fillStyle = t.estrada
+      for (let i = 0; i < 1500; i++) { const x = [0.042, 0.958, 1 / 3, 2 / 3][i % 4] * w + (rng() - 0.5) * 18; c.fillRect(x, rng() * h, 1 + rng() * 2.4, 1 + rng() * 2.4) }
+    }
   })
+  if (liso) return { cor }
+  // relevo: altura -> normal
+  const relevo = tela(LADO, LADO, (c, w, h) => {
+    c.fillStyle = '#808080'
+    c.fillRect(0, 0, w, h)
+    for (let i = 0; i < 15000; i++) { const v = 90 + rng() * 90; c.fillStyle = `rgb(${v},${v},${v})`; c.beginPath(); c.arc(rng() * w, rng() * h, 1.2 + rng() * 2.6, 0, 7); c.fill() }
+    c.strokeStyle = '#101010'
+    c.lineWidth = 3.5
+    for (const q of trincas) linha(c, q)
+    const e = c.getImageData(0, 0, w, h).data, s = c.createImageData(w, h), alt = (x, y) => e[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const dx = (alt(x - 1, y) - alt(x + 1, y)) * 1.3, dy = (alt(x, y - 1) - alt(x, y + 1)) * 1.3, l = Math.hypot(dx, dy, 1), i = (y * w + x) * 4
+      s.data[i] = (dx / l * 0.5 + 0.5) * 255; s.data[i + 1] = (-dy / l * 0.5 + 0.5) * 255; s.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; s.data[i + 3] = 255
+    }
+    c.putImageData(s, 0, 0)
+  })
+  relevo.colorSpace = THREE.NoColorSpace
+  return { cor, relevo }
 }
+// Granulado em cinza que multiplica a cor do chão: areia, grama, neve
+const texChao = (tufos) => tela(512, 512, (c) => {
+  const rng = criarRng(31)
+  c.fillStyle = '#e6e6e6'
+  c.fillRect(0, 0, 512, 512)
+  for (let i = 0; i < 9000; i++) { const v = 190 + rng() * 65; c.strokeStyle = c.fillStyle = `rgba(${v},${v},${v},.7)`; const x = rng() * 512, y = rng() * 512; if (tufos) { c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rng() - 0.5) * 7, y - 5 - rng() * 9); c.stroke() } else c.fillRect(x, y, 1 + rng() * 3, 1 + rng() * 2) }
+})
 const listras = (a, b, vertical) => tela(64, 64, (c) => { c.fillStyle = a; c.fillRect(0, 0, 64, 64); c.fillStyle = b; vertical ? c.fillRect(32, 0, 32, 64) : c.fillRect(0, 32, 64, 32) })
 const setas = (fundo, seta) => tela(256, 256, (c) => {
   c.fillStyle = fundo
@@ -64,7 +114,7 @@ const setas = (fundo, seta) => tela(256, 256, (c) => {
   for (const y of [40, 125, 210]) { c.beginPath(); c.moveTo(60, y + 40); c.lineTo(128, y - 20); c.lineTo(196, y + 40); c.stroke() }
 })
 
-function ceu(t) {
+export function ceu(t) {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { a: { value: new THREE.Color(t.ceu[0]) }, b: { value: new THREE.Color(t.ceu[1]) }, c: { value: new THREE.Color(t.ceu[2]) }, sol: { value: new THREE.Vector3(...t.sol).normalize() }, cs: { value: new THREE.Color(t.corSol) }, noite: { value: t.noite ? 1 : 0 } },
@@ -184,7 +234,11 @@ export function montarMundo(p) {
       k.toArray(c, i * 3)
     }
     geo.setAttribute('color', new THREE.BufferAttribute(c, 3))
-    const m = new THREE.Mesh(geo, vert)
+    geo.computeVertexNormals()
+    const grao = texChao(p.def.tema === 'praia' || p.def.tema === 'outono')
+    grao.wrapS = grao.wrapT = THREE.RepeatWrapping
+    grao.repeat.setScalar(lado / 9)
+    const m = new THREE.Mesh(geo, mb({ vertexColors: true, map: grao }))
     m.receiveShadow = true
     m.renderOrder = 3
     g.add(m)
@@ -202,9 +256,10 @@ export function montarMundo(p) {
   }
 
   // pista
-  const tex = texEstrada(t, p.def.tema)
-  tex.wrapT = THREE.RepeatWrapping
-  const mEstrada = p.def.tema === 'neon' ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35, metalness: 0.35, emissive: '#fff', emissiveMap: tex, emissiveIntensity: 0.28 }) : mb({ map: tex })
+  const { cor: tex, relevo } = texEstrada(t, p.def.tema)
+  for (const x of [tex, relevo]) if (x) x.wrapT = THREE.RepeatWrapping
+  const mEstrada = p.def.tema === 'neon' ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.3, metalness: 0.35, emissive: '#fff', emissiveMap: tex, emissiveIntensity: 0.28 })
+    : relevo ? new THREE.MeshStandardMaterial({ map: tex, normalMap: relevo, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.74, metalness: 0, envMapIntensity: 0.75 }) : new THREE.MeshStandardMaterial({ map: tex, roughness: 0.28, metalness: 0.4, envMapIntensity: 0.9 })
   g.add(fita(p, -p.w, 0, p.w, 0, 1 / 14, { material: mEstrada }))
   const zebra = listras(...t.zebra)
   zebra.wrapT = THREE.RepeatWrapping
@@ -278,6 +333,7 @@ export function montarMundo(p) {
   const matProp = conj.brilho ? luzProp : vert
   const instanciar = (geo, lista, mat, sombra = true) => {
     if (!lista.length) return null
+    semAcabamento(geo)
     const im = new THREE.InstancedMesh(geo, mat, lista.length)
     lista.forEach(([x, y, z, ry, e, rx = 0], i) => im.setMatrixAt(i, M.compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, ry, 0)), S.setScalar(e))))
     im.castShadow = sombra && lista.length * geo.attributes.position.count < 240000
@@ -329,5 +385,7 @@ export function montarMundo(p) {
   const sol = new THREE.DirectionalLight(t.corSol, t.forcaSol)
   sol.position.set(...t.sol).normalize().multiplyScalar(120)
   g.add(sol, sol.target)
-  return { grupo: g, tema: t, sol, dirSol: new THREE.Vector3(...t.sol).normalize(), animar: (tempo) => animar.forEach((f) => f(tempo)) }
+  // com 3 ou 4 telas o asfalto perde o relevo: é o que mais custa por pixel
+  const simples = (s) => { if (relevo) { mEstrada.normalMap = s ? null : relevo; mEstrada.needsUpdate = true } }
+  return { grupo: g, tema: t, simples, sol, dirSol: new THREE.Vector3(...t.sol).normalize(), animar: (tempo) => animar.forEach((f) => f(tempo)) }
 }

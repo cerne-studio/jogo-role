@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { alturaEm, angDif, pontoEm } from '../motor/pista.js'
 import { PASSO } from '../motor/corrida.js'
-import { montarMundo } from './mundo.js'
+import { ceu, montarMundo } from './mundo.js'
 import { Frota } from './frota.js'
 import { Efeitos } from './efeitos.js'
 
@@ -41,15 +41,21 @@ export class Palco {
     this.cena.fog = new THREE.Fog(tema.nevoa[0], tema.nevoa[1], tema.nevoa[2])
     // reflexo da pintura: um mini-céu com as cores do tema
     const pm = new THREE.PMREMGenerator(this.r), amb = new THREE.Scene()
-    amb.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.MeshBasicMaterial({ color: tema.ceu[1], side: THREE.BackSide })))
+    const abobada = ceu(tema)
+    abobada.scale.setScalar(0.03)
+    amb.add(abobada)
+    const chao = new THREE.Mesh(new THREE.CircleGeometry(60, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: tema.estrada }))
+    chao.position.y = -3
+    amb.add(chao)
+    // painéis claros: dão aquele risco de luz na lataria e no cromado
     const pl = (c, x, y, z, w, h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); amb.add(m) }
-    pl(new THREE.Color('#ffffff').multiplyScalar(4), 6, 12, -4, 9, 5)
-    pl(new THREE.Color(tema.ceu[2]).multiplyScalar(1.6), -10, 4, 6, 14, 4)
-    pl(tema.chao?.[1] ?? '#20204a', 0, -9, 0, 40, 40)
-    this.ambiente = pm.fromScene(amb, 0.03)
+    const s = this.mundo.dirSol
+    pl(new THREE.Color('#ffffff').multiplyScalar(tema.noite ? 3 : 7), s.x * 14, s.y * 14, s.z * 14, 8, 5)
+    pl(new THREE.Color(tema.zebra[0]).multiplyScalar(tema.noite ? 5 : 1.2), -s.x * 14, 5, -s.z * 14, 12, 2)
+    this.ambiente = pm.fromScene(amb, 0.02)
     this.cena.environment = this.ambiente.texture
     pm.dispose()
-    this.frota = new Frota(this.cena, corrida.karts)
+    this.frota = new Frota(this.cena, corrida.karts, tema.ceu[1], focos.length > 2)
     this.efeitos = new Efeitos(this.cena, corrida)
     for (const k of corrida.karts) this.guardar(k)
     this.definirFocos(focos)
@@ -61,6 +67,7 @@ export class Palco {
     this.prova = null
     this.cams = focos.map((id) => ({ id, cam: new THREE.PerspectiveCamera(64, 1, 0.3, 1700), ang: null, turbo: 0, treme: 0, y: null }))
     const sombra = focos.length <= 2
+    this.mundo.simples(!sombra)
     this.r.shadowMap.enabled = sombra
     const s = this.mundo.sol
     s.castShadow = sombra

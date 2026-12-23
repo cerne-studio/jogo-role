@@ -10,6 +10,10 @@ Registro de alterações. Mais recente no topo.
 
 ---
 
+## 2026-12-23 — Claude (5)
+- **Nitro Rumble — visual**: materiais de verdade na frota (pintura brilhante, cromado, borracha) com reflexo do céu, asfalto com relevo, marcas de pneu e tinta gasta, chão com textura, luz menos tingida, clarão no drift e chama no turbo
+- Piloto Blaze e kart Roadster refeitos com escultura por código (`cena/escultura.js`: formas que se fundem numa malha só). Os outros 7 pilotos e 5 karts seguem no modelo antigo até aprovação. Com 3 ou 4 telas entram malhas mais leves e asfalto sem relevo
+
 ## 2026-12-23 — Claude (4)
 - **Nitro Rumble — manobra na rampa**: sacudir ou apertar pulo até ~0,45 s antes de decolar agora vale; pulinho em cima da rampa decola; sacudida bem mais sensível (e funciona em aparelho que só informa aceleração com gravidade); o celular vibra quando a manobra entra. No iPhone os sensores são pedidos no mesmo toque
 

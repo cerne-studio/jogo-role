@@ -66,9 +66,16 @@ export class Efeitos {
       const em = (lado, tras, alt) => [p.x + s * tras + c * lado, p.y + alt, p.z + c * tras - s * lado]
       if (k.drift && !k.noAr) {
         const n = nivelDrift(k)
+        for (const l of [-0.85, 0.85]) {
+          if (n) this.solta(...em(l, -1, 0.22), 0, 0.2, 0, CORES_DRIFT[n], 0.7 + n * 0.18, 0.07, { alfa: 0.55 }) // clarão na roda
+          if (Math.random() < 0.4) this.solta(...em(l, -1.2, 0.2), -s * 2 + (Math.random() - 0.5), 0.9, -c * 2 + (Math.random() - 0.5), '#e9edf2', 0.4, 0.5, { luz: false, cresce: 2, alfa: 0.28 })
+        }
         for (const l of [-0.85, 0.85]) if (Math.random() < 0.75) this.solta(...em(l, -1, 0.12), (Math.random() - 0.5) * 4 - s * 3, 1.5 + Math.random() * 3.5, (Math.random() - 0.5) * 4 - c * 3, CORES_DRIFT[n], n ? 0.2 + n * 0.05 : 0.12, 0.28, { grav: 10 })
       }
-      if (k.turbo > 0 || k.invencivel > 0) for (const l of [-0.3, 0.3]) this.solta(...em(l, -1.55, 0.5), -s * 5 + (Math.random() - 0.5), 0.6, -c * 5 + (Math.random() - 0.5), Math.random() < 0.5 ? '#ff8a1f' : '#ffdf6b', 0.5, 0.2, { cresce: -2 })
+      if (k.turbo > 0 || k.invencivel > 0) for (const l of [-0.36, 0.36]) {
+        this.solta(...em(l, -1.9, 0.6), 0, 0, 0, '#7fd8ff', 0.34, 0.06, { alfa: 0.7 }) // miolo azul da chama
+        this.solta(...em(l, -1.55, 0.5), -s * 5 + (Math.random() - 0.5), 0.6, -c * 5 + (Math.random() - 0.5), Math.random() < 0.5 ? '#ff8a1f' : '#ffdf6b', 0.55, 0.2, { cresce: -2 })
+      }
       if (k.fora && k.v > 6 && Math.random() < 0.5) this.solta(...em((Math.random() - 0.5) * 1.6, -1, 0.15), (Math.random() - 0.5) * 2, 1.4, (Math.random() - 0.5) * 2, poeira, 0.5, 0.6, { luz: false, cresce: 1.6, alfa: 0.5 })
       if (k.rodando > 0 && Math.random() < 0.5) this.solta(...em(Math.random() - 0.5, 0, 1.9), (Math.random() - 0.5) * 3, 1, (Math.random() - 0.5) * 3, '#ffe45e', 0.4, 0.4)
       if (k.vacuo > 0.5 && Math.random() < 0.6) this.solta(...em((Math.random() - 0.5) * 3, 2, 0.6 + Math.random()), -s * 22, 0, -c * 22, '#ffffff', 0.16, 0.25, { alfa: 0.6 })
