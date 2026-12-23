@@ -6,6 +6,7 @@ declare
   sm uuid := gen_random_uuid(); st uuid := gen_random_uuid(); sp uuid := gen_random_uuid(); sh uuid := gen_random_uuid();
   sr uuid := gen_random_uuid(); sl uuid := gen_random_uuid(); si uuid := gen_random_uuid(); sx uuid := gen_random_uuid();
   smn uuid := gen_random_uuid(); spn uuid := gen_random_uuid(); sfut uuid := gen_random_uuid();
+  spp uuid := gen_random_uuid(); pv uuid := gen_random_uuid(); pd uuid := gen_random_uuid(); ps uuid := gen_random_uuid();
   n int; out text := '';
 begin
   -- Usuários reais são necessários porque o gatilho registra só quem existe em auth.users.
@@ -109,6 +110,19 @@ begin
   out := out || case when not exists (select 1 from historico_partidas where user_id = d and terminou_em < now() - interval '30 days')
                          and exists (select 1 from historico_partidas where user_id = d and terminou_em > now() - interval '30 days')
                     then 'PASS ' else 'FAIL ' end || 'H10 limpeza anônima de 30 dias' || E'\n';
+
+  -- Papelitos: quem está na sala mas fora dos times não conta como derrota.
+  insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, is_anonymous)
+  select u, 'authenticated', 'authenticated', 'historico-p-' || u || '@teste.local', '', now(), '{}', '{}', now(), now(), false
+  from unnest(array[pv, pd, ps]) u;
+  insert into salas (id, codigo, jogo, status, host_id, estado) values
+    (spp, '910012', 'papelitos', 'em_andamento', pv, jsonb_build_object('fase', 'fim', 'pontos', jsonb_build_object('azul', 7, 'vermelha', 3), 'placar', jsonb_build_object(pv::text, 7, pd::text, 3), 'equipes', jsonb_build_object('azul', jsonb_build_array(pv::text), 'vermelha', jsonb_build_array(pd::text))));
+  insert into sala_jogadores (sala_id, user_id, nome) values (spp, pv, 'Vera'), (spp, pd, 'Davi'), (spp, ps, 'Sem time');
+  update salas set status = 'finalizado' where id = spp;
+  out := out || case when exists (select 1 from historico_partidas where user_id = pv and jogo = 'papelitos' and resultado = 'vitoria')
+                         and exists (select 1 from historico_partidas where user_id = pd and jogo = 'papelitos' and resultado = 'derrota')
+                         and exists (select 1 from historico_partidas where user_id = ps and jogo = 'papelitos' and resultado = 'sem_vencedor')
+                    then 'PASS ' else 'FAIL ' end || 'H10a papelitos: fora dos times é sem_vencedor' || E'\n';
 
   -- A função de exclusão apaga o histórico por cascata e preserva o outro usuário.
   perform excluir_minha_conta();
