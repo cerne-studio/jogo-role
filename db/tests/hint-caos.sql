@@ -61,7 +61,8 @@ begin
       if spy <> resp then
         perform pg_temp.as_user(spy);
         set local role authenticated;
-        select count(*) into k from hint_privado where sala_id = sid; spyreads := spyreads + k;
+        -- a carta do turno anterior continua sendo de quem já foi responsável (e já foi revelada)
+        select count(*) into k from hint_privado where sala_id = sid and (user_id <> spy or turno = (est->>'turno')::int); spyreads := spyreads + k;
         select count(*) into k from hint_cartas; spyreads := spyreads + k;
         select count(*) into k from hint_sala; spyreads := spyreads + k;
         reset role;

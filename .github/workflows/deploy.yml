@@ -39,6 +39,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_ADS_SLOTS: ${{ vars.VITE_ADS_SLOTS }}
 
       - name: Publica em gh-pages
         uses: peaceiris/actions-gh-pages@v4

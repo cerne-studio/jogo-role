@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase.js'
 import ExitButton from '../core/ExitButton.jsx'
 import CapaJogo from '../core/CapaJogo.jsx'
 import QrCode from '../tv/QrCode.jsx'
+import EspacoAnuncio from '../EspacoAnuncio.jsx'
 import { urlDaTv } from '../../lib/urlPublica.js'
 
 // Cor estável por nome (o mesmo jogador tem sempre a mesma cor)
@@ -14,7 +15,7 @@ function corDoNome(nome) {
   return `hsl(${h % 360}, 55%, 42%)`
 }
 
-export default function SalaLobby({ salaId, userId, capa, codigo, jogadores, souHost, minimo = 3, erro, iniciando, onIniciar, onExit, children }) {
+export default function SalaLobby({ salaId, userId, capa, codigo, jogadores, souHost, minimo = 3, erro, iniciando, onIniciar, onExit, semAnuncio = false, children }) {
   const podeIniciar = jogadores.length >= minimo
   const [mostrarTv, setMostrarTv] = useState(false)
   const [copiado, setCopiado] = useState(false)
@@ -32,7 +33,7 @@ export default function SalaLobby({ salaId, userId, capa, codigo, jogadores, sou
   }
 
   return (
-    <div className="flex min-h-[100dvh] flex-col px-6 py-8">
+    <div className="relative flex min-h-[100dvh] flex-col px-6 py-8">
       <ExitButton onExit={onExit} />
       <div className="mx-auto w-full max-w-sm flex-1">
         <CapaJogo src={capa} className="mb-5 mt-8" />
@@ -123,6 +124,13 @@ export default function SalaLobby({ salaId, userId, capa, codigo, jogadores, sou
           <p className="text-center text-sm text-secondary">Aguardando o host iniciar a partida...</p>
         )}
       </div>
+
+      {!semAnuncio && (
+        <>
+          <EspacoAnuncio />
+          <EspacoAnuncio variante="lateral" />
+        </>
+      )}
     </div>
   )
 }

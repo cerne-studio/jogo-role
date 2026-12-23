@@ -79,6 +79,7 @@ export default function PdfGame({ onBack }) {
   if (sala.status === 'lobby') {
     return (
       <SalaLobby
+        semAnuncio
           salaId={salaInfo.salaId}
           userId={userId}
         capa={CAPAS.pdf}

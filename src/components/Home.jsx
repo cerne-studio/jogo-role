@@ -1,6 +1,10 @@
 import { motion } from 'motion/react'
+import { useEffect, useState } from 'react'
 import { CAPAS, LOGO as logoRole } from '../assets/role/index.js'
 import { Lightbulb, Skull, Users, Theater, Hash, HelpCircle, Ban, Target, StickyNote, Milk, TrendingUp, Brain, Layers, MessageCircleQuestion, Trophy, Smartphone, Share2, User } from 'lucide-react'
+import { observarAuth, temSupabase, usuarioAtual } from '../lib/supabase.js'
+import EspacoAnuncio from './EspacoAnuncio.jsx'
+import PrivacidadeModal from './PrivacidadeModal.jsx'
 
 // secao: 'celulares' (cada um no seu celular), 'passa' (um celular passando de mão em mão), 'solo'
 const GAMES_BASE = [
@@ -84,6 +88,84 @@ const GAMES_BASE = [
     secao: 'celulares',
     cor: '#14b8a6',
     tag: 'Online · 2 a 20',
+  },
+  {
+    id: 'mimica-online',
+    jogoOnline: 'mimica',
+    capaDe: 'mimica',
+    nome: 'Mímica',
+    desc: 'A palavra aparece só no celular de quem faz a mímica.',
+    icon: Theater,
+    minPlayers: 3,
+    multiDispositivo: true,
+    secao: 'celulares',
+    cor: '#10b981',
+    tag: 'Online · 3 a 20',
+  },
+  {
+    id: 'tabu-online',
+    jogoOnline: 'tabu',
+    capaDe: 'tabu',
+    nome: 'Tabu',
+    desc: 'Descreva sem usar as proibidas. Um fiscal confere no celular.',
+    icon: Ban,
+    minPlayers: 3,
+    multiDispositivo: true,
+    secao: 'celulares',
+    cor: '#f97316',
+    tag: 'Online · 3 a 20',
+  },
+  {
+    id: 'papelitos-online',
+    jogoOnline: 'papelitos',
+    capaDe: 'papelitos',
+    nome: 'Papelitos',
+    desc: 'Cada um escreve no celular. Duas equipes, três rodadas.',
+    icon: StickyNote,
+    minPlayers: 4,
+    multiDispositivo: true,
+    secao: 'celulares',
+    cor: '#eab308',
+    tag: 'Online · 4 a 20',
+  },
+  {
+    id: 'resistencia-online',
+    jogoOnline: 'resistencia',
+    capaDe: 'resistencia',
+    nome: 'Resistência',
+    desc: 'Papéis secretos em cada celular, votação e missões.',
+    icon: Users,
+    minPlayers: 5,
+    multiDispositivo: true,
+    secao: 'celulares',
+    cor: '#ef4444',
+    tag: 'Online · 5 a 10',
+  },
+  {
+    id: 'quemsoueu-online',
+    jogoOnline: 'quemsoueu',
+    capaDe: 'quemsoueu',
+    nome: 'Quem Sou Eu',
+    desc: 'Todos veem seu personagem, menos você.',
+    icon: HelpCircle,
+    minPlayers: 3,
+    multiDispositivo: true,
+    secao: 'celulares',
+    cor: '#06b6d4',
+    tag: 'Online · 3 a 20',
+  },
+  {
+    id: 'nota-online',
+    jogoOnline: 'nota',
+    capaDe: 'nota',
+    nome: 'Jogo da Nota',
+    desc: 'Um dá a dica, o grupo chuta a nota de 0 a 10.',
+    icon: Hash,
+    minPlayers: 3,
+    multiDispositivo: true,
+    secao: 'celulares',
+    cor: '#a3e635',
+    tag: 'Online · 3 a 20',
   },
   {
     id: 'impostor-online',
@@ -279,14 +361,31 @@ function Cartao({ game, i, onSelect, larga }) {
   )
 }
 
-export default function Home({ onSelectGame }) {
+export default function Home({ onSelectGame, onAccount }) {
   const destaque = GAMES.find((g) => g.destaque)
+  const [temConta, setTemConta] = useState(false)
+  const [privacidade, setPrivacidade] = useState(false)
+
+  useEffect(() => {
+    let cancelado = false
+    if (!temSupabase) return undefined
+    usuarioAtual().then((user) => {
+      if (!cancelado) setTemConta(Boolean(user && !user.is_anonymous))
+    })
+    return observarAuth((user) => {
+      if (!cancelado) setTemConta(Boolean(user && !user.is_anonymous))
+    })
+  }, [])
+
   return (
     <div className="relative min-h-[100dvh] overflow-x-hidden px-5 pb-14 pt-10">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,rgba(255,186,56,0.14),transparent_70%)]" />
       <div className="relative mx-auto w-full max-w-md">
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 24 }}>
-          <img src={logoRole} alt="Rolê" className="h-auto w-28" />
+          <div className="flex items-start justify-between gap-4">
+            <img src={logoRole} alt="Rolê" className="h-auto w-28" />
+            <button onClick={onAccount} className="rounded-lg px-2 py-1 text-xs font-medium text-secondary transition-colors hover:bg-white/5 hover:text-primary">{temConta ? 'Minha conta' : 'Entrar'}</button>
+          </div>
           <h1 className="sr-only">Jogo do Rolê</h1>
           <p className="mt-3 text-sm text-secondary">Escolhe um jogo e chama a galera. {GAMES.length} jogos pra festa, pra mesa e pra jogar sozinho.</p>
         </motion.div>
@@ -319,8 +418,15 @@ export default function Home({ onSelectGame }) {
           )
         })}
 
-        <p className="mt-12 text-center text-[11px] text-muted">Feito pela Cerne Studio</p>
+        {!privacidade && <EspacoAnuncio />}
+
+        <p className="mt-12 text-center text-[11px] text-muted">
+          Feito pela Cerne Studio ·{' '}
+          <button type="button" onClick={() => setPrivacidade(true)} className="py-2 underline underline-offset-4">Privacidade</button>
+        </p>
       </div>
+      {!privacidade && <EspacoAnuncio variante="lateral" />}
+      {privacidade && <PrivacidadeModal onClose={() => setPrivacidade(false)} />}
     </div>
   )
 }

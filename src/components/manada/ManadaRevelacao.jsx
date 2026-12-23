@@ -11,6 +11,15 @@ export default function ManadaRevelacao({ sala, jogadores, souHost, onExit }) {
   const { resultado_rodada: resultado, pontuacoes, vaca_rosa: vacaRosa, vencedor } = sala.estado
   const nomePorId = Object.fromEntries(jogadores.map((j) => [j.user_id, j.nome]))
   const grupos = [...(resultado?.grupos ?? [])].sort((a, b) => b.tamanho - a.tamanho)
+  const maisUma = !vencedor && Object.entries(pontuacoes ?? {}).some(([id, p]) => p >= 8 && id !== vacaRosa)
+
+  async function novaPartida() {
+    setAvancando(true)
+    setErro('')
+    const { error } = await supabase.rpc('rodada_nova_partida', { p_sala_id: sala.id })
+    setAvancando(false)
+    if (error) setErro(error.message)
+  }
 
   async function proximaRodada() {
     setAvancando(true)
@@ -65,6 +74,8 @@ export default function ManadaRevelacao({ sala, jogadores, souHost, onExit }) {
           })}
         </ul>
 
+        {maisUma && <p className="mt-4 text-sm font-semibold text-accent">Empate no topo: vale mais uma pergunta!</p>}
+
         <p className="mt-8 text-xs font-medium uppercase tracking-widest text-muted">Placar</p>
         <ul className="mt-3 flex flex-col gap-2">
           {[...jogadores]
@@ -85,9 +96,19 @@ export default function ManadaRevelacao({ sala, jogadores, souHost, onExit }) {
 
       <div className="mx-auto w-full max-w-sm pt-6">
         {vencedor ? (
-          <button onClick={onExit} className="w-full rounded-xl bg-accent px-6 py-4 text-base font-semibold text-black">
-            Encerrar jogo
-          </button>
+          <>
+            {erro && <p className="mb-3 text-sm text-danger">{erro}</p>}
+            {souHost ? (
+              <button disabled={avancando} onClick={novaPartida} className="w-full rounded-xl bg-accent px-6 py-4 text-base font-semibold text-black disabled:opacity-30">
+                Nova partida
+              </button>
+            ) : (
+              <p className="text-center text-sm text-secondary">O host pode começar outra partida.</p>
+            )}
+            <button onClick={onExit} className="mt-3 min-h-[44px] w-full rounded-xl border border-border-strong bg-surface px-6 py-3 text-sm font-semibold text-secondary">
+              Encerrar jogo
+            </button>
+          </>
         ) : souHost ? (
           <>
             {erro && <p className="mb-3 text-sm text-danger">{erro}</p>}

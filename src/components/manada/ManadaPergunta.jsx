@@ -3,13 +3,16 @@ import { motion } from 'motion/react'
 import { Users } from 'lucide-react'
 import ExitButton from '../core/ExitButton.jsx'
 import { supabase } from '../../lib/supabase.js'
+import { Relogio } from '../sala/SalaUi.jsx'
 
 export default function ManadaPergunta({
   salaId,
+  n,
   rodada,
   pergunta,
   jogadoresConfirmados,
   totalJogadores,
+  restante,
   onExit,
 }) {
   const [resposta, setResposta] = useState('')
@@ -41,7 +44,7 @@ export default function ManadaPergunta({
     if (!texto) return
     setEnviando(true)
     setErro('')
-    const { error } = await supabase.rpc('confirmar_resposta', { p_sala_id: salaId, p_texto: texto })
+    const { error } = await supabase.rpc('confirmar_resposta', { p_sala_id: salaId, p_n: n, p_texto: texto })
     setEnviando(false)
     if (error) {
       setErro(error.message)
@@ -58,6 +61,9 @@ export default function ManadaPergunta({
       <div className="w-full max-w-sm">
         <p className="text-xs font-medium uppercase tracking-widest text-muted">Rodada {rodada}</p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight">{pergunta}</h1>
+        <div className="mt-4">
+          <Relogio restante={restante} total={60} />
+        </div>
 
         {enviei ? (
           <>
@@ -80,6 +86,7 @@ export default function ManadaPergunta({
               onChange={(e) => setResposta(e.target.value)}
               placeholder="Sua resposta"
               rows={2}
+              maxLength={60}
               className="mt-6 w-full resize-none rounded-xl border border-border-strong bg-white/5 px-4 py-4 text-center text-lg font-medium outline-none focus:border-accent"
             />
             {erro && <p className="mt-3 text-sm text-danger">{erro}</p>}

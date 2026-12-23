@@ -1,6 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Home from './components/Home.jsx'
 import PlayerSetup from './components/PlayerSetup.jsx'
+import ContaTela from './components/conta/ContaTela.jsx'
+import HistoricoTela from './components/conta/HistoricoTela.jsx'
 import { CAPAS, FOCOS } from './assets/role/index.js'
 
 // Cada jogo vira um pedaço separado do site: a Home abre rápido e o celular só baixa o jogo que for usar.
@@ -23,6 +25,12 @@ const JOGOS_CELULARES = {
   hint: lazy(() => import('./components/hint/HintGame.jsx')),
   palpite: lazy(() => import('./components/palpite/PalpiteOnline.jsx')),
   impostor: lazy(() => import('./components/impostor/ImpostorOnline.jsx')),
+  mimica: lazy(() => import('./components/rodada/MimicaOnline.jsx')),
+  tabu: lazy(() => import('./components/rodada/TabuOnline.jsx')),
+  papelitos: lazy(() => import('./components/rodada/PapelitosOnline.jsx')),
+  quemsoueu: lazy(() => import('./components/rodada/QuemSouEuOnline.jsx')),
+  nota: lazy(() => import('./components/rodada/NotaOnline.jsx')),
+  resistencia: lazy(() => import('./components/rodada/ResistenciaOnline.jsx')),
 }
 const NbaCarreira = lazy(() => import('./components/nba/NbaCarreira.jsx'))
 const TvView = lazy(() => import('./components/tv/TvView.jsx'))
@@ -44,7 +52,7 @@ export default function App() {
   const [selectedGame, setSelectedGame] = useState(null)
   const [players, setPlayers] = useState([])
   const emJogoRef = useRef(null)
-  emJogoRef.current = screen === 'home' ? null : (selectedGame?.id ?? 'jogo')
+  emJogoRef.current = ['setup', 'game', 'carreira'].includes(screen) ? (selectedGame?.id ?? 'jogo') : null
 
   const goHome = useCallback(() => {
     setScreen('home')
@@ -55,9 +63,17 @@ export default function App() {
   // Botão "voltar" do celular volta pra Home em vez de sair do site no meio de uma partida
   useEffect(() => {
     // voltar do celular no meio de um jogo pergunta antes: um gesto sem querer não pode perder a partida
-    const aoVoltar = () => {
+    const aoVoltar = (evento) => {
       if (emJogoRef.current && !window.confirm('Sair da partida e voltar pra tela inicial?')) {
         window.history.pushState({ jogo: emJogoRef.current }, '')
+        return
+      }
+      if (evento.state?.tela === 'conta') {
+        setScreen('conta')
+        return
+      }
+      if (evento.state?.tela === 'historico') {
+        setScreen('historico')
         return
       }
       goHome()
@@ -72,6 +88,26 @@ export default function App() {
     if (game.id === 'carreira') setScreen('carreira')
     else if (game.multiDispositivo) setScreen('game')
     else setScreen('setup')
+  }
+
+  function abrirConta() {
+    window.history.pushState({ tela: 'conta' }, '')
+    setScreen('conta')
+  }
+
+  function abrirHistorico() {
+    window.history.pushState({ tela: 'historico' }, '')
+    setScreen('historico')
+  }
+
+  function voltarDoHistorico() {
+    if (window.history.state?.tela === 'historico') window.history.back()
+    else setScreen('conta')
+  }
+
+  function voltarDaConta() {
+    if (window.history.state?.tela === 'conta') window.history.back()
+    else goHome()
   }
 
   if (codigoTv) {
@@ -90,9 +126,11 @@ export default function App() {
     )
   }
 
-  if (screen === 'home') return <Home onSelectGame={abrir} />
+  if (screen === 'home') return <Home onSelectGame={abrir} onAccount={abrirConta} />
+  if (screen === 'conta') return <ContaTela onBack={voltarDaConta} onHistorico={abrirHistorico} />
+  if (screen === 'historico') return <HistoricoTela onBack={voltarDoHistorico} />
 
-  const chaveOnline = selectedGame && (selectedGame.jogoOnline ?? selectedGame.id)
+  const chaveOnline = selectedGame?.multiDispositivo ? (selectedGame.jogoOnline ?? selectedGame.id) : null
   const Jogo = selectedGame && (JOGOS_CELULARES[chaveOnline] ?? JOGOS_PASSA[selectedGame.id])
 
   return (

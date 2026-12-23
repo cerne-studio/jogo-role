@@ -4,13 +4,12 @@ import { ArrowLeft, Minus, Plus } from 'lucide-react'
 import PassDevice from '../core/PassDevice.jsx'
 import ExitButton from '../core/ExitButton.jsx'
 import { sortearPalavra } from '../../data/wordBank.js'
-import { embaralhar, sortearUm, vibrar } from '../../lib/aleatorio.js'
+import { lerHistorico, salvarHistorico, sortearJusto, vibrar } from '../../lib/aleatorio.js'
 import { PERSONAGENS } from '../../assets/role/index.js'
 
 function sortearPapeis(players, numImpostores) {
-  const indices = embaralhar(players.map((_, i) => i))
-  const impostores = new Set(indices.slice(0, numImpostores))
-  return players.map((_, i) => (impostores.has(i) ? 'impostor' : 'normal'))
+  const impostores = new Set(sortearJusto(players, numImpostores, { chave: 'impostor:papeis' }))
+  return players.map((nome) => (impostores.has(nome) ? 'impostor' : 'normal'))
 }
 
 function formatarTempo(seg) {
@@ -26,13 +25,17 @@ export default function ImpostorGame({ players, onBack }) {
   )
   const [roles, setRoles] = useState([])
   const [palavra, setPalavra] = useState(null)
-  const [usedWords, setUsedWords] = useState([])
+  const [usedWords, setUsedWords] = useState(() => lerHistorico('impostor'))
   const [revealIndex, setRevealIndex] = useState(0)
   const [scores, setScores] = useState({})
   const [quemComeca, setQuemComeca] = useState('')
   const [tempoDiscussao, setTempoDiscussao] = useState(null)
 
-  const maxImpostores = Math.max(1, players.length - 2)
+  const maxImpostores = Math.max(1, Math.floor((players.length - 1) / 2))
+
+  useEffect(() => {
+    salvarHistorico('impostor', usedWords)
+  }, [usedWords])
 
   // Cronômetro opcional da discussão: avisa (vibra) quando acaba
   useEffect(() => {
@@ -47,11 +50,14 @@ export default function ImpostorGame({ players, onBack }) {
 
   function iniciarRodada() {
     const { item, index } = sortearPalavra(usedWords)
-    setUsedWords((u) => [...u, index])
+    setUsedWords((u) => [...u.filter((i) => i !== index), index])
     setPalavra(item)
     setRoles(sortearPapeis(players, numImpostores))
     setRevealIndex(0)
-    setQuemComeca(sortearUm(players))
+    setQuemComeca(sortearJusto(players, 1, {
+      chave: 'impostor:quem-comeca',
+      semRepetirAnterior: true,
+    })[0])
     setTempoDiscussao(null)
     setPhase('reveal')
   }

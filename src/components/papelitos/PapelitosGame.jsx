@@ -122,6 +122,10 @@ export default function PapelitosGame({ players, onBack }) {
     setRoundStartScores(scores)
     setRodada((r) => r + 1)
     setPool(embaralhar(todosPapelitos))
+    const proximoTime = currentTeam === 'A' ? 'B' : 'A'
+    setCurrentTeam(proximoTime)
+    setGiverIndex((indices) => ({ ...indices, [currentTeam]: indices[currentTeam] + 1 }))
+    setTurnoAcertos(0)
     setPhase('turno-pronto')
   }
 

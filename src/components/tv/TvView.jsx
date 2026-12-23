@@ -17,6 +17,12 @@ const NOMES_JOGO = {
   draft: 'Draft FC',
   palpite: 'Palpite',
   impostor: 'Impostor',
+  mimica: 'Mímica',
+  tabu: 'Tabu',
+  papelitos: 'Papelitos',
+  quemsoueu: 'Quem Sou Eu',
+  resistencia: 'Resistência',
+  nota: 'Jogo da Nota',
 }
 
 const nomeDe = (jogs, id) => jogs.find((j) => j.user_id === id)?.nome ?? '...'
@@ -237,6 +243,33 @@ function TvGenerico({ dados }) {
   if (dados.jogo === 'impostor' && est.fase) {
     const t = { papel: 'Cada um olhando o seu papel...', discussao: 'Conversem! Quem é o impostor?', votacao: 'Hora de votar!', chute: 'O impostor foi pego e tem uma última chance...', resultado: est.resultado?.vencedor === 'grupo' ? 'O grupo venceu!' : 'Os impostores venceram!' }
     destaque = t[est.fase] ?? null
+  }
+  if ((dados.jogo === 'mimica' || dados.jogo === 'tabu') && est.fase) {
+    const t = { preparo: 'Preparando a próxima vez...', jogando: dados.jogo === 'mimica' ? 'Adivinhem a mímica!' : 'Valendo! Sem palavra proibida.', resumo: 'Fim da vez' }
+    destaque = t[est.fase] ?? null
+  }
+  if (dados.jogo === 'nota' && est.tema) {
+    const r = est.resultado
+    destaque = `${est.tema.tema}\n0 = ${est.tema.zero} · 10 = ${est.tema.dez}${est.fase === 'resumo' && r && !r.anulada ? `\nA nota era ${r.nota}` : ''}`
+  }
+  if (dados.jogo === 'quemsoueu' && est.fase) {
+    const r = est.resultado
+    destaque = est.fase === 'resumo' && r?.personagem ? `Era ${r.personagem}` : est.fase === 'jogando' ? 'Perguntas de sim ou não!' : null
+  }
+  if (dados.jogo === 'papelitos' && est.fase) {
+    const t = { escrita: 'Escrevam os papelitos no celular...', preparo: 'Preparando a próxima vez...', jogando: ['', 'Descrevam!', 'Uma palavra só!', 'Mímica!'][est.rodada], resumo: 'Fim da vez' }
+    destaque = [t[est.fase], est.pontos && `Azul ${est.pontos.azul} × ${est.pontos.vermelha} Vermelha`].filter(Boolean).join('\n') || null
+  }
+  if (dados.jogo === 'resistencia' && est.fase) {
+    const t = {
+      papel: 'Cada um olhando o seu papel...',
+      proposta: 'O líder está montando a equipe...',
+      votacao: 'Votação da equipe!',
+      missao: 'Missão em andamento...',
+      resultado: est.missoes?.at(-1)?.sucesso ? 'Missão bem-sucedida' : 'Missão sabotada',
+      fim: est.vencedor === 'leais' ? 'Os leais venceram!' : 'Os traidores venceram!',
+    }
+    destaque = [t[est.fase], est.missoes?.length && est.missoes.map((m) => (m.sucesso ? '✅' : '❌')).join(' ')].filter(Boolean).join('\n') || null
   }
   if (dados.jogo === 'themind') destaque = `Rodada ${est.rodada ?? 1} · vidas ${est.vidas ?? '-'} · shurikens ${est.shurikens ?? '-'}`
 

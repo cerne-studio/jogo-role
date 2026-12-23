@@ -12,6 +12,7 @@ import { useHostAusenteSala, usePresencaSala, useRelogioSala } from '../sala/sal
 import { BannerHost, Botao, Chip, Relogio, nomeDe, useAcaoSala } from '../sala/SalaUi.jsx'
 import { CAPAS, PERSONAGENS } from '../../assets/role/index.js'
 import { supabase } from '../../lib/supabase.js'
+import { SeguirSemFalta } from '../rodada/RodadaSala.jsx'
 
 const JOGO = 'impostor'
 const DISCUSSOES = [60, 120, 180, 300]
@@ -46,11 +47,13 @@ function Config({ salaId, est, souHost, qtdJogadores }) {
   const { ocupado, erro, rodar } = useAcaoSala()
   const maxImp = Math.max(1, Math.min(4, Math.floor((qtdJogadores - 1) / 2)))
   const mudar = (p) =>
-    rodar('impostor_config', {
+    rodar('rodada_config', {
       p_sala_id: salaId,
-      p_impostores: p.impostores ?? cfg.impostores,
-      p_discussao: p.discussao ?? cfg.discussao,
-      p_total: p.total ?? cfg.total,
+      p_config: {
+        impostores: p.impostores ?? cfg.impostores,
+        discussao: p.discussao ?? cfg.discussao,
+        total: p.total ?? cfg.total,
+      },
     })
   return (
     <div className="mt-6">
@@ -90,21 +93,28 @@ function Config({ salaId, est, souHost, qtdJogadores }) {
 }
 
 // papel e palavra do jogador (só ele lê a própria linha); escondido por padrão contra olhares curiosos
-function useMeuPapel(salaId, rodada) {
+function useMinhaCarta(salaId, rodada) {
   const [papel, setPapel] = useState(null)
   useEffect(() => {
     let cancelado = false
     setPapel(null)
-    supabase
-      .from('impostor_privado')
-      .select('rodada,papel,palavra')
-      .eq('sala_id', salaId)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!cancelado && data && data.rodada === rodada) setPapel(data)
-      })
+    if (!salaId || !rodada) return () => { cancelado = true }
+    const buscar = () => {
+      supabase
+        .from('rodada_carta')
+        .select('n,conteudo')
+        .eq('sala_id', salaId)
+        .eq('n', rodada)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (!cancelado && data?.n === rodada) setPapel(data.conteudo)
+        })
+    }
+    buscar()
+    const id = setInterval(buscar, 900)
     return () => {
       cancelado = true
+      clearInterval(id)
     }
   }, [salaId, rodada])
   return papel
@@ -136,9 +146,9 @@ function CartaPapel({ papel, categoria, aberta, setAberta }) {
 }
 
 // ------------------------------------------------------------------ fases
-function Papel({ salaId, est, jogadores, userId, restante, onExit }) {
+function Papel({ salaId, est, naRodada, userId, souHost, restante, onExit }) {
   const { ocupado, erro, rodar } = useAcaoSala()
-  const papel = useMeuPapel(salaId, est.rodada)
+  const papel = useMinhaCarta(salaId, est.carta_n ?? est.rodada)
   const [aberta, setAberta] = useState(false)
   const pronto = (est.prontos ?? []).includes(userId)
   return (
@@ -153,24 +163,25 @@ function Papel({ salaId, est, jogadores, userId, restante, onExit }) {
           disabled={ocupado || pronto}
           onClick={() => {
             setAberta(false)
-            rodar('impostor_pronto', { p_sala_id: salaId })
+            rodar('rodada_acao', { p_sala_id: salaId, p_n: est.n ?? est.rodada, p_carta_n: est.carta_n ?? est.rodada, p_acao: 'pronto', p_dados: {} })
           }}
         >
-          {pronto ? `Entendi ✓ (${(est.prontos ?? []).length} de ${jogadores.length})` : 'Entendi, vamos jogar'}
+          {pronto ? `Entendi ✓ (${(est.prontos ?? []).length} de ${naRodada.length})` : 'Entendi, vamos jogar'}
         </Botao>
       </div>
+      {souHost && <SeguirSemFalta salaId={salaId} est={est} />}
       {erro && <p className="mt-2 text-sm text-danger">{erro}</p>}
     </Moldura>
   )
 }
 
-function Discussao({ salaId, est, jogadores, userId, restante, onExit }) {
+function Discussao({ salaId, est, jogadores, naRodada, userId, restante, onExit }) {
   const { ocupado, erro, rodar } = useAcaoSala()
-  const papel = useMeuPapel(salaId, est.rodada)
+  const papel = useMinhaCarta(salaId, est.carta_n ?? est.rodada)
   const [aberta, setAberta] = useState(false)
   const quer = est.quer_votar ?? []
   const euQuero = quer.includes(userId)
-  const precisam = Math.floor(jogadores.length / 2) + 1
+  const precisam = Math.floor(naRodada.length / 2) + 1
   return (
     <Moldura onExit={onExit} rodada={est.rodada} total={est.total}>
       <h1 className="mt-2 text-2xl font-bold tracking-tight">Conversem</h1>
@@ -183,7 +194,7 @@ function Discussao({ salaId, est, jogadores, userId, restante, onExit }) {
       </div>
       <CartaPapel papel={papel} categoria={est.categoria} aberta={aberta} setAberta={setAberta} />
       <div className="mt-5">
-        <Botao cor="ghost" disabled={ocupado || euQuero} onClick={() => rodar('impostor_querer_votar', { p_sala_id: salaId })}>
+        <Botao cor="ghost" disabled={ocupado || euQuero} onClick={() => rodar('rodada_acao', { p_sala_id: salaId, p_n: est.n ?? est.rodada, p_carta_n: est.carta_n ?? est.rodada, p_acao: 'querer_votar', p_dados: {} })}>
           {euQuero ? `Pediu pra votar ✓ (${quer.length} de ${precisam})` : 'Já dá pra votar'}
         </Botao>
         <p className="mt-2 text-center text-xs text-muted">A votação abre quando {precisam} pessoas pedirem, ou quando o tempo acabar.</p>
@@ -193,13 +204,13 @@ function Discussao({ salaId, est, jogadores, userId, restante, onExit }) {
   )
 }
 
-function Votacao({ salaId, est, jogadores, userId, restante, onExit }) {
+function Votacao({ salaId, est, naRodada, userId, souHost, restante, onExit }) {
   const { ocupado, erro, rodar } = useAcaoSala()
   const [meuVoto, setMeuVoto] = useState(null)
   const votaram = est.votaram ?? []
   async function votar(alvo) {
     setMeuVoto(alvo)
-    const r = await rodar('impostor_votar', { p_sala_id: salaId, p_alvo: alvo })
+    const r = await rodar('rodada_acao', { p_sala_id: salaId, p_n: est.n ?? est.rodada, p_carta_n: est.carta_n ?? est.rodada, p_acao: 'voto', p_dados: { alvo } })
     if (!r) setMeuVoto(null)
   }
   return (
@@ -210,7 +221,7 @@ function Votacao({ salaId, est, jogadores, userId, restante, onExit }) {
         <Relogio restante={restante} total={60} />
       </div>
       <ul className="mt-5 flex flex-col gap-2">
-        {jogadores
+        {naRodada
           .filter((j) => j.user_id !== userId)
           .map((j) => (
             <li key={j.user_id}>
@@ -228,8 +239,9 @@ function Votacao({ salaId, est, jogadores, userId, restante, onExit }) {
           ))}
       </ul>
       <p className="mt-4 text-center text-xs text-muted">
-        {votaram.length} de {jogadores.length} já votaram
+        {votaram.length} de {naRodada.length} já votaram
       </p>
+      {souHost && <SeguirSemFalta salaId={salaId} est={est} />}
       {erro && <p className="mt-2 text-sm text-danger">{erro}</p>}
     </Moldura>
   )
@@ -255,7 +267,7 @@ function Chute({ salaId, est, jogadores, userId, restante, onExit }) {
           className="mt-6 flex flex-col gap-3"
           onSubmit={(e) => {
             e.preventDefault()
-            if (texto.trim()) rodar('impostor_chutar', { p_sala_id: salaId, p_texto: texto })
+            if (texto.trim()) rodar('rodada_acao', { p_sala_id: salaId, p_n: est.n ?? est.rodada, p_carta_n: est.carta_n ?? est.rodada, p_acao: 'chute', p_dados: { texto } })
           }}
         >
           <input
@@ -334,7 +346,7 @@ function Resultado({ salaId, est, jogadores, userId, souHost, restante, onExit }
         <Relogio restante={restante} total={25} />
         {souHost && (
           <div className="mt-3">
-            <Botao pequeno disabled={ocupado} onClick={() => rodar('impostor_proxima', { p_sala_id: salaId })}>
+            <Botao pequeno disabled={ocupado} onClick={() => rodar('rodada_proxima', { p_sala_id: salaId })}>
               {est.rodada >= est.total ? 'Ver o resultado final' : 'Próxima rodada já'}
             </Botao>
           </div>
@@ -360,6 +372,7 @@ function Fim({ salaId, est, jogadores, userId, souHost, hostAusente, onExit }) {
         <p className="mt-4 text-xs font-medium uppercase tracking-widest text-muted">{campeoes.length > 1 ? 'Empate na frente' : 'Melhor do jogo'}</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight">{campeoes.map((j) => (j.user_id === userId ? 'Você' : j.nome)).join(' e ')}</h1>
         <p className="mt-1 text-sm text-secondary">{topo} ponto{topo === 1 ? '' : 's'}</p>
+        {est.aviso && <p className="mt-2 text-sm text-danger">{est.aviso}</p>}
       </div>
       <ul className="mt-8 flex flex-col gap-2">
         {ranking.map((j, i) => (
@@ -374,7 +387,7 @@ function Fim({ salaId, est, jogadores, userId, souHost, hostAusente, onExit }) {
       </ul>
       <div className="mt-6">
         {souHost || hostAusente ? (
-          <Botao disabled={ocupado} onClick={() => rodar('impostor_nova_partida', { p_sala_id: salaId })}>
+          <Botao disabled={ocupado} onClick={() => rodar('rodada_nova_partida', { p_sala_id: salaId })}>
             Nova partida (mesmo grupo)
           </Botao>
         ) : (
@@ -396,7 +409,7 @@ export default function ImpostorOnline({ onBack }) {
   const { sala, jogadores, removido } = useSala(salaInfo?.salaId)
   const salaId = salaInfo?.salaId
   const souHost = sala?.host_id === userId
-  const { restante } = useRelogioSala(salaId, sala?.estado, 'impostor_avancar', sala?.status === 'em_andamento')
+  const { restante } = useRelogioSala(salaId, sala?.estado, 'rodada_avancar', sala?.status === 'em_andamento')
   usePresencaSala(salaId)
   const hostAusente = useHostAusenteSala(salaId, souHost)
 
@@ -452,7 +465,7 @@ export default function ImpostorOnline({ onBack }) {
           onIniciar={async () => {
             setIniciando(true)
             setErroIniciar('')
-            const { error } = await supabase.rpc('impostor_iniciar', { p_sala_id: salaId })
+            const { error } = await supabase.rpc('rodada_iniciar', { p_sala_id: salaId })
             setIniciando(false)
             if (error) setErroIniciar(error.message)
           }}
@@ -475,7 +488,17 @@ export default function ImpostorOnline({ onBack }) {
   }
   if (!est?.fase) return <TelaMensagem mensagem="Abrindo a partida..." onExit={sair} />
 
-  const props = { salaId, est, jogadores, userId, restante, onExit: sair }
+  // quem está nesta rodada (ausente ou recém-chegado entra na próxima)
+  const naRodada = est.participantes ? jogadores.filter((j) => est.participantes.includes(j.user_id)) : jogadores
+  if (est.participantes && !est.participantes.includes(userId) && est.fase !== 'resultado') {
+    return (
+      <>
+        <TelaMensagem mensagem="Rodada em andamento. Você entra na próxima." onExit={sair} />
+        {banner}
+      </>
+    )
+  }
+  const props = { salaId, est, jogadores, naRodada, userId, souHost, restante, onExit: sair }
   return (
     <>
       {est.fase === 'papel' && <Papel {...props} />}

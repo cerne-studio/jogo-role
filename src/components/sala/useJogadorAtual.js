@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ensureAnonSession, temSupabase } from '../../lib/supabase.js'
+import { ensureAnonSession, observarAuth, temSupabase } from '../../lib/supabase.js'
 
 export default function useJogadorAtual() {
   const [userId, setUserId] = useState(null)
@@ -17,7 +17,10 @@ export default function useJogadorAtual() {
 
     ensureAnonSession()
       .then((user) => {
-        if (!cancelado) setUserId(user?.id ?? null)
+        if (!cancelado) {
+          setErro('')
+          setUserId(user?.id ?? null)
+        }
       })
       .catch((e) => {
         if (!cancelado) setErro(e.message)
@@ -26,8 +29,21 @@ export default function useJogadorAtual() {
         if (!cancelado) setCarregando(false)
       })
 
+    const parar = observarAuth((user, evento) => {
+      if (cancelado) return
+      setUserId(user?.id ?? null)
+      setErro('')
+      setCarregando(!user)
+      if (evento === 'SIGNED_OUT') {
+        ensureAnonSession()
+          .then((anonimo) => { if (!cancelado) { setErro(''); setUserId(anonimo?.id ?? null); setCarregando(false) } })
+          .catch((e) => { if (!cancelado) setErro(e.message) })
+      }
+    })
+
     return () => {
       cancelado = true
+      parar()
     }
   }, [])
 

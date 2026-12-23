@@ -10,6 +10,17 @@ Registro de alterações. Mais recente no topo.
 
 ---
 
+## 2026-12-23 — Claude
+- **Online, cada um no seu celular**: Mímica, Tabu, Papelitos, Resistência, Quem Sou Eu e Jogo da Nota (os modos de passar o celular continuam). Motor de rodadas em `db/034` a `db/041`, **ainda não aplicadas**
+- **Sorteios**: quem entra primeiro não abre sempre; simulação de 200 partidas com 5 pessoas distribui impostor, quem começa e líder de forma equilibrada. Palavra usada não repete na sala
+- **Manada**: resposta parecida vale (singular/plural, erro de digitação, sinônimos) e o host revisa os grupos antes de revelar
+- **Mais conteúdo**: Mímica 714, Tabu 310, Quem Sou Eu 507, Jogo da Nota 125
+- Corrigido: no site publicado, Impostor/Palpite "passando o celular" abria a versão online
+
+## 2026-12-22 — Claude (2)
+- Conta opcional (e-mail e senha) e tela de histórico das partidas online; `db/033_historico.sql` escrita, **ainda não aplicada**
+- Espaço para anúncio desligado por padrão (`VITE_ADS_SLOTS`) na Home e no lobby (fora P.D.F e Respostas) e aviso de privacidade na Home e na Conta
+
 ## 2026-12-22 — Claude
 - Keep-alive do Supabase (`.github/workflows/keepalive.yml`): leitura leve a cada 6 h para o plano grátis não pausar o banco. Não é backup nem garantia; o GitHub desativa o agendamento após ~60 dias sem atividade no repositório
 

@@ -3,7 +3,34 @@ import { motion } from 'motion/react'
 import { ArrowLeft, Ban, Check, Minus, Plus, SkipForward } from 'lucide-react'
 import ExitButton from '../core/ExitButton.jsx'
 import { categoriasTabu, sortearCartas } from '../../data/tabuBank.js'
-import { vibrar } from '../../lib/aleatorio.js'
+import { lerHistorico, salvarHistorico, vibrar } from '../../lib/aleatorio.js'
+
+// Ordem em roda: cada um descreve uma vez por volta, e a distância até quem adivinha
+// aumenta a cada volta, passando por todos os pares. Dentro da volta, rodadas vizinhas
+// evitam repetir jogador, pra ninguém ficar muito tempo esperando.
+function duplaDaRodada(players, rodadaIndex) {
+  const n = players.length
+  if (n < 2) return [players[0], players[0]]
+  const distancia = 1 + (Math.floor(rodadaIndex / n) % (n - 1))
+  const ordem = []
+  let restantes = [...Array(n).keys()]
+  while (restantes.length > 0) {
+    const ocupados = new Set()
+    const adiados = []
+    restantes.forEach((i) => {
+      const j = (i + distancia) % n
+      if (ocupados.has(i) || ocupados.has(j)) {
+        adiados.push(i)
+        return
+      }
+      ocupados.add(i).add(j)
+      ordem.push(i)
+    })
+    restantes = adiados.reverse()
+  }
+  const descritor = ordem[rodadaIndex % n]
+  return [players[descritor], players[(descritor + distancia) % n]]
+}
 
 export default function TabuGame({ players, onBack }) {
   const [phase, setPhase] = useState('setup')
@@ -11,7 +38,7 @@ export default function TabuGame({ players, onBack }) {
   const [categoriasAtivas, setCategoriasAtivas] = useState(categoriasTabu)
 
   const [rodadaIndex, setRodadaIndex] = useState(0)
-  const [usedCards, setUsedCards] = useState([])
+  const [usedCards, setUsedCards] = useState(() => lerHistorico('tabu'))
   const [cartas, setCartas] = useState([])
   const [cardIndex, setCardIndex] = useState(0)
   const [secondsLeft, setSecondsLeft] = useState(0)
@@ -19,8 +46,11 @@ export default function TabuGame({ players, onBack }) {
   const [roundAcertos, setRoundAcertos] = useState(0)
   const [roundPenalidades, setRoundPenalidades] = useState(0)
 
-  const descritorNome = players[rodadaIndex % players.length]
-  const adivinhadorNome = players[(rodadaIndex + 1) % players.length]
+  const [descritorNome, adivinhadorNome] = duplaDaRodada(players, rodadaIndex)
+
+  useEffect(() => {
+    salvarHistorico('tabu', usedCards)
+  }, [usedCards])
 
   useEffect(() => {
     if (phase !== 'ativa') return
@@ -44,7 +74,6 @@ export default function TabuGame({ players, onBack }) {
       categoriasAtivas.length > 0 ? categoriasAtivas : categoriasTabu,
       usedCards,
     )
-    setUsedCards((u) => [...u, ...novasCartas.map((c) => c.palavra)])
     setCartas(novasCartas)
     setCardIndex(0)
     setRoundAcertos(0)
@@ -53,12 +82,23 @@ export default function TabuGame({ players, onBack }) {
   }
 
   function iniciarCronometro() {
+    registrarCartaExibida(0)
     setSecondsLeft(tempoRodada)
     setPhase('ativa')
   }
 
+  function registrarCartaExibida(indice) {
+    const carta = cartas[indice]
+    if (!carta) return
+    setUsedCards((anteriores) => [
+      ...anteriores.filter((palavra) => palavra !== carta.palavra),
+      carta.palavra,
+    ])
+  }
+
   function avancarCarta() {
     if (cardIndex + 1 < cartas.length) {
+      registrarCartaExibida(cardIndex + 1)
       setCardIndex((i) => i + 1)
     } else {
       setPhase('fim-rodada')

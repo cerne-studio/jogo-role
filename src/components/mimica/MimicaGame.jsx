@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { ArrowLeft, Check, Minus, Plus, SkipForward } from 'lucide-react'
 import ExitButton from '../core/ExitButton.jsx'
 import { categorias, sortearPalavras } from '../../data/mimicaBank.js'
-import { vibrar } from '../../lib/aleatorio.js'
+import { lerHistorico, salvarHistorico, vibrar } from '../../lib/aleatorio.js'
 import CapaJogo from '../core/CapaJogo.jsx'
 import { CAPAS } from '../../assets/role/index.js'
 
@@ -13,7 +13,7 @@ export default function MimicaGame({ players, onBack }) {
   const [categoriasAtivas, setCategoriasAtivas] = useState(categorias)
 
   const [mimicoIndex, setMimicoIndex] = useState(0)
-  const [usedWords, setUsedWords] = useState([])
+  const [usedWords, setUsedWords] = useState(() => lerHistorico('mimica'))
   const [palavras, setPalavras] = useState([])
   const [wordIndex, setWordIndex] = useState(0)
   const [secondsLeft, setSecondsLeft] = useState(0)
@@ -23,6 +23,10 @@ export default function MimicaGame({ players, onBack }) {
 
   const mimicoNome = players[mimicoIndex]
   const outrosJogadores = players.filter((_, i) => i !== mimicoIndex)
+
+  useEffect(() => {
+    salvarHistorico('mimica', usedWords)
+  }, [usedWords])
 
   useEffect(() => {
     if (phase !== 'ativa') return
@@ -47,7 +51,6 @@ export default function MimicaGame({ players, onBack }) {
       categoriasAtivas.length > 0 ? categoriasAtivas : categorias,
       usedWords,
     )
-    setUsedWords((u) => [...u, ...novasPalavras])
     setPalavras(novasPalavras)
     setWordIndex(0)
     setRoundAcertos(0)
@@ -55,12 +58,20 @@ export default function MimicaGame({ players, onBack }) {
   }
 
   function iniciarCronometro() {
+    registrarPalavraExibida(0)
     setSecondsLeft(tempoRodada)
     setPhase('ativa')
   }
 
+  function registrarPalavraExibida(indice) {
+    const palavra = palavras[indice]
+    if (!palavra) return
+    setUsedWords((anteriores) => [...anteriores.filter((item) => item !== palavra), palavra])
+  }
+
   function avancarPalavra() {
     if (wordIndex + 1 < palavras.length) {
+      registrarPalavraExibida(wordIndex + 1)
       setWordIndex((i) => i + 1)
     } else {
       setPhase('fim-rodada')

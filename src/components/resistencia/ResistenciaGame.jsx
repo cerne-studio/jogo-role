@@ -2,16 +2,15 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { ArrowLeft, Check, Crown, Skull, ShieldCheck } from 'lucide-react'
 import Confete from '../core/Confete.jsx'
-import { embaralhar } from '../../lib/aleatorio.js'
+import { embaralhar, sortearJusto } from '../../lib/aleatorio.js'
 import PassDevice from '../core/PassDevice.jsx'
 import ExitButton from '../core/ExitButton.jsx'
 import SecretVote from './SecretVote.jsx'
 import { getComposicao } from '../../data/resistenciaTable.js'
 
 function sortearPapeis(players, numTraidores) {
-  const indices = embaralhar(players.map((_, i) => i))
-  const traidores = new Set(indices.slice(0, numTraidores))
-  return players.map((_, i) => (traidores.has(i) ? 'traidor' : 'leal'))
+  const traidores = new Set(sortearJusto(players, numTraidores, { chave: 'resistencia:traidores' }))
+  return players.map((nome) => (traidores.has(nome) ? 'traidor' : 'leal'))
 }
 
 function corDoNome(nome) {
@@ -75,8 +74,8 @@ function PontosRejeicao({ n }) {
 
 export default function ResistenciaGame({ players, onBack }) {
   const composicao = getComposicao(players.length)
-  const [roles] = useState(() => sortearPapeis(players, composicao.traidores))
-  const [phase, setPhase] = useState('reveal-roles')
+  const [roles, setRoles] = useState([])
+  const [phase, setPhase] = useState('inicio')
   const [roleRevealIndex, setRoleRevealIndex] = useState(0)
 
   const [missionIndex, setMissionIndex] = useState(0)
@@ -93,6 +92,17 @@ export default function ResistenciaGame({ players, onBack }) {
 
   const teamSize = composicao.missoes[missionIndex]
   const traidoresNomes = players.filter((_, i) => roles[i] === 'traidor')
+
+  // O sorteio fica no clique: inicializador de estado roda duas vezes no StrictMode.
+  function iniciarJogo() {
+    setRoles(sortearPapeis(players, composicao.traidores))
+    const lider = sortearJusto(players, 1, {
+      chave: 'resistencia:lider',
+      semRepetirAnterior: true,
+    })[0]
+    setLeaderIndex(Math.max(0, players.indexOf(lider)))
+    setPhase('reveal-roles')
+  }
 
   function toggleProposto(i) {
     setProposedTeam((prev) => {
@@ -156,6 +166,37 @@ export default function ResistenciaGame({ players, onBack }) {
     setRejectionsInARow(0)
     setProposedTeam([])
     setPhase('propor-equipe')
+  }
+
+  if (phase === 'inicio') {
+    return (
+      <div className="flex min-h-[100dvh] flex-col px-6 py-8">
+        <ExitButton onExit={onBack} />
+        <div className="mx-auto w-full max-w-sm flex-1">
+          <button onClick={onBack} className="flex items-center gap-1 text-sm text-secondary">
+            <ArrowLeft className="h-4 w-4" /> Voltar
+          </button>
+          <div className="mt-8 flex flex-col items-center text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-glow">
+              <ShieldCheck className="h-7 w-7 text-accent" />
+            </div>
+            <h1 className="mt-4 text-2xl font-bold tracking-tight">Resistência</h1>
+            <p className="mt-2 text-sm text-secondary">
+              {players.length} jogadores · {composicao.traidores} traidores. Cada um vê seu papel em segredo.
+            </p>
+          </div>
+        </div>
+        <div className="mx-auto w-full max-w-sm pt-6">
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            onClick={iniciarJogo}
+            className="w-full rounded-xl bg-accent px-6 py-4 text-base font-semibold text-black"
+          >
+            Começar
+          </motion.button>
+        </div>
+      </div>
+    )
   }
 
   if (phase === 'reveal-roles') {

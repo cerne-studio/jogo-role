@@ -88,6 +88,7 @@ export default function RespostasGame({ onBack }) {
   if (sala.status === 'lobby') {
     return (
       <SalaLobby
+        semAnuncio
           salaId={salaInfo.salaId}
           userId={userId}
         capa={CAPAS.respostas}

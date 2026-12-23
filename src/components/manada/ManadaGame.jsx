@@ -10,6 +10,9 @@ import { lerSalaAtiva, limparSalaAtiva } from '../sala/salaMemoria.js'
 import { supabase } from '../../lib/supabase.js'
 import ManadaPergunta from './ManadaPergunta.jsx'
 import ManadaRevelacao from './ManadaRevelacao.jsx'
+import ManadaRevisao from './ManadaRevisao.jsx'
+import { useHostAusenteSala, usePresencaSala, useRelogioSala } from '../sala/salaHooks.js'
+import { BannerHost } from '../sala/SalaUi.jsx'
 
 const JOGO = 'manada'
 
@@ -29,6 +32,11 @@ export default function ManadaGame({ onBack }) {
   const [erroIniciar, setErroIniciar] = useState('')
   const [iniciando, setIniciando] = useState(false)
   const { sala, jogadores, removido } = useSala(salaInfo?.salaId)
+
+  const emJogo = sala?.status === 'em_andamento'
+  usePresencaSala(salaInfo?.salaId)
+  const hostAusente = useHostAusenteSala(salaInfo?.salaId, sala?.host_id === userId)
+  const { restante } = useRelogioSala(salaInfo?.salaId, sala?.estado, 'manada_avancar', emJogo)
 
   function sair() {
     if (salaInfo?.salaId) sairDaSala(salaInfo.salaId)
@@ -96,19 +104,32 @@ export default function ManadaGame({ onBack }) {
     )
   }
 
-  if (!sala.estado.revelado) {
-    return (
+  const manda = souHost || hostAusente
+  let tela
+  if (sala.estado.fase === 'revisao') {
+    tela = <ManadaRevisao key={sala.estado.rodada} sala={sala} manda={manda} restante={restante} onExit={sair} />
+  } else if (!sala.estado.revelado) {
+    tela = (
       <ManadaPergunta
-        key={sala.estado.rodada}
+        n={sala.estado.n}
+        key={sala.estado.n}
         salaId={salaInfo.salaId}
         rodada={sala.estado.rodada}
         pergunta={sala.estado.pergunta}
         jogadoresConfirmados={sala.estado.jogadores_confirmados}
         totalJogadores={sala.estado.total_jogadores}
+        restante={restante}
         onExit={sair}
       />
     )
+  } else {
+    tela = <ManadaRevelacao sala={sala} jogadores={jogadores} souHost={manda} onExit={sair} />
   }
 
-  return <ManadaRevelacao sala={sala} jogadores={jogadores} souHost={souHost} onExit={sair} />
+  return (
+    <>
+      {tela}
+      <BannerHost ausente={hostAusente} salaId={salaInfo.salaId} />
+    </>
+  )
 }
