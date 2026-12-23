@@ -4,7 +4,7 @@ import { temSupabase } from '../../lib/supabase.js'
 import { KARTS, PILOTOS } from './dados/garagem.js'
 import { ITENS } from './motor/itens.js'
 import { BOTOES, RedeControle } from './rede/rede.js'
-import { curvaVolante, pedirPermissao, rolagem } from './rede/inclinacao.js'
+import { curvaVolante, detectorSacudida, pedirPermissao, rolagem } from './rede/inclinacao.js'
 import Configurar from './tela/Configurar.jsx'
 import IconeItem, { corItem } from './tela/IconeItem.jsx'
 import { retratoKart, retratoPiloto } from './tela/imagens.js'
@@ -58,7 +58,7 @@ export default function KartControle({ codigo, onSair }) {
         if (m.t === 'estado') setEstado(m)
         else if (m.t === 'cheio') { setErro(m.motivo); setDentro(false) }
         else if (m.t === 'fim') { setErro('A TV encerrou a sala.'); setEstado(null); setDentro(false) }
-        else if (m.t === 'treme') navigator.vibrate?.({ golpe: [90, 40, 90], eliminado: 400, batida: 40, choque: 160, turbo: 30, caixa: 20 }[m.f] ?? 30)
+        else if (m.t === 'treme') navigator.vibrate?.({ golpe: [90, 40, 90], eliminado: 400, batida: 40, choque: 160, turbo: 30, caixa: 20, manobra: [25, 25, 60] }[m.f] ?? 30)
       },
     }))
     const fecha = () => r.enviar({ t: 'tchau' })
@@ -126,7 +126,8 @@ function Volante({ rede, estado, modo, auto, sens, girado, onAjustes }) {
   }, [modo, S])
   useEffect(() => {
     // sacudir = manobra no ar
-    const m = (e) => { const a = e.acceleration; if (a?.x != null && Math.hypot(a.x, a.y, a.z) > 15) S.sacode = performance.now() + 160 }
+    const sacudiu = detectorSacudida()
+    const m = (e) => { if (sacudiu(e)) S.sacode = performance.now() + 200 }
     window.addEventListener('devicemotion', m)
     return () => window.removeEventListener('devicemotion', m)
   }, [S])

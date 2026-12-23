@@ -164,7 +164,7 @@ export default function KartTv({ onSair }) {
       if (e.tipo === 'eliminado') aviso(k.id, 'ELIMINADO', '#ff5a6a', true, 2600)
       if (e.tipo === 'chegou') aviso(k.id, k.chegou === 1 ? 'VITÓRIA!' : `${k.chegou}º LUGAR`, '#ffd23a', true, 4000)
       if (e.tipo === 'manobra') aviso(k.id, 'MANOBRA!', '#ff8fe4', false, 700)
-      if (['golpe', 'batida', 'caixa', 'turbo', 'eliminado', 'choque'].includes(e.tipo)) R.rede.enviar(k.id, { t: 'treme', f: e.tipo })
+      if (['golpe', 'batida', 'caixa', 'turbo', 'eliminado', 'choque', 'manobra'].includes(e.tipo)) R.rede.enviar(k.id, { t: 'treme', f: e.tipo })
     }
     const laco = (t) => {
       quadro = requestAnimationFrame(laco)
@@ -176,8 +176,7 @@ export default function KartTv({ onSair }) {
       if (js.some((j) => j.id === TECLADO)) R.entradas[TECLADO] = { v: (T.ArrowRight || T.KeyD ? 1 : 0) - (T.ArrowLeft || T.KeyA ? 1 : 0), b: (T.ArrowUp || T.KeyW ? 1 : 0) | (T.ArrowDown || T.KeyS ? 2 : 0) | (T.Space ? 4 : 0) | (T.ShiftLeft || T.ShiftRight || T.Enter ? 8 : 0) }
       const ent = {}
       for (const [id, { v, b }] of Object.entries(R.entradas)) {
-        const k = c.porId[id]
-        ent[id] = { volante: v, acel: !!(b & BOTOES.acel), freio: !!(b & BOTOES.freio), pulo: !!(b & BOTOES.pulo) || (!!(b & BOTOES.sacode) && k?.noAr && !k.salto), item: !!(b & BOTOES.item) }
+        ent[id] = { volante: v, acel: !!(b & BOTOES.acel), freio: !!(b & BOTOES.freio), pulo: !!(b & BOTOES.pulo), sacode: !!(b & BOTOES.sacode), item: !!(b & BOTOES.item) }
       }
       let f = 1
       if (ta !== 'podio') f = R.relogio.avancar(c, palco, dt, ent, aoEvento, R.rapido && ta === 'corrida' ? 6 : 1)

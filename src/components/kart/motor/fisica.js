@@ -12,7 +12,7 @@ export function atributos(kart) {
 export function novoKart(id, extra) {
   return {
     id, x: 0, y: 0, z: 0, ang: 0, dir: 0, v: 0, vy: 0, noAr: false, tAr: 0, idx: 0, s: 0, d: 0, prog: 0, chao: 0,
-    drift: 0, carga: 0, turbo: 0, forcaTurbo: 1.32, manobra: 0, truque: false, salto: false, rodando: 0, imune: 0, lento: 0, invencivel: 0, escudo: 0, vacuo: 0,
+    drift: 0, carga: 0, turbo: 0, forcaTurbo: 1.32, manobra: 0, pedido: 0, truque: false, salto: false, rodando: 0, imune: 0, lento: 0, invencivel: 0, escudo: 0, vacuo: 0,
     item: null, usos: 0, roleta: 0, volante: 0, fora: false, ré: false, fatorBot: 1, puloAntes: false, itemAntes: false, pos: 0,
     chegou: 0, eliminado: 0, batida: 0, ...extra,
   }
@@ -28,12 +28,14 @@ export function nivelDrift(k) {
 }
 
 const proj = {}
-// inp: { volante -1..1 (direita positivo), acel, freio, pulo }
+// inp: { volante -1..1 (direita positivo), acel, freio, pulo, sacode }
 export function passoKart(k, inp, dt, pista, vmaxClasse, avisar) {
   const at = k.at
   for (const c of ['turbo', 'imune', 'lento', 'invencivel', 'escudo', 'batida']) if (k[c] > 0) k[c] = Math.max(0, k[c] - dt)
   const apertou = inp.pulo && !k.puloAntes
   k.puloAntes = inp.pulo
+  // pedido de manobra fica valendo por um instante: dá pra apertar ou sacudir um pouco antes de decolar
+  k.pedido = apertou || inp.sacode ? 0.45 : Math.max(0, k.pedido - dt)
   k.volante += (inp.volante - k.volante) * Math.min(1, dt * 12)
 
   if (k.rodando > 0) {
@@ -63,7 +65,7 @@ export function passoKart(k, inp, dt, pista, vmaxClasse, avisar) {
     const vol = k.volante
     const giroBase = (2.15 - 0.95 * limitar(k.v / 40, 0, 1)) * at.curva * limitar(Math.abs(k.v) / 7, 0, 1) * (k.v < 0 ? -1 : 1)
     if (apertou && !k.noAr) { k.vy = 5; k.noAr = true; k.tAr = 0; k.salto = true; avisar?.('pulo', k) }
-    else if (apertou && k.noAr && !k.salto && !k.truque && k.tAr > 0.06) { k.truque = true; k.manobra = 0.7; avisar?.('manobra', k) }
+    else if (k.pedido > 0 && k.noAr && !k.salto && !k.truque && k.tAr > 0.06) { k.pedido = 0; k.truque = true; k.manobra = 0.7; avisar?.('manobra', k) }
     if (k.manobra > 0) k.manobra -= dt
 
     if (!k.drift && inp.pulo && !k.noAr && Math.abs(vol) > 0.22 && k.v > vmaxClasse * 0.42 && !inp.freio) { k.drift = Math.sign(vol); k.carga = 0 }

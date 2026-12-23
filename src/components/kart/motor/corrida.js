@@ -107,11 +107,14 @@ export class Corrida {
     const perto = (s, alcance) => { let g = Math.abs(s - k.s); if (g > p.L / 2) g = p.L - g; return g < alcance }
     if (!k.noAr) {
       for (const t of p.turbos) if (perto(t.s, 4) && Math.abs(k.d - t.d) < 3.4) { if (k.turbo < 0.5) this.avisar('turbo', k); darTurbo(k, 0.95, 1.34) }
+    }
+    // quem dá um pulinho em cima da rampa também decola
+    if (!k.noAr || (k.salto && k.y - k.chao < 1.6)) {
       for (const r of p.rampas) {
         let g = k.s - r.s
         if (g < -p.L / 2) g += p.L
         if (g > r.comp / 2 - 1.2 && g < r.comp / 2 + 1.6 && Math.abs(k.d - r.d) < r.meia && k.v > 9) {
-          k.noAr = true; k.salto = false; k.truque = false; k.tAr = 0; k.y += 2; k.vy = 7 + k.v * 0.17
+          k.noAr = true; k.salto = false; k.truque = false; k.tAr = 0; k.y = k.chao + 2; k.vy = 7 + k.v * 0.17
           if (k.drift) { k.drift = 0; k.carga = 0 }
           this.avisar('rampa', k)
         }

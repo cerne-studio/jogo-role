@@ -14,11 +14,27 @@ export function curvaVolante(graus, sensibilidade = 1) {
   if (a < morta) return 0
   return Math.sign(graus) * Math.min(1, (a - morta) / (max - morta)) ** 1.15
 }
+// Sacudida = tranco rápido em qualquer direção. Compara com a média recente da própria leitura, então funciona
+// também em aparelho que só informa a aceleração junto com a gravidade. Virar o "volante" é lento e não dispara.
+export function detectorSacudida(limite = 6.5) {
+  let media = null
+  return (e) => {
+    const l = e.acceleration?.x != null ? e.acceleration : e.accelerationIncludingGravity
+    if (l?.x == null) return false
+    const a = [l.x, l.y, l.z]
+    if (!media) { media = a; return false }
+    const tranco = Math.hypot(a[0] - media[0], a[1] - media[1], a[2] - media[2])
+    media = media.map((m, i) => m + (a[i] - m) * 0.12)
+    return tranco > limite
+  }
+}
+// As duas permissões são pedidas juntas, no mesmo toque: o iPhone recusa a segunda se ela vier depois de uma espera.
 export async function pedirPermissao() {
   try {
-    const a = window.DeviceOrientationEvent?.requestPermission
-    if (a && (await window.DeviceOrientationEvent.requestPermission()) !== 'granted') return false
-    if (window.DeviceMotionEvent?.requestPermission) await window.DeviceMotionEvent.requestPermission()
-    return !!window.DeviceOrientationEvent
+    const pedir = (E) => (E?.requestPermission ? E.requestPermission() : Promise.resolve('granted'))
+    const movimento = pedir(window.DeviceMotionEvent).catch(() => 'denied')
+    const giro = await pedir(window.DeviceOrientationEvent)
+    await movimento
+    return giro === 'granted' && !!window.DeviceOrientationEvent
   } catch { return false }
 }

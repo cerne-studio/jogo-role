@@ -10,6 +10,9 @@ Registro de alterações. Mais recente no topo.
 
 ---
 
+## 2026-12-23 — Claude (4)
+- **Nitro Rumble — manobra na rampa**: sacudir ou apertar pulo até ~0,45 s antes de decolar agora vale; pulinho em cima da rampa decola; sacudida bem mais sensível (e funciona em aparelho que só informa aceleração com gravidade); o celular vibra quando a manobra entra. No iPhone os sensores são pedidos no mesmo toque
+
 ## 2026-12-23 — Claude (3)
 - **Nitro Rumble (novo jogo, TV + celular)**: corrida de kart 3D original, 1 a 4 jogadores em tela dividida contra bots (até 24 na pista). A TV roda a corrida e o celular vira controle pelo QR: vira inclinando o aparelho ou por joystick na tela, com acelerar, pulo/drift, item e freio/ré; sacudir no ar faz a manobra
 - 6 pistas, 8 pilotos, 6 karts com atributos, 9 itens, 50 a 200cc, bots Fácil/Médio/Difícil. Modos: Campeonato (com 24 karts: 30, 26, 23, 21… 1, desempate por vitórias, pódio 3D), Eliminação (5 voltas: passam 16, 12, 8, 4) e Corrida única. Drift carrega 3 níveis de turbo; manobra na rampa também dá turbo
