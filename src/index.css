@@ -69,3 +69,9 @@ body {
 ::selection {
   background: rgba(245, 158, 11, 0.35);
 }
+
+/* Nitro Rumble: avisos grandes sobre a corrida */
+@keyframes kart-conta { 0% { transform: scale(1.7); opacity: 0 } 18% { transform: scale(1); opacity: 1 } 75% { transform: scale(1); opacity: 1 } 100% { transform: scale(.8); opacity: 0 } }
+@keyframes kart-aviso { 0% { transform: translateX(-30%) skewX(-12deg); opacity: 0 } 12% { transform: none; opacity: 1 } 80% { opacity: 1 } 100% { transform: translateX(20%); opacity: 0 } }
+.kart-conta { animation: kart-conta .98s both }
+.kart-aviso { animation: kart-aviso 1.7s both }

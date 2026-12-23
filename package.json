@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:celular": "vite --mode celular",
     "build": "vite build",
     "preview": "vite preview",
+    "test:kart": "node --test \"src/components/kart/motor/**/*.test.js\"",
     "test:futebol": "node --test src/components/futebol/futebol.test.js src/components/futebol/torneio.test.js src/components/futebol/escudo.test.js"
   },
   "dependencies": {
@@ -15,9 +17,11 @@
     "motion": "^11.11.17",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "three": "^0.188.0"
   },
   "devDependencies": {
+    "@vitejs/plugin-basic-ssl": "^1.2.0",
     "@vitejs/plugin-react": "^4.3.3",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.47",

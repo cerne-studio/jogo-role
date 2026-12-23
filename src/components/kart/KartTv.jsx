@@ -1,0 +1,324 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Keyboard, Maximize, Play, Smartphone, Volume2, VolumeX, X } from 'lucide-react'
+import QrCode from '../tv/QrCode.jsx'
+import { temSupabase } from '../../lib/supabase.js'
+import { CORES, CORES_JOGADOR, KARTS, PILOTOS, kartPorId, pilotoPorId } from './dados/garagem.js'
+import { PISTAS, pistaPorId } from './dados/pistas.js'
+import { montarPista } from './motor/pista.js'
+import { Corrida } from './motor/corrida.js'
+import { Palco, Relogio } from './cena/Palco.js'
+import { BOTOES, RedeTv, novoCodigo } from './rede/rede.js'
+import { Som } from './tela/som.js'
+import Hud, { lerHud } from './tela/Hud.jsx'
+import Resultado from './tela/Resultado.jsx'
+import Configurar from './tela/Configurar.jsx'
+import { retratoKart, retratoPiloto } from './tela/imagens.js'
+import { CONFIG_PADRAO, criarPartida, encerrarCorrida, limparConfig, pistaAtual, proximaCorrida } from './tela/partida.js'
+
+const TECLADO = 'teclado'
+const cachePista = {}
+const obterPista = (id) => (cachePista[id] ??= montarPista(pistaPorId(id)))
+const lerConfig = () => { try { return limparConfig(JSON.parse(localStorage.getItem('jogo-role:kart:config'))) } catch { return CONFIG_PADRAO } }
+
+function corridaDemo() {
+  const pista = obterPista(PISTAS[Math.floor(Math.random() * PISTAS.length)].id)
+  const c = new Corrida({ pista, dificuldade: 'dificil', voltas: 99, semente: Math.random() * 1e9, participantes: Array.from({ length: 16 }, (_, i) => ({ id: `d${i}`, nome: '', piloto: PILOTOS[i % 8].id, kart: KARTS[(i * 5) % 6].id, cor: CORES[i % CORES.length] })) })
+  for (let i = 0; i < 700; i++) { c.passo(); c.lerEventos() }
+  return c
+}
+
+export default function KartTv({ onSair }) {
+  const [tela, setTela] = useState('sala') // sala | carregando | corrida | resultado | podio
+  const [codigo] = useState(novoCodigo)
+  const [ligado, setLigado] = useState(false)
+  const [jogadores, setJogadores] = useState([])
+  const [config, setConfig] = useState(lerConfig)
+  const [partida, setPartida] = useState(null)
+  const [geral, setGeral] = useState(false)
+  const [hud, setHud] = useState(null)
+  const [mudo, setMudo] = useState(false)
+  const canvas = useRef(null)
+  const corrida = useRef(null)
+  const R = useRef({ entradas: {}, avisos: {}, teclas: {} }).current // estado do laço de jogo, fora do React
+  const vivo = useRef({})
+  vivo.current = { tela, jogadores, config, partida, geral }
+
+  const mudarConfig = useCallback((c) => {
+    const limpo = limparConfig(c)
+    setConfig(limpo)
+    try { localStorage.setItem('jogo-role:kart:config', JSON.stringify(limpo)) } catch { /* só não lembra */ }
+  }, [])
+
+  const adicionar = useCallback((id, dados = {}) => setJogadores((l) => {
+    if (l.some((j) => j.id === id)) return l
+    if (l.length >= 4 || vivo.current.tela !== 'sala') return l
+    const livre = (lista, campo, pref) => (lista.some((o) => (o.id ?? o) === pref) && !l.some((j) => j[campo] === pref) ? pref : lista.map((o) => o.id ?? o).find((v) => !l.some((j) => j[campo] === v)))
+    return [...l, { id, nome: String(dados.nome || 'Jogador').slice(0, 12), piloto: livre(PILOTOS, 'piloto', dados.piloto), kart: KARTS.some((k) => k.id === dados.kart) ? dados.kart : KARTS[0].id, cor: livre(CORES_JOGADOR, 'cor') }]
+  }), [])
+
+  const irPara = useCallback((p) => {
+    setPartida(p)
+    setTela('carregando')
+    setHud(null)
+    R.som.pararMusica()
+    // deixa a tela de carregamento aparecer antes de montar o mundo (trava ~1 s)
+    setTimeout(() => {
+      const def = pistaAtual(p)
+      const c = new Corrida({ pista: obterPista(def.id), participantes: p.grid, cc: p.config.cc, dificuldade: p.config.dificuldade, modo: p.config.modo === 'eliminacao' ? 'eliminacao' : 'corrida', voltas: p.config.voltas, comItens: p.config.itens, semente: p.semente + p.n * 101 })
+      R.entradas = {}
+      R.avisos = {}
+      R.ultimaVolta = false
+      R.bipe = 4
+      R.rapido = false
+      R.palco.carregar(c, p.grid.filter((g) => g.humano).map((g) => g.id))
+      corrida.current = c
+      R.relogio = new Relogio()
+      R.som.tocar(def.tema)
+      setHud(lerHud(c, R.avisos))
+      setTela('corrida')
+    }, 80)
+  }, [R])
+
+  const voltarSala = useCallback(() => {
+    R.som.pararMotores()
+    R.som.pararMusica()
+    setPartida(null)
+    setHud(null)
+    setTela('sala')
+    const d = corridaDemo()
+    R.palco.carregar(d, ['d9'])
+    corrida.current = d
+    R.relogio = new Relogio()
+    setJogadores((l) => l.filter((j) => !j.sumiu))
+  }, [R])
+
+  const avancar = useCallback(() => {
+    const { tela: t, partida: p, geral: g, jogadores: js, config: c } = vivo.current
+    R.som.evento('clique')
+    if (t === 'sala') { if (js.length) irPara(criarPartida(c, js)) }
+    else if (t === 'resultado') {
+      const copa = c.modo === 'copa' && p.total > 1
+      if (copa && !g) setGeral(true)
+      else if (!p.acabou) { setGeral(false); irPara(proximaCorrida(p)) }
+      else { setGeral(false); R.palco.montarPodio(p.resultado.geral.slice(0, 3).map((k) => k.id)); R.som.evento('chegou'); setTela('podio') }
+    } else if (t === 'podio') voltarSala()
+  }, [R, irPara, voltarSala])
+
+  // rede
+  useEffect(() => {
+    const rede = new RedeTv(codigo, {
+      aoLigar: setLigado,
+      aoEntrar: (id, d) => {
+        const { jogadores: l, tela: t } = vivo.current
+        const ja = l.some((j) => j.id === id)
+        if (!ja && (l.length >= 4 || t !== 'sala')) { rede.enviar(id, { t: 'cheio', motivo: l.length >= 4 ? 'A sala já tem 4 jogadores.' : 'A corrida já começou. Entre quando voltar pra sala.' }); return }
+        adicionar(id, d)
+        R.reenviar = true
+      },
+      aoSair: (id) => { if (vivo.current.tela === 'sala') setJogadores((l) => l.filter((j) => j.id !== id)); else marcar(id, true) },
+      aoSumir: (id, sumiu) => marcar(id, sumiu),
+      aoEntrada: (id, v, b) => { R.entradas[id] = { v, b } },
+      aoMensagem: (id, m) => {
+        const { jogadores: l } = vivo.current
+        const lider = l.find((j) => j.id !== TECLADO)?.id === id
+        if (m.t === 'perfil') setJogadores((a) => a.map((j) => (j.id !== id ? j : { ...j, kart: KARTS.some((k) => k.id === m.kart) ? m.kart : j.kart, piloto: PILOTOS.some((p) => p.id === m.piloto) && !a.some((o) => o.id !== id && o.piloto === m.piloto) ? m.piloto : j.piloto })))
+        else if (lider && m.t === 'config') mudarConfig(m.config)
+        else if (lider && m.t === 'avancar') avancar()
+        else if (lider && m.t === 'pular') R.rapido = true
+        else if (lider && m.t === 'sair' && vivo.current.tela !== 'carregando') voltarSala()
+        R.reenviar = true
+      },
+    })
+    function marcar(id, sumiu) {
+      setJogadores((l) => l.map((j) => (j.id === id ? { ...j, sumiu } : j)))
+      const k = corrida.current?.porId[id]
+      if (k) k.ausente = sumiu // enquanto o celular some, um bot segura o volante
+    }
+    R.rede = rede
+    return () => rede.fechar()
+  }, [codigo, R, adicionar, avancar, mudarConfig, voltarSala])
+
+  // palco + laço
+  useEffect(() => {
+    const palco = (R.palco = new Palco(canvas.current))
+    const som = (R.som = new Som())
+    const demo = corridaDemo()
+    palco.carregar(demo, ['d9'])
+    corrida.current = demo
+    R.relogio = new Relogio()
+    if (import.meta.env.DEV) window.kartTv = { R, corrida }
+    let antes = performance.now(), quadro, tHud = 0, tCel = 0
+    const aviso = (id, texto, cor, grande, ms = 1700) => { R.avisos[id] = { texto, cor, grande, k: performance.now(), ate: performance.now() + ms } }
+    const aoEvento = (e) => {
+      const c = corrida.current, k = c.porId[e.id], { tela: t } = vivo.current
+      if (t !== 'corrida') return
+      if (e.tipo === 'ja') som.evento('ja')
+      if (e.tipo === 'corte') { som.evento('corte'); for (const h of c.humanos) if (!h.eliminado) aviso(h.id, `PASSOU! Restam ${e.restam}`, '#7dff9a') }
+      if (!k?.humano) return
+      if (e.tipo === 'volta' && !k.eliminado) {
+        const fim = e.volta === c.voltas
+        som.evento(fim ? 'final' : 'volta')
+        if (fim && !R.ultimaVolta) { R.ultimaVolta = true; som.acelerar(1.14) }
+        if (c.modo !== 'eliminacao' || fim) aviso(k.id, fim ? 'ÚLTIMA VOLTA!' : `Volta ${e.volta}`, fim ? '#ffd23a' : '#fff', fim)
+      } else som.evento(e.tipo, e.item)
+      if (e.tipo === 'eliminado') aviso(k.id, 'ELIMINADO', '#ff5a6a', true, 2600)
+      if (e.tipo === 'chegou') aviso(k.id, k.chegou === 1 ? 'VITÓRIA!' : `${k.chegou}º LUGAR`, '#ffd23a', true, 4000)
+      if (e.tipo === 'manobra') aviso(k.id, 'MANOBRA!', '#ff8fe4', false, 700)
+      if (['golpe', 'batida', 'caixa', 'turbo', 'eliminado', 'choque'].includes(e.tipo)) R.rede.enviar(k.id, { t: 'treme', f: e.tipo })
+    }
+    const laco = (t) => {
+      quadro = requestAnimationFrame(laco)
+      const dt = Math.min(0.1, (t - antes) / 1000)
+      antes = t
+      const c = corrida.current, { tela: ta, jogadores: js } = vivo.current
+      if (!c || ta === 'carregando') return
+      const T = R.teclas
+      if (js.some((j) => j.id === TECLADO)) R.entradas[TECLADO] = { v: (T.ArrowRight || T.KeyD ? 1 : 0) - (T.ArrowLeft || T.KeyA ? 1 : 0), b: (T.ArrowUp || T.KeyW ? 1 : 0) | (T.ArrowDown || T.KeyS ? 2 : 0) | (T.Space ? 4 : 0) | (T.ShiftLeft || T.ShiftRight || T.Enter ? 8 : 0) }
+      const ent = {}
+      for (const [id, { v, b }] of Object.entries(R.entradas)) {
+        const k = c.porId[id]
+        ent[id] = { volante: v, acel: !!(b & BOTOES.acel), freio: !!(b & BOTOES.freio), pulo: !!(b & BOTOES.pulo) || (!!(b & BOTOES.sacode) && k?.noAr && !k.salto), item: !!(b & BOTOES.item) }
+      }
+      let f = 1
+      if (ta !== 'podio') f = R.relogio.avancar(c, palco, dt, ent, aoEvento, R.rapido && ta === 'corrida' ? 6 : 1)
+      palco.desenhar(dt, f)
+      if (ta === 'corrida') {
+        const n = Math.ceil(-c.tempo)
+        if (n < R.bipe && n >= 1) { R.bipe = n; som.evento('bipe') }
+        for (const k of c.humanos) som.motor(k.id, k.v, c.vmax, k.drift, !k.eliminado && !k.chegou)
+        if (t - tHud > 80) { tHud = t; setHud(lerHud(c, R.avisos)) }
+        if (c.fase === 'fim') {
+          som.pararMotores()
+          setPartida((p) => (p.resultado ? p : encerrarCorrida(p, c.ordem.map((k) => k.id))))
+          setTela('resultado')
+        }
+      }
+      if (R.reenviar || t - tCel > (ta === 'corrida' ? 180 : 900)) { tCel = t; R.reenviar = false; contarCelulares() }
+    }
+    const contarCelulares = () => {
+      const { jogadores: js, tela: ta, config: cf, partida: p } = vivo.current
+      const c = corrida.current
+      const lider = js.find((j) => j.id !== TECLADO)?.id
+      for (const j of js) {
+        if (j.id === TECLADO) continue
+        const k = ta === 'corrida' ? c.porId[j.id] : null
+        R.rede.enviar(j.id, {
+          t: 'estado', tela: ta, eu: { nome: j.nome, piloto: j.piloto, kart: j.kart, cor: j.cor }, lider: j.id === lider, ocupados: js.filter((o) => o.id !== j.id).map((o) => o.piloto),
+          ...(ta === 'sala' && { config: cf, n: js.length }),
+          ...(k && { hud: { pos: k.pos, item: k.item, usos: k.usos, roleta: k.roleta > 0, fora: !!k.eliminado, chegou: !!k.chegou, fase: c.fase, podePular: c.humanos.every((h) => h.eliminado || h.chegou) } }),
+          ...(ta === 'resultado' && p?.resultado && { lugar: p.resultado.ordem.find((o) => o.id === j.id)?.pos, pontos: p.resultado.geral.find((o) => o.id === j.id)?.pontos, geral: p.resultado.geral.find((o) => o.id === j.id)?.pos, copa: cf.modo === 'copa' }),
+        })
+      }
+    }
+    quadro = requestAnimationFrame(laco)
+    const mede = () => palco.ajustar()
+    const desce = (e) => { if (e.target.tagName === 'INPUT') return; if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); R.teclas[e.code] = true }
+    const sobe = (e) => { R.teclas[e.code] = false }
+    window.addEventListener('resize', mede)
+    window.addEventListener('keydown', desce)
+    window.addEventListener('keyup', sobe)
+    let trava
+    navigator.wakeLock?.request('screen').then((w) => { trava = w }).catch(() => {})
+    return () => {
+      cancelAnimationFrame(quadro)
+      window.removeEventListener('resize', mede)
+      window.removeEventListener('keydown', desce)
+      window.removeEventListener('keyup', sobe)
+      trava?.release()
+      som.destruir()
+      palco.destruir()
+      corrida.current = null
+    }
+  }, [R])
+
+  useEffect(() => { R.reenviar = true }, [R, tela, jogadores, config, partida, geral])
+
+  const endereco = `${window.location.origin}${import.meta.env.BASE_URL}?kart=${codigo}`
+  const def = partida && pistaAtual(partida)
+  const eliminados = tela === 'corrida' && hud?.jogadores.every((j) => j.eliminado || j.chegou)
+
+  return (
+    <div className="fixed inset-0 overflow-hidden bg-[#0d0f18] text-white" onPointerDown={() => R.som?.ligar()}>
+      <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
+
+      {tela === 'sala' && (
+        <div className="absolute inset-0 overflow-auto bg-gradient-to-r from-[#0d0f18]/95 via-[#0d0f18]/80 to-[#0d0f18]/35 p-8">
+          <div className="grid min-h-full grid-cols-1 content-center gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(300px,1fr)]">
+            <div>
+              <h1 className="text-6xl font-black italic leading-none tracking-tight text-white" style={{ textShadow: '0 5px 0 #ff2f6d' }}>NITRO <span className="text-[#ffd23a]">RUMBLE</span></h1>
+              <div className="mt-6 grid grid-cols-4 gap-2.5">
+                {[0, 1, 2, 3].map((i) => {
+                  const j = jogadores[i]
+                  return j ? (
+                    <div key={j.id} className={`relative rounded-2xl p-3 ${j.sumiu ? 'opacity-40' : ''}`} style={{ background: `linear-gradient(160deg, ${j.cor}, ${j.cor}55)` }}>
+                      <img src={retratoPiloto(j.piloto)} alt="" className="mx-auto h-24 object-contain" />
+                      <p className="mt-1 truncate text-center text-lg font-black">{j.nome}</p>
+                      <p className="truncate text-center text-xs font-semibold opacity-85">{pilotoPorId(j.piloto).nome} · {kartPorId(j.kart).nome}</p>
+                      <button type="button" aria-label={`Tirar ${j.nome}`} onClick={() => { if (j.id === TECLADO) setJogadores((l) => l.filter((o) => o.id !== TECLADO)); else { R.rede.enviar(j.id, { t: 'fim' }); R.rede.remover(j.id) } }} className="absolute right-1.5 top-1.5 rounded-full bg-black/30 p-1.5"><X className="h-3.5 w-3.5" /></button>
+                      {j.id === TECLADO && <TecladoEscolha j={j} ocupados={jogadores.map((o) => o.piloto)} onMudar={(x) => setJogadores((l) => l.map((o) => (o.id === j.id ? { ...o, ...x } : o)))} />}
+                    </div>
+                  ) : (
+                    <div key={i} className="flex min-h-[11.5rem] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/25 text-white/55"><Smartphone className="h-7 w-7" /><span className="mt-2 text-sm font-semibold">Jogador {i + 1}</span></div>
+                  )
+                })}
+              </div>
+              <div className="mt-6"><Configurar config={config} onMudar={mudarConfig} /></div>
+            </div>
+            <div className="flex flex-col items-center justify-center gap-5">
+              <div className="rounded-3xl bg-white p-4 text-center text-black">
+                <QrCode texto={endereco} tamanho={230} />
+                <p className="mt-2 text-sm font-semibold">Aponte a câmera do celular</p>
+                <p className="text-4xl font-black tracking-[0.2em]">{codigo}</p>
+              </div>
+              <p className="text-sm text-white/70">{!temSupabase ? 'Sem conexão configurada: só dá pra jogar no teclado.' : ligado ? 'Sala aberta. Dá pra entrar até 4.' : 'Abrindo a sala…'}</p>
+              <button type="button" disabled={!jogadores.length} onClick={avancar} className="flex w-full max-w-xs items-center justify-center gap-3 rounded-2xl bg-[#ffd23a] py-5 text-2xl font-black italic text-black disabled:opacity-35"><Play className="h-7 w-7 fill-current" /> LARGAR</button>
+              <div className="flex flex-wrap justify-center gap-2 text-sm font-semibold">
+                {!jogadores.some((j) => j.id === TECLADO) && jogadores.length < 4 && <button type="button" onClick={() => adicionar(TECLADO, { nome: 'Teclado' })} className="flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5"><Keyboard className="h-4 w-4" /> Jogar no teclado</button>}
+                <button type="button" onClick={() => document.documentElement.requestFullscreen?.()} className="flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5"><Maximize className="h-4 w-4" /> Tela cheia</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tela === 'carregando' && def && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0d0f18]">
+          <p className="text-xl font-bold text-[#ffd23a]">{partida.config.modo === 'copa' ? `Corrida ${partida.n + 1} de ${partida.total}` : partida.config.modo === 'eliminacao' ? 'Eliminação: 16, 12, 8, 4…' : 'Corrida única'}</p>
+          <h2 className="mt-2 text-7xl font-black italic">{def.nome}</h2>
+          <p className="mt-4 text-white/60">{partida.config.cc}cc · {partida.grid.length} karts</p>
+        </div>
+      )}
+
+      {hud && tela === 'corrida' && <Hud hud={hud} corridaRef={corrida} />}
+      {eliminados && !R.rapido && <button type="button" onClick={() => { R.rapido = true }} className="absolute bottom-8 left-1/2 -translate-x-1/2 rounded-2xl bg-white px-6 py-3 font-black text-black">Acelerar até o fim</button>}
+
+      {tela === 'resultado' && partida?.resultado && (
+        <Resultado partida={partida} geral={geral} titulo={geral ? 'Classificação geral' : def.nome} onProxima={avancar} rotulo={config.modo === 'copa' && partida.total > 1 && !geral ? 'Ver pontos' : partida.acabou ? 'Pódio' : 'Próxima corrida'} />
+      )}
+
+      {tela === 'podio' && partida?.resultado && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-5 bg-gradient-to-t from-black/80 to-transparent p-8 pt-24">
+          <p className="text-6xl font-black italic text-[#ffd23a]" style={{ textShadow: '0 4px 0 rgba(0,0,0,.4)' }}>{partida.resultado.geral[0].nome} venceu!</p>
+          <p className="flex gap-10 text-xl font-bold">{partida.resultado.geral.slice(0, 3).map((k) => <span key={k.id}>{k.pos}º {k.nome}{config.modo === 'copa' && ` · ${k.pontos} pts`}</span>)}</p>
+          <button type="button" onClick={avancar} className="pointer-events-auto rounded-2xl bg-[#ffd23a] px-8 py-4 text-xl font-black text-black">Jogar de novo</button>
+        </div>
+      )}
+
+      <div className={`absolute flex gap-2 ${tela === 'corrida' ? 'bottom-1 left-1/2 -translate-x-1/2 scale-75 opacity-25 hover:opacity-100' : 'right-6 top-4'}`}>
+        <button type="button" aria-label={mudo ? 'Ligar som' : 'Desligar som'} onClick={() => { R.som.mudo(!mudo); setMudo(!mudo) }} className="rounded-full bg-black/45 p-2.5">{mudo ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}</button>
+        <button type="button" aria-label="Sair" onClick={() => { if (tela === 'sala') onSair(); else if (window.confirm('Voltar pra sala? A corrida atual se perde.')) voltarSala() }} className="rounded-full bg-black/45 p-2.5"><X className="h-5 w-5" /></button>
+      </div>
+    </div>
+  )
+}
+
+function TecladoEscolha({ j, ocupados, onMudar }) {
+  const roda = (lista, atual, pula = []) => { let i = lista.findIndex((o) => o.id === atual); do i = (i + 1) % lista.length; while (pula.includes(lista[i].id) && lista[i].id !== atual); return lista[i].id }
+  return (
+    <div className="mt-2 grid grid-cols-2 gap-1 text-[11px] font-bold">
+      <button type="button" onClick={() => onMudar({ piloto: roda(PILOTOS, j.piloto, ocupados) })} className="rounded-lg bg-black/30 py-1.5">Piloto</button>
+      <button type="button" onClick={() => onMudar({ kart: roda(KARTS, j.kart) })} className="flex items-center justify-center rounded-lg bg-black/30 py-1.5"><img src={retratoKart(j.kart)} alt="" className="mr-1 h-4" />Kart</button>
+      <p className="col-span-2 text-center font-medium leading-tight opacity-85">Setas · espaço pula/drift · shift item</p>
+    </div>
+  )
+}

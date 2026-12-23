@@ -21,6 +21,7 @@ const JOGOS_CELULARES = {
   themind: lazy(() => import('./components/themind/TheMindGame.jsx')),
   pdf: lazy(() => import('./components/pdf/PdfGame.jsx')),
   draft: lazy(() => import('./components/futebol/draft/DraftGame.jsx')),
+  kart: lazy(() => import('./components/kart/KartEntrada.jsx')),
   respostas: lazy(() => import('./components/respostas/RespostasGame.jsx')),
   hint: lazy(() => import('./components/hint/HintGame.jsx')),
   palpite: lazy(() => import('./components/palpite/PalpiteOnline.jsx')),
@@ -34,6 +35,7 @@ const JOGOS_CELULARES = {
 }
 const NbaCarreira = lazy(() => import('./components/nba/NbaCarreira.jsx'))
 const TvView = lazy(() => import('./components/tv/TvView.jsx'))
+const KartControle = lazy(() => import('./components/kart/KartControle.jsx'))
 const FutebolDemo = lazy(() => import('./components/futebol/FutebolDemo.jsx'))
 
 function Carregando() {
@@ -67,6 +69,7 @@ export default function App() {
   const params = new URLSearchParams(window.location.search)
   const demo = params.get('demo') === 'futebol'
   const codigoTv = /^[0-9]{6}$/.test(params.get('tv') ?? '') ? params.get('tv') : null
+  const codigoKart = /^[A-Z]{4}$/.test(params.get('kart') ?? '') ? params.get('kart') : null
   const [screen, setScreen] = useState('home')
   const [selectedGame, setSelectedGame] = useState(null)
   const [players, setPlayers] = useState([])
@@ -133,6 +136,14 @@ export default function App() {
     return (
       <Suspense fallback={<Carregando />}>
         <TvView codigo={codigoTv} />
+      </Suspense>
+    )
+  }
+
+  if (codigoKart) {
+    return (
+      <Suspense fallback={<Carregando />}>
+        <KartControle codigo={codigoKart} onSair={() => window.location.assign(import.meta.env.BASE_URL)} />
       </Suspense>
     )
   }

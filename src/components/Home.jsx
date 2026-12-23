@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { CAPAS, LOGO as logoRole } from '../assets/role/index.js'
-import { Lightbulb, Skull, Users, Theater, Hash, HelpCircle, Ban, Target, StickyNote, Milk, TrendingUp, Brain, Layers, MessageCircleQuestion, Trophy, Smartphone, Share2, User } from 'lucide-react'
+import { Gamepad2, Lightbulb, Skull, Users, Theater, Hash, HelpCircle, Ban, Target, StickyNote, Milk, TrendingUp, Brain, Layers, MessageCircleQuestion, Trophy, Smartphone, Share2, User } from 'lucide-react'
 import { observarAuth, temSupabase, usuarioAtual } from '../lib/supabase.js'
 import EspacoAnuncio from './EspacoAnuncio.jsx'
 import PrivacidadeModal from './PrivacidadeModal.jsx'
@@ -20,6 +20,17 @@ const GAMES_BASE = [
     cor: '#f59e0b',
     tag: '1 a 8 jogadores',
     destaque: true,
+  },
+  {
+    id: 'kart',
+    nome: 'Nitro Rumble',
+    desc: 'Corrida de kart 3D na TV com 24 na pista. O celular é o volante.',
+    icon: Gamepad2,
+    minPlayers: 1,
+    multiDispositivo: true,
+    secao: 'celulares',
+    cor: '#ff2f6d',
+    tag: '1 a 4 · TV',
   },
   {
     id: 'pdf',

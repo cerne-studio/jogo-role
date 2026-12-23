@@ -10,6 +10,13 @@ Registro de alterações. Mais recente no topo.
 
 ---
 
+## 2026-12-23 — Claude (3)
+- **Nitro Rumble (novo jogo, TV + celular)**: corrida de kart 3D original, 1 a 4 jogadores em tela dividida contra bots (até 24 na pista). A TV roda a corrida e o celular vira controle pelo QR: vira inclinando o aparelho ou por joystick na tela, com acelerar, pulo/drift, item e freio/ré; sacudir no ar faz a manobra
+- 6 pistas, 8 pilotos, 6 karts com atributos, 9 itens, 50 a 200cc, bots Fácil/Médio/Difícil. Modos: Campeonato (com 24 karts: 30, 26, 23, 21… 1, desempate por vitórias, pódio 3D), Eliminação (5 voltas: passam 16, 12, 8, 4) e Corrida única. Drift carrega 3 níveis de turbo; manobra na rampa também dá turbo
+- Celular fala direto com a TV (WebRTC); o Supabase Realtime só apresenta os dois e serve de reserva. **Não precisa de SQL**. Modelos, pistas, sons e música são gerados por código (nada de arquivo de terceiros); dependência nova: `three`
+- Testes: `npm run test:kart`. Pra testar com celular sem publicar: `npm run dev:celular` (HTTPS na rede local, exigido pelo sensor)
+- Arquivos: `src/components/kart/**`, `src/assets/kart/`, `src/App.jsx`, `src/components/Home.jsx`, `vite.config.js`
+
 ## 2026-12-23 — Claude (2)
 - Histórico ganhou as abas **Números** (freguês, carrasco, dupla favorita, dupla que mais ganha) e **Ranking** geral (1 ponto por partida, +3 por vitória, só quem tem conta). Começa do zero; `db/042`, aplicada em produção e publicada em 23/12
 
