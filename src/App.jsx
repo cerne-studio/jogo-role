@@ -44,7 +44,26 @@ function Carregando() {
   )
 }
 
+const CHAVE_MODO = 'jogodorole:modo'
+
+function lerModo() {
+  try {
+    return localStorage.getItem(CHAVE_MODO) === 'online' ? 'online' : 'celular'
+  } catch {
+    return 'celular'
+  }
+}
+
 export default function App() {
+  // a Home desmonta durante a partida: a tela escolhida mora aqui pra voltar na mesma
+  const [modo, setModo] = useState(lerModo)
+  useEffect(() => {
+    try {
+      localStorage.setItem(CHAVE_MODO, modo)
+    } catch {
+      // sem localStorage: só não lembra a tela na próxima visita
+    }
+  }, [modo])
   const params = new URLSearchParams(window.location.search)
   const demo = params.get('demo') === 'futebol'
   const codigoTv = /^[0-9]{6}$/.test(params.get('tv') ?? '') ? params.get('tv') : null
@@ -126,7 +145,7 @@ export default function App() {
     )
   }
 
-  if (screen === 'home') return <Home onSelectGame={abrir} onAccount={abrirConta} />
+  if (screen === 'home') return <Home modo={modo} onModo={setModo} onSelectGame={abrir} onAccount={abrirConta} />
   if (screen === 'conta') return <ContaTela onBack={voltarDaConta} onHistorico={abrirHistorico} />
   if (screen === 'historico') return <HistoricoTela onBack={voltarDoHistorico} />
 

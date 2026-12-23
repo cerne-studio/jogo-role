@@ -361,8 +361,16 @@ function Cartao({ game, i, onSelect, larga }) {
   )
 }
 
-export default function Home({ onSelectGame, onAccount }) {
-  const destaque = GAMES.find((g) => g.destaque)
+// as duas telas da Home: cada uma mostra só os jogos daquele jeito de jogar
+const MODOS = [
+  { id: 'celular', rotulo: 'Um celular', icon: Share2, secoes: ['passa', 'solo'], frase: 'Um aparelho só, passando de mão em mão.' },
+  { id: 'online', rotulo: 'Online', icon: Smartphone, secoes: ['celulares'], frase: 'Cada um no seu celular, com código de sala.' },
+]
+
+export default function Home({ modo, onModo, onSelectGame, onAccount }) {
+  const atual = MODOS.find((m) => m.id === modo) ?? MODOS[0]
+  const jogos = GAMES.filter((g) => atual.secoes.includes(g.secao))
+  const destaque = jogos.find((g) => g.destaque)
   const [temConta, setTemConta] = useState(false)
   const [privacidade, setPrivacidade] = useState(false)
 
@@ -387,7 +395,25 @@ export default function Home({ onSelectGame, onAccount }) {
             <button onClick={onAccount} className="rounded-lg px-2 py-1 text-xs font-medium text-secondary transition-colors hover:bg-white/5 hover:text-primary">{temConta ? 'Minha conta' : 'Entrar'}</button>
           </div>
           <h1 className="sr-only">Jogo do Rolê</h1>
-          <p className="mt-3 text-sm text-secondary">Escolhe um jogo e chama a galera. {GAMES.length} jogos pra festa, pra mesa e pra jogar sozinho.</p>
+          <div role="group" aria-label="Como vocês vão jogar" className="mt-5 grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-white/5 p-1">
+            {MODOS.map((m) => {
+              const ativo = m.id === atual.id
+              const Icone = m.icon
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  aria-pressed={ativo}
+                  onClick={() => onModo(m.id)}
+                  className={`flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold tracking-tight transition-colors ${ativo ? 'bg-accent text-black' : 'text-secondary hover:bg-white/5 hover:text-primary'}`}
+                >
+                  <Icone className="h-4 w-4 shrink-0" />
+                  {m.rotulo}
+                </button>
+              )
+            })}
+          </div>
+          <p className="mt-3 text-sm text-secondary">{atual.frase} {jogos.length} jogos.</p>
         </motion.div>
 
         {destaque && (
@@ -396,20 +422,22 @@ export default function Home({ onSelectGame, onAccount }) {
           </div>
         )}
 
-        {SECOES.map((s) => {
-          const lista = GAMES.filter((g) => g.secao === s.id && !g.destaque)
+        {SECOES.filter((s) => atual.secoes.includes(s.id)).map((s, indice) => {
+          const lista = jogos.filter((g) => g.secao === s.id && !g.destaque)
           if (lista.length === 0) return null
           const Icone = s.icon
           return (
-            <section key={s.id} className="mt-9">
-              <div className="flex flex-wrap items-baseline gap-x-2">
-                <h2 className="flex items-center gap-2 text-sm font-bold tracking-tight">
-                  <Icone className="h-4 w-4 shrink-0 text-accent" />
-                  {s.titulo}
-                </h2>
-                <span className="text-[11px] text-muted">{s.dica}</span>
-              </div>
-              <div className="mt-3 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3">
+            <section key={s.id} aria-label={s.titulo} className={indice === 0 ? 'mt-6' : 'mt-9'}>
+              {indice > 0 && (
+                <div className="mb-3 flex flex-wrap items-baseline gap-x-2">
+                  <h2 className="flex items-center gap-2 text-sm font-bold tracking-tight">
+                    <Icone className="h-4 w-4 shrink-0 text-accent" />
+                    {s.titulo}
+                  </h2>
+                  <span className="text-[11px] text-muted">{s.dica}</span>
+                </div>
+              )}
+              <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3">
                 {lista.map((g, i) => (
                   <Cartao key={g.id} game={g} i={i} onSelect={onSelectGame} larga={lista.length % 2 === 1 && i === lista.length - 1} />
                 ))}
