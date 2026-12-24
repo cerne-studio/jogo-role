@@ -10,6 +10,11 @@ Registro de alterações. Mais recente no topo.
 
 ---
 
+## 2026-12-23 — Claude (7)
+- Nitro Rumble: as 6 pistas refeitas, mais estreitas e com 15 a 22 curvas; bots freiam antes da curva. Um atalho escondido por pista (`montarAtalho`), com placa de turbo dentro.
+- 16 itens em 3D (7 novos: gigante, jato, ímã, tornado, gelo, chiclete, grave), sorteio por colocação em `PESOS`, caixa volta em 0,9 s, chama do turbo em 3D.
+- Largada com turbo (segurar a partir do "2") ou motor afogado; motores mais encorpados e música que muda na última volta.
+
 ## 2026-12-23 — Claude (6)
 - **Nitro Rumble — elenco completo**: os 7 pilotos e 5 karts que faltavam refeitos com escultura por código, mais 4 pilotos novos (Coral, Duke, Bandit e Hoot), 12 no total. Bots usam os mesmos modelos, com macacão e acessório em 12 combinações de cor; o elenco reveza antes de repetir
 - Desempenho: cada modelo tem versão cheia (perto da câmera) e leve (longe), quem ninguém vê não é desenhado, dados da frota enviados uma vez por quadro, modelos reaproveitados entre corridas. Aviso "Montando os karts…" ao abrir a TV

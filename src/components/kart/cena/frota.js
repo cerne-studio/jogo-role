@@ -5,6 +5,7 @@ import { geoPiloto } from './pilotos.js'
 import { definirEconomia } from './escultura.js'
 import { materialVivo } from './material.js'
 import { tela } from './geo.js'
+import { geoCubo } from './itens3d.js'
 
 const M = new THREE.Matrix4(), L = new THREE.Matrix4(), R = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), S = new THREE.Vector3(), COR = new THREE.Color()
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
@@ -35,10 +36,12 @@ class Modelo {
     for (const o of this.itens) {
       if (o.some) continue
       let v = -1
-      for (const { position: c, frente } of cams) {
+      for (const { position: c, frente, colado = 17 } of cams) {
         const dx = o.x - c.x, dz = o.z - c.z
         if (dx * frente.x + dz * frente.z < -5) continue // atrás desta câmera
-        v = dx * dx + dz * dz < raio * raio ? 0 : 1
+        const q = dx * dx + dz * dz
+        if (o.bot && q < colado) { v = -1; break } // bot colado na câmera taparia a tela
+        v = q < raio * raio ? 0 : 1
         if (v === 0) break
       }
       if (v < 0) continue
@@ -55,7 +58,7 @@ class Modelo {
 export class Frota {
   constructor(grupo, lista, contorno) {
     this.lista = lista
-    const vivo = materialVivo(contorno)
+    const vivo = (this.material = materialVivo(contorno))
     const nova = (geo, mat, n, sombra = true) => {
       const m = new THREE.InstancedMesh(geo, mat, n)
       m.frustumCulled = false
@@ -78,10 +81,13 @@ export class Frota {
     const texSombra = tela(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.62)'); g.addColorStop(0.6, 'rgba(0,0,0,.34)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64) })
     this.sombra = nova(new THREE.PlaneGeometry(2.9, 3.9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: texSombra, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), lista.length, false)
     this.bolha = nova(new THREE.IcosahedronGeometry(1.95, 2), new THREE.MeshPhongMaterial({ color: '#5fe3ff', transparent: true, opacity: 0.28, shininess: 120, specular: '#ffffff', depthWrite: false }), lista.length, false)
+    this.gelo = nova(geoCubo(), new THREE.MeshPhongMaterial({ color: '#7fd8ff', transparent: true, opacity: 0.62, shininess: 160, specular: '#ffffff', flatShading: true, depthWrite: false }), lista.length, false)
     const conta = {}
     lista.forEach((k, i) => {
-      k.vis = { i, ik: (conta['k' + k.kart] = (conta['k' + k.kart] ?? -1) + 1), ip: (conta['p' + k.piloto] = (conta['p' + k.piloto] ?? -1) + 1), giro: 0, inclina: 0, rola: 0, danca: 0, some: 1 }
+      k.vis = { i, ik: (conta['k' + k.kart] = (conta['k' + k.kart] ?? -1) + 1), ip: (conta['p' + k.piloto] = (conta['p' + k.piloto] ?? -1) + 1), giro: 0, tam: 1, chato: 1, inclina: 0, rola: 0, danca: 0, some: 1 }
       this.kart[k.kart].itens[k.vis.ik].cor.set(k.cor)
+      this.kart[k.kart].itens[k.vis.ik].bot = this.piloto[k.piloto].itens[k.vis.ip].bot = !k.humano
+      for (let r = 0; r < 4; r++) this.rodas.itens[i * 4 + r].bot = !k.humano
       // roupa: a do personagem, ou a sorteada pro bot
       const roupa = k.roupa ?? pilotoPorId(k.piloto), p = this.piloto[k.piloto].itens[k.vis.ip]
       p.cor.set(roupa.traje)
@@ -103,9 +109,12 @@ export class Frota {
       const giroGolpe = k.rodando > 0 ? k.rodando * 13 : 0
       const giroManobra = v.danca ? v.danca * Math.PI * 2 : 0
       E.set(p.rampa, p.ang + v.inclina + giroGolpe + giroManobra, v.rola + (v.danca ? Math.sin(v.danca * Math.PI) * 0.45 : 0))
-      const pulsa = v.some * (k.invencivel > 0 ? 1 + Math.sin(tempo * 18) * 0.05 : 1)
-      const tremor = k.v > 1 ? Math.sin(tempo * 41 + v.i) * 0.012 : Math.sin(tempo * 60 + v.i) * 0.01
-      M.compose(V.set(p.x, p.y + tremor, p.z), Q.setFromEuler(E), S.setScalar(Math.max(0.0001, pulsa * 1.06)))
+      // gigante cresce, atropelado fica achatado por um tempo
+      v.tam += ((k.gigante > 0 ? (k.gigante < 1.2 && Math.sin(tempo * 22) > 0 ? 1.5 : 1.85) : 1) - v.tam) * Math.min(1, dt * 7)
+      v.chato += ((k.achatado > 0 ? 0.36 : 1) - v.chato) * Math.min(1, dt * (k.achatado > 0 ? 20 : 8))
+      const pulsa = v.some * v.tam * (k.invencivel > 0 ? 1 + Math.sin(tempo * 18) * 0.05 : 1)
+      const tremor = k.v > 1 ? Math.sin(tempo * 41 + v.i) * 0.012 : Math.sin(tempo * 60 + v.i) * (0.01 + k.giro * 0.03)
+      M.compose(V.set(p.x, p.y + tremor, p.z), Q.setFromEuler(E), S.set(pulsa * (1.38 - v.chato * 0.32), pulsa * 1.06 * v.chato, pulsa * (1.38 - v.chato * 0.32)).clampScalar(0.0001, 9))
       ik.m.copy(M)
       ik.x = ip.x = p.x
       ik.z = ip.z = p.z
@@ -128,11 +137,13 @@ export class Frota {
         roda.z = p.z
         roda.some = ik.some
       }))
-      if (v.some > 0) { E.set(p.rampa, p.ang + v.inclina, 0); const e = v.some / (1 + (p.y - p.chao) * 0.12); this.sombra.setMatrixAt(v.i, R.compose(V.set(p.x, p.chao + 0.09, p.z), Q.setFromEuler(E), S.set(e, 1, e))) } else this.sombra.setMatrixAt(v.i, ZERO)
+      if (v.some > 0) { E.set(p.rampa, p.ang + v.inclina, 0); const e = (v.some * v.tam) / (1 + (p.y - p.chao) * 0.12); this.sombra.setMatrixAt(v.i, R.compose(V.set(p.x, p.chao + 0.09, p.z), Q.setFromEuler(E), S.set(e, 1, e))) } else this.sombra.setMatrixAt(v.i, ZERO)
       if (k.escudo > 0) this.bolha.setMatrixAt(v.i, R.compose(V.set(p.x, p.y + 0.85, p.z), Q.identity(), S.setScalar((k.escudo < 3 && Math.sin(tempo * 20) > 0 ? 0.86 : 1) + Math.sin(tempo * 5) * 0.03)))
       else this.bolha.setMatrixAt(v.i, ZERO)
+      if (k.congelado > 0) this.gelo.setMatrixAt(v.i, R.compose(V.set(p.x + Math.sin(tempo * 50) * (k.congelado < 0.7 ? 0.06 : 0), p.y + 0.9, p.z), Q.setFromEuler(E.set(0, p.ang, 0)), S.setScalar(Math.min(1, 0.5 + (2.2 - k.congelado) * 5))))
+      else this.gelo.setMatrixAt(v.i, ZERO)
     }
-    for (const m of [this.sombra, this.bolha]) m.instanceMatrix.needsUpdate = true
+    for (const m of [this.sombra, this.bolha, this.gelo]) m.instanceMatrix.needsUpdate = true
   }
   // Uma vez por quadro, valendo pra todas as telas: reenviar os dados a cada tela trava a placa de vídeo.
   paraCameras(cams, raio) {

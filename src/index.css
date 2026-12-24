@@ -75,3 +75,5 @@ body {
 @keyframes kart-aviso { 0% { transform: translateX(-30%) skewX(-12deg); opacity: 0 } 12% { transform: none; opacity: 1 } 80% { opacity: 1 } 100% { transform: translateX(20%); opacity: 0 } }
 .kart-conta { animation: kart-conta .98s both }
 .kart-aviso { animation: kart-aviso 1.7s both }
+@keyframes kart-item { 0%, 100% { transform: translateY(0) rotate(-5deg) } 50% { transform: translateY(-5px) rotate(5deg) } }
+.kart-item { animation: kart-item 1.5s ease-in-out infinite; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, .5)) }

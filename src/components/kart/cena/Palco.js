@@ -56,7 +56,7 @@ export class Palco {
     this.cena.environment = this.ambiente.texture
     pm.dispose()
     this.frota = new Frota(this.cena, corrida.karts, tema.ceu[1])
-    this.efeitos = new Efeitos(this.cena, corrida)
+    this.efeitos = new Efeitos(this.cena, corrida, this.frota.material)
     for (const k of corrida.karts) this.guardar(k)
     this.definirFocos(focos)
     this.intro = 0
@@ -82,7 +82,7 @@ export class Palco {
   evento(e) {
     this.efeitos.evento(e)
     const c = this.cams.find((q) => q.id === e.id)
-    if (c && (e.tipo === 'golpe' || e.tipo === 'batida' || e.tipo === 'choque')) c.treme = e.tipo === 'golpe' ? 0.6 : 0.25
+    if (c && (e.tipo === 'golpe' || e.tipo === 'batida' || e.tipo === 'choque' || e.tipo === 'congelou')) c.treme = e.tipo === 'golpe' ? 0.6 : 0.25
   }
 
   pose = (k) => {
@@ -92,8 +92,9 @@ export class Palco {
     p.z = a.z + (k.z - a.z) * f
     p.chao = a.chao + (k.chao - a.chao) * f
     p.ang = a.ang + angDif(k.ang - a.ang) * f
-    const pista = this.corrida.pista, sobe = (alturaEm(pista, k.s + 1.4) - alturaEm(pista, k.s - 1.4)) / 2.8
-    const alvo = k.noAr ? -Math.max(-0.5, Math.min(0.4, k.vy * 0.03)) : -Math.atan(sobe * Math.cos(k.ang - pista.ang[k.idx]))
+    const via = k.corte ? this.corrida.pista.atalho : this.corrida.pista, { s, idx } = k.corte ?? k
+    const sobe = (alturaEm(via, s + 1.4) - alturaEm(via, s - 1.4)) / 2.8
+    const alvo = k.noAr ? -Math.max(-0.5, Math.min(0.4, k.vy * 0.03)) : -Math.atan(sobe * Math.cos(k.ang - via.ang[idx]))
     p.rampa = (p.rampa ?? alvo) + (alvo - (p.rampa ?? alvo)) * 0.2
     return p
   }
@@ -148,10 +149,12 @@ export class Palco {
     if (c.ang === null) { c.ang = dir; c.y = p.chao }
     c.ang += angDif(dir - c.ang) * Math.min(1, dt * (k.rodando > 0 ? 1.2 : 6))
     c.y += (Math.max(p.chao, p.chao + (p.y - p.chao) * 0.75) - c.y) * Math.min(1, dt * 9)
-    c.turbo += ((k.turbo > 0 || k.invencivel > 0 ? 1 : 0) - c.turbo) * Math.min(1, dt * 5)
+    c.turbo += ((k.turbo > 0 || k.invencivel > 0 || k.jato > 0 ? 1 : 0) - c.turbo) * Math.min(1, dt * 5)
     c.treme = Math.max(0, c.treme - dt)
     const estreito = aspecto < 1.1 ? 1 : 0
-    const longe = 6.3 + c.turbo * 0.9 + estreito * 0.6
+    c.tam = (c.tam ?? 0) + ((k.gigante > 0 ? 1 : 0) - (c.tam ?? 0)) * Math.min(1, dt * 5)
+    const longe = 6.3 + c.turbo * 0.9 + estreito * 0.6 + c.tam * 3.6
+    c.cam.colado = 17 * (longe / 6.3) ** 2
     if (this.podio) {
       const o = this.podio, a = o.ang + Math.PI + Math.sin(this.tempo * 0.35) * 0.5
       c.cam.position.set(o.x + Math.sin(a) * 11, o.y + 4.2, o.z + Math.cos(a) * 11)
@@ -171,7 +174,7 @@ export class Palco {
       W.set(p.x, p.y + 0.9, p.z)
       c.ang = dir
     } else {
-      c.cam.position.set(p.x - Math.sin(c.ang) * longe, c.y + 2.95, p.z - Math.cos(c.ang) * longe)
+      c.cam.position.set(p.x - Math.sin(c.ang) * longe, c.y + 2.95 + c.tam * 1.7, p.z - Math.cos(c.ang) * longe)
       W.set(p.x + Math.sin(c.ang) * 5.5, c.y + 1.15, p.z + Math.cos(c.ang) * 5.5)
     }
     if (c.treme > 0) { c.cam.position.x += (Math.random() - 0.5) * c.treme * 0.6; c.cam.position.y += (Math.random() - 0.5) * c.treme * 0.6 }
@@ -192,7 +195,7 @@ export class Palco {
     this.corrida.oleos = []
     for (const k of this.corrida.karts) {
       const i = ids.indexOf(k.id)
-      Object.assign(k, { eliminado: i < 0 ? 1 : 0, v: 0, volante: 0, drift: 0, turbo: 0, invencivel: 0, escudo: 0, rodando: 0, lento: 0, manobra: 0, noAr: false, fora: false, vacuo: 0 })
+      Object.assign(k, { eliminado: i < 0 ? 1 : 0, v: 0, volante: 0, drift: 0, turbo: 0, invencivel: 0, gigante: 0, jato: 0, ima: 0, congelado: 0, grudado: 0, achatado: 0, corte: null, escudo: 0, rodando: 0, lento: 0, manobra: 0, noAr: false, fora: false, vacuo: 0 })
       if (i < 0) { k.vis.some = 0; continue }
       const [dx, h] = lados[i]
       k.comemora = true

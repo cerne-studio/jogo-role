@@ -29,8 +29,8 @@ function Quadro({ h, caixa, pequeno, tempo }) {
         )}
         {h.eliminado && !h.aviso && <div className="absolute left-1/2 top-3 -translate-x-1/2 rounded-lg bg-black/60 px-3 py-1 not-italic" style={{ fontSize: 16 * e }}>Assistindo · {h.vendo}</div>}
         {!h.eliminado && !h.chegou && (h.item || h.roleta) && (
-          <div className="absolute left-1/2 -translate-x-1/2 rounded-2xl border-[3px] bg-black/55 p-3" style={{ top: h.corte ? 52 : 14, borderColor: h.roleta ? '#fff' : corItem(h.item), transform: `translateX(-50%) scale(${e})`, transformOrigin: 'top' }}>
-            <div className={h.roleta ? 'animate-spin' : ''}><IconeItem id={h.roleta ? 'nitro' : h.item} className="h-12 w-12" /></div>
+          <div className="absolute left-1/2 -translate-x-1/2 rounded-3xl border-4 p-1" style={{ top: h.corte ? 52 : 14, borderColor: h.roleta ? '#fff' : corItem(h.item), background: `radial-gradient(circle at 50% 35%, ${h.roleta ? '#5b6680' : corItem(h.item)}88, rgba(10,12,22,.82) 75%)`, boxShadow: 'inset 0 3px 0 rgba(255,255,255,.35), 0 8px 18px rgba(0,0,0,.45)', transform: `translateX(-50%) scale(${e})`, transformOrigin: 'top' }}>
+            <IconeItem key={h.roleta ? 'sorteio' : h.item} id={h.item} sorteando={h.roleta} className="h-[84px] w-[84px]" />
             {h.usos > 1 && !h.roleta && <span className="absolute -bottom-2 -right-2 rounded-full bg-white px-2 text-base not-italic text-black" style={{ textShadow: 'none' }}>{h.usos}</span>}
           </div>
         )}

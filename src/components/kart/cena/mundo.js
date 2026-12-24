@@ -182,6 +182,50 @@ function pecas(tema) {
   return { brilho: true, chao: [], voando: [[juntar([pedra(1.8, '#6b628f', 1), pos(pedra(0.9, '#8a80b3'), 1.3, 0.5, 0.4)]), 150, 6, 130, 0.5, 3.4], [satelite, 12, 14, 80, 0.9, 1.8], [pilar, 60, 3, 9, 0.8, 1.6]], planetas: [planeta('#ff8f5a', '#ffb884', '#ffd9a0'), planeta('#4fa8ff', '#9ad4ff'), planeta('#b071ff', '#d6b0ff', '#8fe9ff')] }
 }
 
+// Corredor do atalho: chão de terra (ou placa), muretas e a entrada disfarçada.
+// De dia é uma moita que parece cenário; de noite, um pedaço de muro que é só holograma.
+function montarAtalhoVisual(g, p, bocas, { t, mAcost, mMuro, texMuro, animar, rng }) {
+  const q = p.atalho, chao = new THREE[t.noite ? 'MeshBasicMaterial' : 'MeshLambertMaterial']({ color: t.noite ? '#34307a' : new THREE.Color(t.acost).multiplyScalar(0.86), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 })
+  const m = (i) => i * q.h
+  g.add(fita(q, -q.limite, 0.02, q.limite, 0.02, 1 / 8, { de: m(q.i0), ate: m(q.i1), material: chao }))
+  // marcas de pneu: a pista pra quem repara
+  const marca = new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })
+  for (const d of [-1, 0.6]) g.add(fita(q, d, 0.05, d + 0.4, 0.05, 1, { de: m(1), ate: m(q.i1 + 3), material: marca }))
+  for (const l of [-1, 1]) {
+    // cada mureta só existe onde a borda já saiu da pista
+    const fora = Array.from({ length: q.n }, (_, i) => i).filter((i) => q.naPista(q.x[i] - q.tz[i] * l * q.limite, q.z[i] + q.tx[i] * l * q.limite).dist > p.limite)
+    const [de, ate] = [m(fora[0]), m(fora[fora.length - 1])]
+    g.add(fita(q, l * q.limite, -0.1, l * q.limite, 0.85, 1 / 5, { de, ate, material: mMuro }))
+    g.add(fita(q, ...(l > 0 ? [q.limite, 0.85, q.limite + 1, -2.2] : [-q.limite - 1, -2.2, -q.limite, 0.85]), 1 / 8, { de, ate, material: mAcost }))
+  }
+  if (!t.chao) g.add(fita(q, q.limite + 1, -1.2, -q.limite - 1, -1.2, 1 / 8, { de: m(q.i0), ate: m(q.i1), material: new THREE.MeshLambertMaterial({ color: t.muro[0], side: THREE.DoubleSide }) }))
+  if (t.noite) for (const l of [-1, 1]) g.add(fita(q, l * 3 - 0.09, 0.06, l * 3 + 0.09, 0.06, 1, { de: m(q.i0 + 5), ate: m(q.i1 - 5), material: new THREE.MeshBasicMaterial({ color: t.faixa, polygonOffset: true, polygonOffsetFactor: -3 }) }))
+  // placa de turbo lá dentro
+  const placa = new THREE.MeshBasicMaterial({ map: setas('#ff7a1f', '#fff3c9'), polygonOffset: true, polygonOffsetFactor: -4 })
+  g.add(fita(q, -2, 0.07, 2, 0.07, 1 / 4, { de: m(q.turbo - 3), ate: m(q.turbo + 3), material: placa }))
+
+  if (t.noite) {
+    const holo = new THREE.MeshBasicMaterial({ map: texMuro, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false })
+    for (const [de, ate] of bocas) g.add(fita(p, q.lado * p.limite, -0.1, q.lado * p.limite, 1.05, 1 / 5, { de, ate, material: holo }))
+    animar.push((tempo) => { holo.opacity = Math.sin(tempo * 2.1) > 0.93 ? 0.25 + Math.random() * 0.4 : 0.86 }) // falha de vez em quando
+    return
+  }
+  const [a, b, c] = { praia: ['#3fae4e', '#59c45a', '#2f9447'], canyon: ['#8f9a45', '#a9ad55', '#74803a'], neve: ['#2f7a5b', '#f4faff', '#dcebf7'], outono: ['#e8622c', '#f2a03a', '#c93b2b'] }[p.def.tema]
+  const moita = semAcabamento(juntar([pos(pedra(1.25, a, 1), 0, 0.75, 0), pos(pedra(0.95, b, 1), 0.95, 0.6, 0.35), pos(pedra(0.9, c, 1), -0.9, 0.65, -0.3), pos(pedra(0.7, b, 1), 0.2, 1.55, 0.1)]))
+  const lugares = []
+  bocas.forEach(([de, ate], k) => {
+    // na saída a moita fica rala: quem vem de dentro precisa enxergar a pista
+    for (let s = de - 5; s <= ate + 5; s += k ? 3.4 : 1.7) for (const f of k ? [1] : [0.7, 2.4]) { const o = pontoEm(p, s + rng(), q.lado * (p.limite + f)); lugares.push([o.x, o.y - 0.25, o.z, rng() * 6.28, k ? 0.55 : 0.72 + rng() * 0.38]) }
+    // a mesma moita aparece em outros pontos do muro, senão ela entrega o segredo
+  })
+  for (let n = 0; n < 14; n++) { const s0 = rng() * p.L; if (s0 < 90 || s0 > p.L - 90) continue; const l = rng() < 0.5 ? 1 : -1; if (l === q.lado && s0 > q.entrada - 45 && s0 < q.s1 + 45) continue; for (let i = 0; i < 9; i++) { const o = pontoEm(p, s0 + i * 1.7, l * (p.limite + 1.9 + rng())); lugares.push([o.x, o.y - 0.4, o.z, rng() * 6.28, 0.72 + rng() * 0.38]) } }
+  const im = new THREE.InstancedMesh(moita, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), lugares.length), M = new THREE.Matrix4()
+  lugares.forEach(([x, y, z, ry, e], i) => im.setMatrixAt(i, M.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(e, e, e))))
+  im.castShadow = im.receiveShadow = true
+  im.computeBoundingSphere()
+  g.add(im)
+}
+
 export function montarMundo(p) {
   definirEconomia(1)
   const t = TEMAS[p.def.tema]
@@ -197,15 +241,18 @@ export function montarMundo(p) {
   // índice espacial das amostras: acha a pista mais próxima rápido
   const CEL = 24, mapa = new Map()
   for (let i = 0; i < p.n; i += 2) { const k = `${Math.floor(p.x[i] / CEL)},${Math.floor(p.z[i] / CEL)}`; (mapa.get(k) ?? mapa.set(k, []).get(k)).push(i) }
+  // o atalho entra como pista estreita: o terreno acompanha e nada nasce em cima dele
+  const at = p.atalho, folga = p.limite - at.limite
+  for (let i = 0; i < at.n; i++) { const k = `${Math.floor(at.x[i] / CEL)},${Math.floor(at.z[i] / CEL)}`; (mapa.get(k) ?? mapa.set(k, []).get(k)).push(-1 - i) }
   const perto = (x, z, alcance = 72) => {
-    let dist = Infinity, baixo = Infinity, idx = -1
+    let dist = Infinity, baixo = Infinity, idx = -1, alt = 0
     const r = Math.ceil(alcance / CEL), cx = Math.floor(x / CEL), cz = Math.floor(z / CEL)
     for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (const i of mapa.get(`${cx + a},${cz + b}`) ?? []) {
-      const q = Math.hypot(x - p.x[i], z - p.z[i])
-      if (q < p.limite + 10) baixo = Math.min(baixo, p.y[i])
-      if (q < dist) { dist = q; idx = i }
+      const via = i < 0 ? at : p, j = i < 0 ? -1 - i : i, q = Math.hypot(x - via.x[j], z - via.z[j]) + (i < 0 ? folga : 0)
+      if (q < p.limite + 10) baixo = Math.min(baixo, via.y[j])
+      if (q < dist) { dist = q; idx = j; alt = via.y[j] }
     }
-    return { dist, idx, y: baixo < Infinity ? baixo : idx < 0 ? 0 : p.y[idx] }
+    return { dist, idx, y: baixo < Infinity ? baixo : alt }
   }
   const caixaMundo = new THREE.Box2()
   for (let i = 0; i < p.n; i++) caixaMundo.expandByPoint(new THREE.Vector2(p.x[i], p.z[i]))
@@ -270,14 +317,23 @@ export function montarMundo(p) {
   const texMuro = setas(t.muro[0], t.muro[1])
   texMuro.wrapS = texMuro.wrapT = THREE.RepeatWrapping
   const mMuro = t.noite ? new THREE.MeshBasicMaterial({ map: texMuro, side: THREE.DoubleSide }) : mb({ map: texMuro, side: THREE.DoubleSide })
+  // bocas do atalho: onde o corredor atravessa a linha do muro
+  const bocas = [[Infinity, 0], [Infinity, 0]]
+  for (let i = Math.floor(at.entrada / p.h) - 5; i * p.h < at.s1 + 40; i++) {
+    const o = pontoEm(p, i * p.h, at.lado * p.limite)
+    for (let j = 0; j < at.n; j++) if (Math.hypot(o.x - at.x[j], o.z - at.z[j]) < at.limite) { const b = bocas[j < at.n / 2 ? 0 : 1]; b[0] = Math.min(b[0], i * p.h); b[1] = Math.max(b[1], i * p.h); break }
+  }
+  montarAtalhoVisual(g, p, bocas, { t, mAcost, mMuro, texMuro, animar, rng })
   for (const l of [-1, 1]) {
     const par = (a, ya, b, yb) => (l < 0 ? [b, yb, a, ya] : [a, ya, b, yb])
     const lados = (a, ya, b, yb) => { const [q, r, s, u] = par(l * a, ya, l * b, yb); return [q, r, s, u] }
     g.add(fita(p, ...lados(p.w - 0.05, 0.03, p.w + 0.95, 0.12), 1 / 4, { material: mZebra }))
     g.add(fita(p, ...lados(p.w + 0.95, 0.0, p.limite, -0.05), 1 / 8, { material: mAcost }))
-    g.add(fita(p, l * p.limite, -0.1, l * p.limite, 1.05, 1 / 5, { material: mMuro }))
-    g.add(fita(p, ...lados(p.limite, 1.05, p.limite + 0.35, 1.05), 1 / 5, { material: mZebra }))
-    g.add(fita(p, l * (p.limite + 0.35), 1.05, l * (p.limite + 1.2), -2.2, 1 / 8, { material: mAcost }))
+    for (const [de, ate] of l === at.lado ? [[0, bocas[0][0]], [bocas[0][1], bocas[1][0]], [bocas[1][1], p.L]] : [[0, p.L]]) {
+      g.add(fita(p, l * p.limite, -0.1, l * p.limite, 1.05, 1 / 5, { de, ate, material: mMuro }))
+      g.add(fita(p, ...lados(p.limite, 1.05, p.limite + 0.35, 1.05), 1 / 5, { de, ate, material: mZebra }))
+      g.add(fita(p, l * (p.limite + 0.35), 1.05, l * (p.limite + 1.2), -2.2, 1 / 8, { de, ate, material: mAcost }))
+    }
   }
   // por baixo (aparece em ponte e no espaço) e pilares
   const baixo = mb({ color: t.muro[0], side: THREE.DoubleSide })
@@ -293,11 +349,19 @@ export function montarMundo(p) {
   }
 
   // turbos, rampas e linha de chegada
-  const texTurbo = tela(128, 128, (c) => { c.fillStyle = '#10131d'; c.fillRect(0, 0, 128, 128); c.strokeStyle = '#ffd23a'; c.lineWidth = 18; c.shadowColor = '#ff8a00'; c.shadowBlur = 14; for (const y of [14, 78]) { c.beginPath(); c.moveTo(20, y); c.lineTo(64, y + 42); c.lineTo(108, y); c.stroke() } })
-  texTurbo.wrapT = THREE.RepeatWrapping
-  const mTurbo = new THREE.MeshBasicMaterial({ map: texTurbo, polygonOffset: true, polygonOffsetFactor: -3 })
-  for (const b of p.turbos) g.add(fita(p, b.d - 3.2, 0.06, b.d + 3.2, 0.06, 1 / 4, { de: b.s - 4, ate: b.s + 4, material: mTurbo }))
-  animar.push((tempo) => { texTurbo.offset.y = -tempo * 1.8 % 1 })
+  // placa de turbo: base escura, trilhos laterais e setas em relevo que acendem em sequência
+  const baseTurbo = new THREE.MeshStandardMaterial({ color: '#151826', roughness: 0.35, metalness: 0.6, polygonOffset: true, polygonOffsetFactor: -3 })
+  const seta = new THREE.ExtrudeGeometry(new THREE.Shape([[-2.5, -0.75], [0, 0.55], [2.5, -0.75], [2.5, 0.05], [0, 1.35], [-2.5, 0.05]].map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.13, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 1 }).rotateX(-Math.PI / 2).rotateY(Math.PI)
+  const setas3d = new THREE.InstancedMesh(seta, new THREE.MeshBasicMaterial(), p.turbos.length * 4), trilho = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.26, 8.4), new THREE.MeshStandardMaterial({ color: '#ffb31f', roughness: 0.25, metalness: 0.7 }), p.turbos.length * 2)
+  const mt = new THREE.Matrix4(), qt = new THREE.Quaternion(), et = new THREE.Euler(0, 0, 0, 'YXZ'), um = new THREE.Vector3(1, 1, 1), ct = new THREE.Color()
+  p.turbos.forEach((b, i) => {
+    g.add(fita(p, b.d - 3, 0.05, b.d + 3, 0.05, 1 / 4, { de: b.s - 4.2, ate: b.s + 4.2, material: baseTurbo }))
+    const colocar = (malha, k, s, d, y) => { const o = pontoEm(p, s, d), sobe = (alturaEm(p, s + 1) - alturaEm(p, s - 1)) / 2; malha.setMatrixAt(k, mt.compose(new THREE.Vector3(o.x, o.y + y, o.z), qt.setFromEuler(et.set(-Math.atan(sobe), o.ang, 0)), um)) }
+    for (let k = 0; k < 4; k++) { colocar(setas3d, i * 4 + k, b.s - 3.2 + k * 2, b.d, 0.07); setas3d.setColorAt(i * 4 + k, ct.set('#ff8a1f')) }
+    ;[-1, 1].forEach((l, k) => colocar(trilho, i * 2 + k, b.s, b.d + l * 3.1, 0.12))
+  })
+  g.add(setas3d, trilho)
+  animar.push((tempo) => { for (let i = 0; i < p.turbos.length * 4; i++) { const f = Math.max(0, Math.sin(tempo * 9 - (i % 4) * 1.1)); setas3d.setColorAt(i, ct.setRGB(1, 0.32 + f * 0.6, 0.03 + f * 0.45)) } setas3d.instanceColor.needsUpdate = true })
   const mRampa = mb({ map: setas('#ff8a1f', '#fff3c9'), side: THREE.DoubleSide })
   for (const r of p.rampas) {
     const A = r.s - r.comp / 2, B = r.s + r.comp / 2, v = [], uv = []
@@ -351,7 +415,8 @@ export function montarMundo(p) {
       const i = Math.floor(rng() * p.n), d = (rng() < 0.5 ? -1 : 1) * (p.limite + min + rng() * rng() * (max - min))
       const x = p.x[i] - p.tz[i] * d, z = p.z[i] + p.tx[i] * d
       const q = perto(x, z, p.limite + min + 24)
-      if (q.dist > p.limite + min - 0.5) l.push([x, z, i, d])
+      const daLargada = Math.min(i, p.n - i) * p.h // ali fica a arquibancada
+      if (q.dist > p.limite + min - 0.5 && (daLargada > 64 || Math.abs(d) > p.limite + 22)) l.push([x, z, i, d])
     }
     return l
   }

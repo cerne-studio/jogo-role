@@ -5,7 +5,7 @@ import { supabase } from '../../../lib/supabase.js'
 const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] }
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 export const novoCodigo = () => Array.from({ length: 4 }, () => LETRAS[Math.floor(Math.random() * LETRAS.length)]).join('')
-export const BOTOES = { acel: 1, freio: 2, pulo: 4, item: 8, sacode: 16 }
+export const BOTOES = { acel: 1, freio: 2, pulo: 4, item: 8, sacode: 16, auto: 32 }
 
 function abrirCanal(codigo, aoReceber, aoLigar) {
   if (!supabase) return { enviar() {}, fechar() {} }

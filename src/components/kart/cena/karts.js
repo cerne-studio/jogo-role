@@ -20,14 +20,14 @@ const cano = (a, b, r = 0.045, c = GRAFITE) => { const d = [b[0] - a[0], b[1] - 
 // arco da roda escavado na carenagem
 const nicho = (x, y, z, r) => par((l) => cap([l * x, y, z], [l * (x + 0.5), y, z], r, 0.04, corte))
 
-// Rodas [frente, trás] e onde o piloto senta
+// Rodas [frente, trás], onde o piloto senta e a boca de cada escape
 const MEDIDAS = {
-  roadster: { rodas: [{ x: 0.82, z: 0.92, r: 0.35, l: 0.32 }, { x: 0.86, z: -0.86, r: 0.44, l: 0.42 }], assento: [0, 0.48, -0.3] },
-  apex: { rodas: [{ x: 0.84, z: 1.05, r: 0.34, l: 0.36 }, { x: 0.88, z: -0.9, r: 0.43, l: 0.5 }], assento: [0, 0.44, -0.2] },
-  hornet: { rodas: [{ x: 0.68, z: 0.86, r: 0.29, l: 0.25 }, { x: 0.74, z: -0.76, r: 0.37, l: 0.35 }], assento: [0, 0.5, -0.2] },
-  dune: { rodas: [{ x: 0.84, z: 0.94, r: 0.46, l: 0.36 }, { x: 0.88, z: -0.84, r: 0.56, l: 0.46 }], assento: [0, 0.74, -0.24] },
-  titan: { rodas: [{ x: 0.86, z: 0.92, r: 0.45, l: 0.42 }, { x: 0.9, z: -0.86, r: 0.53, l: 0.5 }], assento: [0, 0.7, -0.26] },
-  comet: { rodas: [{ x: 0.8, z: 0.86, r: 0.33, l: 0.27 }, { x: 0.86, z: -0.82, r: 0.39, l: 0.36 }], assento: [0, 0.48, -0.2] },
+  roadster: { rodas: [{ x: 0.82, z: 0.92, r: 0.35, l: 0.32 }, { x: 0.86, z: -0.86, r: 0.44, l: 0.42 }], assento: [0, 0.48, -0.3], escapes: [[0.36, 0.62, -1.9], [-0.36, 0.62, -1.9]] },
+  apex: { rodas: [{ x: 0.84, z: 1.05, r: 0.34, l: 0.36 }, { x: 0.88, z: -0.9, r: 0.43, l: 0.5 }], assento: [0, 0.44, -0.2], escapes: [[0, 0.52, -1.74]] },
+  hornet: { rodas: [{ x: 0.68, z: 0.86, r: 0.29, l: 0.25 }, { x: 0.74, z: -0.76, r: 0.37, l: 0.35 }], assento: [0, 0.5, -0.2], escapes: [[0.3, 0.46, -1.62], [-0.3, 0.46, -1.62]] },
+  dune: { rodas: [{ x: 0.84, z: 0.94, r: 0.46, l: 0.36 }, { x: 0.88, z: -0.84, r: 0.56, l: 0.46 }], assento: [0, 0.74, -0.24], escapes: [[0.38, 1.02, -1.66], [-0.38, 1.02, -1.66]] },
+  titan: { rodas: [{ x: 0.86, z: 0.92, r: 0.45, l: 0.42 }, { x: 0.9, z: -0.86, r: 0.53, l: 0.5 }], assento: [0, 0.7, -0.26], escapes: [[0.34, 0.42, -1.6], [-0.34, 0.42, -1.6]] },
+  comet: { rodas: [{ x: 0.8, z: 0.86, r: 0.33, l: 0.27 }, { x: 0.86, z: -0.82, r: 0.39, l: 0.36 }], assento: [0, 0.48, -0.2], escapes: [[0.58, 0.42, -1.42], [-0.58, 0.42, -1.42]] },
 }
 // Cada kart é uma lista de peças já com acabamento; a lataria recebe a cor de quem dirige.
 const MODELOS_KART = {
@@ -93,7 +93,7 @@ const MODELOS_KART = {
       ...par((l) => [comTinta(paralama(0.52, 0.48, l * 0.86, 0.45, 0.92)), comTinta(paralama(0.6, 0.56, l * 0.9, 0.53, -0.86)), pos(caixa(0.26, 0.05, 0.9, GRAFITE, 0.02), l * 0.76, 0.36, 0.02)]),
       // chaminés cromadas com proteção perfurada
       ...par((l) => [pos(tubo(0.085, 0.085, 1.2, CROMO, 14), l * 0.6, 1.42, -0.62), pos(tubo(0.1, 0.085, 0.2, CROMO, 14), l * 0.6, 2.06, -0.66, -0.25), pos(tubo(0.115, 0.115, 0.5, GRAFITE, 12), l * 0.6, 1.3, -0.62), ...[1.14, 1.3, 1.46].map((y) => pos(aro(0.118, 0.016, CROMO, 14), l * 0.6, y, -0.62, DEITADO))]),
-      banco(-0.56, 0.64, 0.66), volante(0.22, 1.06), eixo(0.45, 0.92, 1.5, 0.06), eixo(0.53, -0.86, 1.5, 0.07), pos(caixa(1.5, 0.16, 0.12, CROMO, 0.05), 0, 0.42, -1.5), ...par((l) => pos(caixa(0.2, 0.12, 0.05, LANTERNA, 0.02), l * 0.42, 0.82, -1.39)), pos(caixa(0.42, 0.14, 0.03, BRANCO, 0.02), 0, 0.68, -1.39), ...par((l) => pos(aro(0.07, 0.025, '#ff3b4e', 12), l * 0.3, 0.3, 1.66)),
+      banco(-0.56, 0.64, 0.66), volante(0.22, 1.06), eixo(0.45, 0.92, 1.5, 0.06), eixo(0.53, -0.86, 1.5, 0.07), pos(caixa(1.5, 0.16, 0.12, CROMO, 0.05), 0, 0.58, -1.5), ...par((l) => pos(tubo(0.1, 0.09, 0.4, CROMO, 14), l * 0.34, 0.4, -1.42, DEITADO)), ...par((l) => pos(caixa(0.2, 0.12, 0.05, LANTERNA, 0.02), l * 0.42, 0.82, -1.39)), pos(caixa(0.42, 0.14, 0.03, BRANCO, 0.02), 0, 0.68, -1.39), ...par((l) => pos(aro(0.07, 0.025, '#ff3b4e', 12), l * 0.3, 0.3, 1.66)),
   ],
   comet: () => [
       esculpir([

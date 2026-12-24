@@ -58,7 +58,7 @@ export default function KartControle({ codigo, onSair }) {
         if (m.t === 'estado') setEstado(m)
         else if (m.t === 'cheio') { setErro(m.motivo); setDentro(false) }
         else if (m.t === 'fim') { setErro('A TV encerrou a sala.'); setEstado(null); setDentro(false) }
-        else if (m.t === 'treme') navigator.vibrate?.({ golpe: [90, 40, 90], eliminado: 400, batida: 40, choque: 160, turbo: 30, caixa: 20, manobra: [25, 25, 60] }[m.f] ?? 30)
+        else if (m.t === 'treme') navigator.vibrate?.({ golpe: [90, 40, 90], eliminado: 400, batida: 40, choque: 160, turbo: 30, caixa: 20, congelou: [60, 30, 60, 30, 60], grudou: [40, 40, 120], roubado: 120, mato: [15, 15, 15], manobra: [25, 25, 60] }[m.f] ?? 30)
       },
     }))
     const fecha = () => r.enviar({ t: 'tchau' })
@@ -138,7 +138,7 @@ function Volante({ rede, estado, modo, auto, sens, girado, onAjustes }) {
       const c = cfg.current
       const v = c.modo === 'inclinar' ? curvaVolante(S.graus - S.centro, c.sens) : S.v
       let b = S.b
-      if (c.auto && !(b & BOTOES.freio)) b |= BOTOES.acel
+      if (c.auto && !(b & (BOTOES.freio | BOTOES.acel))) b |= BOTOES.acel | BOTOES.auto
       if (S.sacode > performance.now()) b |= BOTOES.sacode
       rede.current?.entrada(v, b)
       if (marcador.current) marcador.current.style.transform = `translateX(${v * 100}%)`
@@ -185,7 +185,7 @@ function Volante({ rede, estado, modo, auto, sens, girado, onAjustes }) {
           {estado.lider && hud?.podePular && <button type="button" onClick={() => rede.current?.enviar({ t: 'pular' })} className="rounded-full bg-white px-4 text-sm font-black text-black">Acelerar o fim</button>}
         </div>
         {parado && <p className="mt-6 text-lg font-bold">{hud.fora ? 'Você foi eliminado. Assista na TV.' : 'Chegou! Espera a galera.'}</p>}
-        {hud?.fase === 'largada' && <p className="mt-6 max-w-[16rem] text-center text-sm text-white/75">Aperte <b>pulo</b> bem na hora do JÁ pra largar com turbo</p>}
+        {hud?.fase === 'largada' && <p className="mt-6 max-w-[17rem] text-center text-sm text-white/80">Largada turbo: segure <b>Acelera</b> quando aparecer o <b>2</b>. Se segurar desde o começo, o motor afoga!</p>}
       </div>
 
       {joy ? (
@@ -208,7 +208,7 @@ function Volante({ rede, estado, modo, auto, sens, girado, onAjustes }) {
 function BtItem({ ativos, item, hud, tam }) {
   return (
     <Bt ativos={ativos} b={BOTOES.item} cor={item ? '#ffffff' : 'rgba(255,255,255,.14)'} tam={tam}>
-      {hud?.roleta ? <div className="h-9 w-9 animate-spin rounded-full border-4 border-white/25 border-t-[#ffd23a]" /> : item ? <><IconeItem id={item} className="h-9 w-9" /><span className="mt-1 text-[11px]" style={{ color: corItem(item) }}>{ITENS[item].nome}{hud.usos > 1 ? ` ${hud.usos}` : ''}</span></> : <span className="text-sm text-white/60">Item</span>}
+      {hud?.roleta ? <IconeItem sorteando className="h-16 w-16" /> : item ? <><IconeItem id={item} className="h-14 w-14" /><span className="mt-1 text-[11px]" style={{ color: corItem(item) }}>{ITENS[item].nome}{hud.usos > 1 ? ` ${hud.usos}` : ''}</span></> : <span className="text-sm text-white/60">Item</span>}
     </Bt>
   )
 }

@@ -157,14 +157,20 @@ export default function KartTv({ onSair }) {
       if (!k?.humano) return
       if (e.tipo === 'volta' && !k.eliminado) {
         const fim = e.volta === c.voltas
-        som.evento(fim ? 'final' : 'volta')
-        if (fim && !R.ultimaVolta) { R.ultimaVolta = true; som.acelerar(1.14) }
+        if (fim && !R.ultimaVolta) { R.ultimaVolta = true; som.ultimaVolta() } else som.evento(fim ? 'final' : 'volta')
         if (c.modo !== 'eliminacao' || fim) aviso(k.id, fim ? 'ÚLTIMA VOLTA!' : `Volta ${e.volta}`, fim ? '#ffd23a' : '#fff', fim)
-      } else som.evento(e.tipo, e.item)
+      } else som.evento(e.tipo, e.item ?? e.como)
       if (e.tipo === 'eliminado') aviso(k.id, 'ELIMINADO', '#ff5a6a', true, 2600)
       if (e.tipo === 'chegou') aviso(k.id, k.chegou === 1 ? 'VITÓRIA!' : `${k.chegou}º LUGAR`, '#ffd23a', true, 4000)
+      // espera o "JÁ!" sair da tela
+      if (e.tipo === 'largada') setTimeout(() => aviso(k.id, ...{ perfeita: ['LARGADA PERFEITA!', '#ffd23a', true], boa: ['Boa largada!', '#7dff9a'], afogou: ['MOTOR AFOGOU!', '#ff8a5a', true] }[e.como]), 850)
+      if (e.tipo === 'congelou') aviso(k.id, 'CONGELOU! Sacode!', '#a9e8ff', false, 1500)
+      if (e.tipo === 'grudou') aviso(k.id, 'GRUDOU! Sacode!', '#ff8ccb', false, 1500)
+      if (e.tipo === 'roubou') aviso(k.id, 'ROUBOU O ITEM!', '#ffe14a', false, 1200)
+      if (e.tipo === 'roubado') aviso(k.id, 'LEVARAM SEU ITEM!', '#ff8a5a', false, 1200)
+      if (e.tipo === 'atalho') aviso(k.id, 'ATALHO!', '#7dff9a', true, 1000)
       if (e.tipo === 'manobra') aviso(k.id, 'MANOBRA!', '#ff8fe4', false, 700)
-      if (['golpe', 'batida', 'caixa', 'turbo', 'eliminado', 'choque', 'manobra'].includes(e.tipo)) R.rede.enviar(k.id, { t: 'treme', f: e.tipo })
+      if (['golpe', 'batida', 'caixa', 'turbo', 'eliminado', 'choque', 'manobra', 'largada', 'congelou', 'grudou', 'roubado', 'mato'].includes(e.tipo)) R.rede.enviar(k.id, { t: 'treme', f: e.tipo })
     }
     const laco = (t) => {
       quadro = requestAnimationFrame(laco)
@@ -176,7 +182,7 @@ export default function KartTv({ onSair }) {
       if (js.some((j) => j.id === TECLADO)) R.entradas[TECLADO] = { v: (T.ArrowRight || T.KeyD ? 1 : 0) - (T.ArrowLeft || T.KeyA ? 1 : 0), b: (T.ArrowUp || T.KeyW ? 1 : 0) | (T.ArrowDown || T.KeyS ? 2 : 0) | (T.Space ? 4 : 0) | (T.ShiftLeft || T.ShiftRight || T.Enter ? 8 : 0) }
       const ent = {}
       for (const [id, { v, b }] of Object.entries(R.entradas)) {
-        ent[id] = { volante: v, acel: !!(b & BOTOES.acel), freio: !!(b & BOTOES.freio), pulo: !!(b & BOTOES.pulo), sacode: !!(b & BOTOES.sacode), item: !!(b & BOTOES.item) }
+        ent[id] = { volante: v, acel: !!(b & BOTOES.acel), auto: !!(b & BOTOES.auto), freio: !!(b & BOTOES.freio), pulo: !!(b & BOTOES.pulo), sacode: !!(b & BOTOES.sacode), item: !!(b & BOTOES.item) }
       }
       let f = 1
       if (ta !== 'podio') f = R.relogio.avancar(c, palco, dt, ent, aoEvento, R.rapido && ta === 'corrida' ? 6 : 1)
@@ -184,7 +190,8 @@ export default function KartTv({ onSair }) {
       if (ta === 'corrida') {
         const n = Math.ceil(-c.tempo)
         if (n < R.bipe && n >= 1) { R.bipe = n; som.evento('bipe') }
-        for (const k of c.humanos) som.motor(k.id, k.v, c.vmax, k.drift, !k.eliminado && !k.chegou)
+        for (const k of c.humanos) som.motor(k.id, k.giro > 0 ? k.giro * c.vmax * 1.15 : k.v, c.vmax, k.drift, !k.eliminado && !k.chegou, c.humanos.length, k.turbo > 0 || k.jato > 0)
+        som.brilhar(c.humanos.some((k) => !k.chegou && (k.gigante > 0 || k.invencivel > 0 || k.jato > 0)))
         if (t - tHud > 80) { tHud = t; setHud(lerHud(c, R.avisos)) }
         if (c.fase === 'fim') {
           som.pararMotores()

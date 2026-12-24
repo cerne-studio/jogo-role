@@ -27,7 +27,7 @@ export const KARTS = [
 export const CORES = ['#ff3b4e', '#2f8bff', '#ffc21a', '#27c96b', '#a855f7', '#ff7ab8', '#17c3c9', '#ff8a1f', '#e8edf5', '#2b2f3a']
 export const CORES_JOGADOR = ['#ff3b4e', '#2f8bff', '#ffc21a', '#27c96b']
 export const NOMES_BOT = ['Ace', 'Bolt', 'Cruz', 'Daisy', 'Echo', 'Flint', 'Gigi', 'Hawk', 'Iris', 'Jett', 'Kit', 'Lola', 'Maverick', 'Nash', 'Olive', 'Pepper', 'Quinn', 'Rusty', 'Skye', 'Tank', 'Uma', 'Vince', 'Willow', 'Zane']
-export const CILINDRADAS = { 50: { v: 25, desc: 'Tranquilo' }, 100: { v: 29.5, desc: 'Clássico' }, 150: { v: 34, desc: 'Rápido' }, 200: { v: 40, desc: 'Insano' } }
+export const CILINDRADAS = { 50: { v: 26, desc: 'Tranquilo' }, 100: { v: 31, desc: 'Clássico' }, 150: { v: 36, desc: 'Rápido' }, 200: { v: 42, desc: 'Insano' } }
 export const DIFICULDADES = {
   facil: { nome: 'Fácil', base: 0.85, spread: 0.07, elastico: 0.05, drift: 0, reacao: 6 },
   medio: { nome: 'Médio', base: 0.925, spread: 0.055, elastico: 0.05, drift: 0.5, reacao: 4 },

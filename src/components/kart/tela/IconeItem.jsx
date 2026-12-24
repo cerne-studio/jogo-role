@@ -1,8 +1,18 @@
-import { ChevronsUp, CircleDot, Droplets, FastForward, Radio, Rocket, Shield, Sparkles, Zap } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ITENS } from '../motor/itens.js'
+import { retratoItem } from './imagens.js'
 
-const MAPA = { nitro: [Zap, '#ff8a1f'], nitro3: [FastForward, '#ff5a1f'], oleo: [Droplets, '#a07bff'], boliche: [CircleDot, '#8a3dff'], missil: [Rocket, '#ff3b4e'], escudo: [Shield, '#27c4ff'], pulso: [Radio, '#4fa8ff'], ovni: [ChevronsUp, '#2ed48b'], overdrive: [Sparkles, '#ffc21a'] }
-export const corItem = (id) => MAPA[id]?.[1] ?? '#ffffff'
-export default function IconeItem({ id, className = '' }) {
-  const [I, cor] = MAPA[id] ?? [Sparkles, '#fff']
-  return <I className={className} style={{ color: cor }} strokeWidth={2.4} />
+const CORES = { nitro: '#2f7bff', nitro3: '#ff5a3a', oleo: '#a07bff', boliche: '#8a3dff', missil: '#ff3b4e', escudo: '#27c4ff', pulso: '#4fc8ff', ovni: '#2ed48b', overdrive: '#ffc21a', gigante: '#ff2f6d', jato: '#2f8bff', ima: '#ff2438', tornado: '#7fcdf5', gelo: '#7fe0ff', chiclete: '#ff5fb0', grave: '#b45cff' }
+const IDS = Object.keys(ITENS)
+export const corItem = (id) => CORES[id] ?? '#ffffff'
+
+// Item em 3D (render do próprio modelo do jogo). sorteando: passa pelos itens como uma roleta.
+export default function IconeItem({ id, sorteando = false, className = '' }) {
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    if (!sorteando) return undefined
+    const t = setInterval(() => setN((v) => v + 1), 75)
+    return () => clearInterval(t)
+  }, [sorteando])
+  return <img src={retratoItem(sorteando ? IDS[n % IDS.length] : id)} alt="" className={`object-contain ${sorteando ? '' : 'kart-item'} ${className}`} />
 }

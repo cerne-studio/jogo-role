@@ -1,11 +1,12 @@
 import { CILINDRADAS, DIFICULDADES, kartPorId } from '../dados/garagem.js'
 import { alturaEm, limitar, pontoEm, voltaIdx } from './pista.js'
-import { atributos, darTurbo, golpear, novoKart, passoKart } from './fisica.js'
+import { arremessar, atributos, darTurbo, golpear, novoKart, passoJato, passoKart } from './fisica.js'
 import { pilotarBot } from './bot.js'
 import { ITENS, sortearItem } from './itens.js'
 
 export const PASSO = 1 / 60
 const LARGADA = 4.2
+const LARGADA_CEDO = 2.12 // o "2" aparece exatamente 2 s antes; a folga é pro atraso do celular
 const CORTES = [16, 12, 8, 4] // quantos passam em cada volta do Eliminação; a última volta decide
 const PARADO = { volante: 0, acel: false, freio: false, pulo: false, item: false }
 
@@ -41,9 +42,9 @@ export class Corrida {
     this.avisar = (tipo, k, extra) => this.eventos.push({ tipo, id: k?.id, x: k?.x, y: k?.y, z: k?.z, ...extra })
     this.karts = participantes.map((q, i) => {
       const s = -(7 + Math.floor(i / 3) * 5.2 + (i % 3) * 1.6)
-      const pt = pontoEm(pista, s, ((i % 3) - 1) * 6)
+      const pt = pontoEm(pista, s, ((i % 3) - 1) * pista.w * 0.56)
       const k = novoKart(q.id, { ...q, at: atributos(kartPorId(q.kart)), pos: i + 1 })
-      Object.assign(k, { x: pt.x, y: pt.y, z: pt.z, ang: pt.ang, dir: pt.ang, idx: pt.idx, s: s + pista.L, d: ((i % 3) - 1) * 6, prog: s, chao: pt.y })
+      Object.assign(k, { x: pt.x, y: pt.y, z: pt.z, ang: pt.ang, dir: pt.ang, idx: pt.idx, s: s + pista.L, d: ((i % 3) - 1) * pista.w * 0.56, prog: s, chao: pt.y })
       const h = q.habilidade ?? this.rng()
       k.habilidade = h
       k.bot = {
@@ -54,7 +55,7 @@ export class Corrida {
     })
     this.porId = Object.fromEntries(this.karts.map((k) => [k.id, k]))
     this.caixas = comItens
-      ? pista.itens.flatMap((s) => [-0.76, -0.46, -0.16, 0.16, 0.46, 0.76].map((f) => ({ s, d: f * pista.w, volta: 0 })))
+      ? pista.itens.flatMap((s) => [-0.74, -0.37, 0, 0.37, 0.74].map((f) => ({ s, d: f * pista.w, volta: 0 })))
       : []
     this.classificar()
   }
@@ -67,15 +68,17 @@ export class Corrida {
     this.tempo += dt
     if (this.fase === 'largada') {
       for (const k of this.karts) {
-        // largada turbo: aperta o pulo no último meio segundo
         const e = entradas[k.id]
-        if (k.humano && e?.pulo && !k.puloAntes) k.largou = this.tempo > -0.55 ? 1 : -1
+        const pisando = k.humano && !k.ausente ? !!e?.acel && !e.auto : this.tempo > -(k.pisaEm ??= this.pisadaDeBot())
+        if (!pisando) k.pisouEm = null
+        else k.pisouEm ??= this.tempo
+        k.giro = pisando ? Math.min(1, (this.tempo - k.pisouEm) / 1.6) : 0
         k.puloAntes = !!e?.pulo
       }
       if (this.tempo >= 0) {
         this.fase = 'correndo'
         this.avisar('ja')
-        for (const k of this.karts) if (k.humano ? k.largou === 1 : this.rng() < this.dif.drift * 0.4) { darTurbo(k, 1); this.avisar('turbo', k) }
+        for (const k of this.karts) this.largar(k)
       }
       return
     }
@@ -91,7 +94,9 @@ export class Corrida {
       const e = robo ? pilotarBot(k, this, dt) : (entradas[k.id] ?? PARADO)
       if (e.item && !k.itemAntes) this.usarItem(k)
       k.itemAntes = !!e.item
+      if (k.jato > 0) { passoJato(k, dt, this.pista, this.vmax, this.avisar); k.puloAntes = !!e.pulo; continue }
       passoKart(k, e, dt, this.pista, this.vmax, this.avisar)
+      if (k.ima > 0) this.puxar(k, dt)
       this.terreno(k, dt)
     }
     this.colisoes()
@@ -100,6 +105,31 @@ export class Corrida {
     this.linhaDeChegada()
     this.classificar()
     this.conferirFim(dt)
+  }
+
+  pisar(k, o) {
+    if (o.tipo !== 'chiclete') { golpear(k, this.avisar); return }
+    if (k.invencivel > 0 || k.gigante > 0 || k.imune > 0) return
+    if (k.escudo > 0) { k.escudo = 0; this.avisar('escudo', k); return }
+    k.grudado = 2.6
+    k.drift = 0
+    this.avisar('grudou', k)
+  }
+
+  // Quanto antes do JÁ cada bot pisa: os bons acertam a janela, os ruins atrasam ou afogam
+  pisadaDeBot() {
+    const r = this.rng(), bom = 0.12 + this.dif.drift * 0.45
+    return r < bom ? 1.3 + this.rng() * 0.7 : r < 0.93 ? this.rng() * 1.1 : 2.5
+  }
+
+  // Largada: segurar o acelerador a partir do "2" dá o turbo cheio; mais tarde, um turbinho; cedo demais afoga o motor.
+  largar(k) {
+    const antes = k.pisouEm == null ? 0 : -k.pisouEm
+    k.giro = 0
+    if (antes > LARGADA_CEDO) { k.afogado = 1.5; k.largada = 'afogou' }
+    else if (antes >= 1.2) { darTurbo(k, 1 + ((antes - 1.2) / (LARGADA_CEDO - 1.2)) * 0.9, 1.4); k.v = 9; k.largada = 'perfeita' }
+    else if (antes >= 0.12) { darTurbo(k, 0.55, 1.25); k.largada = 'boa' }
+    if (k.largada) this.avisar('largada', k, { como: k.largada })
   }
 
   terreno(k, dt) {
@@ -114,7 +144,7 @@ export class Corrida {
         let g = k.s - r.s
         if (g < -p.L / 2) g += p.L
         if (g > r.comp / 2 - 1.2 && g < r.comp / 2 + 1.6 && Math.abs(k.d - r.d) < r.meia && k.v > 9) {
-          k.noAr = true; k.salto = false; k.truque = false; k.tAr = 0; k.y = k.chao + 2; k.vy = 7 + k.v * 0.17
+          k.noAr = true; k.salto = false; k.truque = false; k.tAr = 0; k.y = k.chao + 2; k.vy = 6 + k.v * 0.13
           if (k.drift) { k.drift = 0; k.carga = 0 }
           this.avisar('rampa', k)
         }
@@ -131,8 +161,8 @@ export class Corrida {
     } else if (!k.item && !k.chegou) {
       for (const c of this.caixas) {
         if (c.volta <= this.tempo && perto(c.s, 1.9) && Math.abs(k.d - c.d) < 1.9 && k.y - k.chao < 2.5) {
-          c.volta = this.tempo + 1.6
-          k.roleta = 1.3
+          c.volta = this.tempo + 0.9
+          k.roleta = 1
           this.avisar('caixa', k)
           break
         }
@@ -140,26 +170,65 @@ export class Corrida {
     }
     for (const o of this.oleos) {
       if (o.fim) continue
-      if (perto(o.s, 1.7) && Math.abs(k.d - o.d) < 1.8 && !k.noAr && (o.dono !== k.id || this.tempo - o.nasceu > 1)) { o.fim = true; golpear(k, this.avisar) }
+      if (perto(o.s, 1.7) && Math.abs(k.d - o.d) < 1.8 && !k.noAr && (o.dono !== k.id || this.tempo - o.nasceu > 1)) { o.fim = true; this.pisar(k, o) }
     }
     if (this.oleos.some((o) => o.fim)) this.oleos = this.oleos.filter((o) => !o.fim)
   }
 
   usarItem(k) {
-    if (!k.item || k.rodando > 0) return
+    if (!k.item || k.rodando > 0 || k.congelado > 0 || (k.corte && k.item === 'jato')) return // o jato precisa da pista aberta
     const tipo = k.item
     if (--k.usos <= 0) k.item = null
-    const base = { id: ++this.ultimo, tipo, dono: k.id, prog: k.prog, d: k.d, vida: 9 }
+    const base = { id: ++this.ultimo, tipo, dono: k.id, prog: k.prog, d: limitar(k.d, -this.pista.w, this.pista.w), vida: 9 }
     if (tipo === 'nitro' || tipo === 'nitro3') { darTurbo(k, 1.3, 1.42); this.avisar('turbo', k) }
     else if (tipo === 'escudo') k.escudo = 14
     else if (tipo === 'overdrive') { k.invencivel = 6.5; k.rodando = 0; k.lento = 0 }
-    else if (tipo === 'oleo') this.oleos.push({ id: base.id, dono: k.id, nasceu: this.tempo, s: (k.s - 3.2 + this.pista.L) % this.pista.L, d: k.d })
+    else if (tipo === 'oleo' || tipo === 'chiclete') this.oleos.push({ id: base.id, tipo, dono: k.id, nasceu: this.tempo, s: (k.s - 3.2 + this.pista.L) % this.pista.L, d: base.d })
     else if (tipo === 'boliche') this.projeteis.push({ ...base, prog: k.prog + 3, v: this.vmax * 1.65, vida: 6 })
     else if (tipo === 'missil') this.projeteis.push({ ...base, prog: k.prog + 3, v: this.vmax * 1.6, alvo: this.karts.find((o) => o.pos === k.pos - 1 && !o.eliminado)?.id })
     else if (tipo === 'ovni') this.projeteis.push({ ...base, v: this.vmax * 2.6, vida: 22, raio: 0 })
     else if (tipo === 'pulso') this.projeteis.push({ ...base, v: 95, vida: 1.7, pegou: {} })
+    else if (tipo === 'gigante') { k.gigante = 8; k.achatado = k.lento = 0 }
+    else if (tipo === 'jato') { k.jato = 4.5; k.noAr = true; k.salto = true }
+    else if (tipo === 'ima') { k.ima = 3.5; k.imaAlvo = this.naFrente(k)?.id }
+    else if (tipo === 'tornado') this.projeteis.push({ ...base, prog: k.prog + 6, v: this.vmax * 1.12, vida: 9, fase: this.rng() * 6, pegou: {} })
+    else if (tipo === 'gelo') this.projeteis.push({ ...base, prog: k.prog + 3, v: this.vmax * 1.9, vida: 3, alvo: this.naFrente(k)?.id })
+    else if (tipo === 'grave') this.graves(k)
     this.avisar('usar', k, { item: tipo })
     if (this.oleos.length > 30) this.oleos.shift()
+  }
+
+  naFrente(k) { return this.karts.find((o) => o.pos === k.pos - 1 && !o.eliminado && !o.chegou) }
+
+  // Ímã: puxa os dois um pro outro; ao encostar, leva o item de quem estava na frente
+  puxar(k, dt) {
+    const alvo = this.porId[k.imaAlvo], gap = alvo ? alvo.prog - k.prog : -1
+    if (!alvo || gap < 0 || alvo.eliminado || alvo.chegou) { k.ima = 0; return }
+    if (gap > 90) return
+    if (alvo.invencivel <= 0) alvo.v -= Math.min(6 * dt, Math.max(0, alvo.v - this.vmax * 0.7))
+    if (gap > 5.5) return
+    k.ima = 0
+    if (alvo.escudo > 0) { alvo.escudo = 0; this.avisar('escudo', alvo); return }
+    if (alvo.item && !k.item) { k.item = alvo.item; k.usos = alvo.usos; alvo.item = null; alvo.usos = 0; k.bot.espera = 1; this.avisar('roubou', k); this.avisar('roubado', alvo) }
+    darTurbo(k, 0.8, 1.3)
+  }
+
+  // Grave: onda de som que empurra quem está perto e limpa ataques e armadilhas em volta
+  graves(k) {
+    const { L } = this.pista
+    for (const o of this.karts) {
+      if (o === k || o.eliminado || o.chegou || Math.abs(o.prog - k.prog) > 17) continue
+      if (golpear(o, this.avisar, 0.9)) { const lado = Math.sign(o.d - k.d) || 1; o.dir += -lado * 0.5; o.v = Math.max(o.v, 14) }
+    }
+    this.projeteis = this.projeteis.filter((o) => o.tipo === 'pulso' || Math.abs(o.prog - k.prog) > 24)
+    this.oleos = this.oleos.filter((o) => { let g = Math.abs(o.s - k.s); if (g > L / 2) g = L - g; return g > 20 })
+  }
+
+  congelar(k) {
+    if (k.invencivel > 0 || k.gigante > 0 || k.jato > 0 || k.imune > 0 || k.congelado > 0) return
+    if (k.escudo > 0) { k.escudo = 0; k.imune = 0.8; this.avisar('escudo', k); return }
+    Object.assign(k, { congelado: 2.2, drift: 0, carga: 0, turbo: 0 })
+    this.avisar('congelou', k)
   }
 
   moverProjeteis(dt) {
@@ -190,17 +259,23 @@ export class Corrida {
           const destino = alvo && gap < 45 ? alvo.d : p.linha[i]
           o.d += limitar(destino - o.d, -13 * dt, 13 * dt)
           if (alvo && gap < -12) o.alvo = null
-        }
+        } else if (o.tipo === 'gelo') {
+          if (alvo && Math.abs(alvo.prog - o.prog) < 40) o.d += limitar(alvo.d - o.d, -5 * dt, 5 * dt)
+        } else if (o.tipo === 'tornado') o.d = Math.sin(o.vida * 1.9 + o.fase) * p.w * 0.72
+        o.d = limitar(o.d, 1 - p.limite, p.limite - 1)
         for (const k of this.karts) {
           if (k.id === o.dono || k.eliminado || k.chegou) continue
           if (o.tipo === 'pulso') {
             if (k.prog > antes && k.prog <= o.prog && !o.pegou[k.id]) {
               o.pegou[k.id] = 1
-              if (k.escudo > 0) { k.escudo = 0; this.avisar('escudo', k) } else if (k.invencivel <= 0) { k.lento = 2.4; this.avisar('choque', k) }
+              if (k.escudo > 0) { k.escudo = 0; this.avisar('escudo', k) } else if (k.invencivel <= 0 && k.jato <= 0) { k.lento = 2.4; this.avisar('choque', k) }
             }
-          } else if (k.prog > antes - 1.6 && k.prog < o.prog + 1.6 && Math.abs(k.d - o.d) < (o.tipo === 'boliche' ? 2.3 : 1.7) && k.y - k.chao < 2) {
-            golpear(k, this.avisar)
-            if (o.tipo === 'missil') o.vida = 0
+          } else if (o.tipo === 'tornado') {
+            if (Math.abs(k.prog - o.prog) < 3.2 && Math.abs(k.d - o.d) < 3 && !o.pegou[k.id]) { o.pegou[k.id] = 1; arremessar(k, 13, this.avisar) }
+          } else if (o.vida > 0 && k.prog > antes - 1.6 && k.prog < o.prog + 1.6 && Math.abs(k.d - o.d) < (o.tipo === 'boliche' ? 2.3 : 1.7) && k.y - k.chao < 2) {
+            if (o.tipo === 'gelo') this.congelar(k)
+            else golpear(k, this.avisar)
+            if (o.tipo !== 'boliche') o.vida = 0
           }
         }
       }
@@ -216,12 +291,14 @@ export class Corrida {
       for (let j = i + 1; j < ks.length; j++) {
         const b = ks[j]
         if (b.eliminado || Math.abs(a.prog - b.prog) % this.pista.L > 4) continue
-        const dx = b.x - a.x, dz = b.z - a.z, q = Math.hypot(dx, dz)
-        if (q >= 2.15 || q === 0 || Math.abs(a.y - b.y) > 1.4) continue
-        const nx = dx / q, nz = dz / q, sobra = 2.15 - q, total = a.at.peso + b.at.peso
+        const dx = b.x - a.x, dz = b.z - a.z, q = Math.hypot(dx, dz), toque = 2.15 + (a.gigante > 0 ? 1 : 0) + (b.gigante > 0 ? 1 : 0)
+        if (q >= toque || q === 0 || Math.abs(a.y - b.y) > (a.jato > 0 || b.jato > 0 ? 3 : 1.4)) continue
+        const nx = dx / q, nz = dz / q, sobra = toque - q, total = a.at.peso + b.at.peso
         const pa = b.at.peso / total, pb = a.at.peso / total
         a.x -= nx * sobra * pa; a.z -= nz * sobra * pa
         b.x += nx * sobra * pb; b.z += nz * sobra * pb
+        if (a.gigante > 0 !== b.gigante > 0) { const v = a.gigante > 0 ? b : a; if (golpear(v, this.avisar, 0.7)) v.achatado = 2.2 }
+        if (a.jato > 0 !== b.jato > 0) golpear(a.jato > 0 ? b : a, this.avisar)
         if (a.invencivel > 0 && b.invencivel <= 0) golpear(b, this.avisar)
         else if (b.invencivel > 0 && a.invencivel <= 0) golpear(a, this.avisar)
         // quem bate por trás perde um pouco; quem leva ganha um empurrão
@@ -235,7 +312,7 @@ export class Corrida {
 
   vacuos(dt) {
     for (const k of this.karts) {
-      if (k.eliminado || k.noAr || k.turbo > 0) { k.vacuo = 0; continue }
+      if (k.eliminado || k.noAr || k.turbo > 0 || k.jato > 0) { k.vacuo = 0; continue }
       const atras = this.karts.some((o) => o !== k && !o.eliminado && o.prog - k.prog > 3 && o.prog - k.prog < 15 && Math.abs(o.d - k.d) < 1.8)
       k.vacuo = atras && k.v > this.vmax * 0.8 ? k.vacuo + dt : Math.max(0, k.vacuo - dt * 2)
       if (k.vacuo > 1.6) { k.vacuo = 0; darTurbo(k, 0.9, 1.24); this.avisar('turbo', k) }
