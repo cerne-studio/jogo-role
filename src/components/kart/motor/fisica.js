@@ -30,7 +30,7 @@ export function nivelDrift(k) {
 const proj = {}
 // inp: { volante -1..1 (direita positivo), acel, freio, pulo, sacode }
 export function passoKart(k, inp, dt, pista, vmaxClasse, avisar) {
-  const at = k.at
+  const at = k.at, gelado = k.congelado > 0
   for (const c of ['turbo', 'imune', 'lento', 'afogado', 'gigante', 'jato', 'ima', 'congelado', 'grudado', 'achatado', 'invencivel', 'escudo', 'batida']) if (k[c] > 0) k[c] = Math.max(0, k[c] - dt)
   const apertou = inp.pulo && !k.puloAntes
   k.puloAntes = inp.pulo
@@ -39,6 +39,7 @@ export function passoKart(k, inp, dt, pista, vmaxClasse, avisar) {
   // preso no gelo ou no chiclete: apertar pulo ou sacudir solta mais rápido
   if ((apertou || (inp.sacode && !k.sacodeAntes)) && (k.congelado > 0 || k.grudado > 0)) { k.congelado = Math.max(0, k.congelado - 0.3); k.grudado = Math.max(0, k.grudado - 0.4); avisar?.('solta', k) }
   k.sacodeAntes = inp.sacode
+  if (gelado && !k.congelado) k.imune = Math.max(k.imune, 1.5) // descongelou: um respiro antes do próximo golpe
   k.volante += (inp.volante - k.volante) * Math.min(1, dt * 12)
 
   if (k.rodando > 0) {
@@ -46,7 +47,7 @@ export function passoKart(k, inp, dt, pista, vmaxClasse, avisar) {
     k.v *= Math.exp(-dt * 2.6)
     k.drift = 0
     k.carga = 0
-    if (k.rodando <= 0) { k.rodando = 0; k.imune = 1.8 }
+    if (k.rodando <= 0) { k.rodando = 0; k.imune = 2.4 }
   } else {
     // velocidade
     const forte = k.turbo > 0 || k.invencivel > 0 || k.gigante > 0

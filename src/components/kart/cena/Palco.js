@@ -61,17 +61,35 @@ export class Palco {
     this.definirFocos(focos)
     this.intro = 0
     this.r.compile(this.cena, this.cams[0].cam)
+    this.calibrar()
+  }
+  // Mede o custo real de um quadro nesta máquina. Sobrando muito, liga o que o padrão deixa de fora:
+  // sombras com 3 e 4 jogadores e resolução cheia em tela de alta densidade.
+  calibrar() {
+    const gl = this.r.getContext(), px = new Uint8Array(4)
+    const espera = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px)
+    const medir = () => { this.desenhar(0, 1); espera(); const t = performance.now(); for (let i = 0; i < 2; i++) this.desenhar(0, 1); espera(); return (performance.now() - t) / 2 }
+    this.teto = Math.max(this.escala, Math.min(window.devicePixelRatio || 1, 1.5))
+    if (medir() > 7) return
+    if (this.cams.length > 2) { this.sombrear(true); if (medir() > 11) this.sombrear(false) }
+    const antes = this.escala, cheia = Math.min(window.devicePixelRatio || 1, 2)
+    if (cheia <= antes) return
+    this.escala = cheia
+    this.ajustar()
+    if (medir() > 11) { this.escala = antes; this.ajustar() } else this.teto = cheia
   }
   definirFocos(focos) {
     this.travado = false // outra divisão de tela, outro custo: mede de novo
     this.prova = null
     this.cams = focos.map((id) => ({ id, cam: new THREE.PerspectiveCamera(64, 1, 0.3, 1700), ang: null, turbo: 0, treme: 0, y: null }))
-    const sombra = focos.length <= 2
+    this.sombrear(focos.length <= 2)
+  }
+  sombrear(sombra) {
     this.mundo.simples(!sombra)
     this.r.shadowMap.enabled = sombra
     const s = this.mundo.sol
     s.castShadow = sombra
-    s.shadow.mapSize.setScalar(focos.length === 1 ? 2048 : 1024)
+    s.shadow.mapSize.setScalar(this.cams.length === 1 ? 2048 : 1024)
     Object.assign(s.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 10, far: 260 })
     s.shadow.camera.updateProjectionMatrix()
     s.shadow.bias = -0.0006
@@ -109,7 +127,7 @@ export class Palco {
     this.efeitos.atualizar(this.pose, dt, this.tempo, this.mundo.tema.acost)
     const quadros = this.quadros ?? QUADROS[this.cams.length]
     this.cams.forEach((c, i) => this.moverCamera(c, dt, (quadros[i][2] * this.larg) / (quadros[i][3] * this.alt)))
-    this.frota.paraCameras(this.cams.map((c) => c.cam), this.cams.length > 2 ? 8 : 15)
+    this.frota.paraCameras(this.cams.map((c) => c.cam), this.r.shadowMap.enabled ? 15 : 8)
     this.r.setScissorTest(true)
     this.cams.forEach((c, i) => {
       const [x, y, w, h] = quadros[i]
@@ -223,13 +241,22 @@ export class Palco {
     const media = this.soma / this.quadrosMedidos
     this.soma = this.quadrosMedidos = 0
     if (this.prova) {
-      const { escala, media: antes } = this.prova
+      const { escala, media: antes, sobe } = this.prova
       this.prova = null
+      if (sobe) { if (media > 1 / 55) { this.escala = this.teto = escala; this.ajustar() } return }
       if (media > antes * 0.93) { this.escala = escala; this.travado = true; this.ajustar(); return }
     }
     if (media > 1 / 48 && this.escala > 0.55) {
       this.prova = { escala: this.escala, media }
       this.escala = Math.max(0.55, this.escala * 0.82)
+      this.ajustar()
+    }
+    // caiu por um soluço e já faz 8 s que está liso: tenta subir de volta; se pesar, fica onde estava
+    this.folga = media < 1 / 57 ? (this.folga ?? 0) + 1 : 0
+    if (this.folga >= 8 && this.escala < this.teto - 0.01) {
+      this.folga = 0
+      this.prova = { escala: this.escala, sobe: true }
+      this.escala = Math.min(this.teto, this.escala / 0.82)
       this.ajustar()
     }
   }

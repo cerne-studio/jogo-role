@@ -23,17 +23,24 @@ export function limparConfig(c) {
 
 const embaralhar = (l, rng) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
 
+// Os 24 bots da sessão: a mesma semente dá sempre os mesmos nomes, karts e forças; outra noite, outros favoritos.
+function elenco(sessao) {
+  const rng = criarRng(sessao)
+  const nomes = embaralhar(NOMES_BOT, rng), roupas = embaralhar(ROUPAS_BOT, rng)
+  const pilotos = [...embaralhar(PILOTOS, rng), ...embaralhar(PILOTOS, rng)]
+  return nomes.map((nome, i) => ({ id: `bot${i}`, nome, piloto: pilotos[i].id, kart: KARTS[Math.floor(rng() * KARTS.length)].id, roupa: roupas[i % roupas.length], humano: false, forca: rng() }))
+}
+
 // Uma partida = uma corrida, uma eliminação ou um campeonato inteiro com os mesmos bots.
-export function criarPartida(config, jogadores, semente = Date.now()) {
+export function criarPartida(config, jogadores, semente = Date.now(), sessao = semente) {
   const rng = criarRng(semente)
   const total = config.modo === 'eliminacao' ? 24 : config.grid
   const usados = new Set(jogadores.map((j) => j.piloto))
-  // reveza o elenco inteiro antes de repetir; quem é de jogador entra por último
-  const pilotos = [...embaralhar(PILOTOS.filter((p) => !usados.has(p.id)), rng), ...embaralhar(PILOTOS.filter((p) => !usados.has(p.id)), rng), ...embaralhar(PILOTOS, rng)]
-  const roupas = embaralhar(ROUPAS_BOT, rng)
-  const nomes = embaralhar(NOMES_BOT, rng)
+  const livres = PILOTOS.filter((p) => !usados.has(p.id))
   const cores = CORES.filter((c) => !CORES_JOGADOR.slice(0, jogadores.length).includes(c))
-  const bots = Array.from({ length: Math.max(0, total - jogadores.length) }, (_, i) => ({ id: `bot${i}`, nome: nomes[i % nomes.length], piloto: pilotos[i].id, kart: KARTS[Math.floor(rng() * KARTS.length)].id, cor: cores[i % cores.length], roupa: roupas[i % roupas.length], humano: false, habilidade: rng() }))
+  // bot com o mesmo piloto de um jogador troca de personagem; as forças viram uma escada regular, do pior (0) ao melhor (1)
+  const bots = elenco(sessao).slice(0, Math.max(0, total - jogadores.length)).map((b, i) => ({ ...b, piloto: usados.has(b.piloto) ? livres[i % livres.length].id : b.piloto, cor: cores[i % cores.length] }))
+  ;[...bots].sort((a, b) => a.forca - b.forca).forEach((b, i, l) => { b.habilidade = l.length > 1 ? i / (l.length - 1) : 1 })
   const humanos = jogadores.map((j) => ({ id: j.id, nome: j.nome, piloto: j.piloto, kart: j.kart, cor: j.cor, humano: true }))
   const inicio = PISTAS.findIndex((p) => p.id === config.pista)
   const n = config.modo === 'copa' ? config.corridas : 1

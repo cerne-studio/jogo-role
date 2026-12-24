@@ -48,11 +48,14 @@ export class Corrida {
       const h = q.habilidade ?? this.rng()
       k.habilidade = h
       k.bot = {
-        relogio: 0, desvio: 0, espera: 2 + this.rng() * this.dif.reacao, reacao: this.dif.reacao, capricho: 0.7 + h * 0.3,
-        drift: this.rng() < this.dif.drift, truque: this.rng() < 0.25 + this.dif.drift * 0.6, esperto: this.rng() < 0.45 + this.dif.drift * 0.5,
+        relogio: 0, desvio: 0, espera: 2 + this.rng() * this.dif.reacao, reacao: this.dif.reacao * (1.4 - h * 0.8), capricho: 0.7 + h * 0.3,
+        drift: h >= 1 - this.dif.drift, truque: h > 0.75 - this.dif.drift * 0.6, esperto: h > 0.55 - this.dif.drift * 0.5,
       }
       return k
     })
+    // lugar esperado de cada bot entre os bots, com um dia melhor ou pior de até 2 posições
+    const bots = this.karts.filter((k) => !k.humano).sort((a, b) => b.habilidade - a.habilidade)
+    bots.forEach((k, i) => { k.posto = i + (this.rng() + this.rng() - 1) * 2 })
     this.porId = Object.fromEntries(this.karts.map((k) => [k.id, k]))
     this.caixas = comItens
       ? pista.itens.flatMap((s) => [-0.74, -0.37, 0, 0.37, 0.74].map((f) => ({ s, d: f * pista.w, volta: 0 })))
@@ -69,7 +72,7 @@ export class Corrida {
     if (this.fase === 'largada') {
       for (const k of this.karts) {
         const e = entradas[k.id]
-        const pisando = k.humano && !k.ausente ? !!e?.acel && !e.auto : this.tempo > -(k.pisaEm ??= this.pisadaDeBot())
+        const pisando = k.humano && !k.ausente ? !!e?.acel && !e.auto : this.tempo > -(k.pisaEm ??= this.pisadaDeBot(k))
         if (!pisando) k.pisouEm = null
         else k.pisouEm ??= this.tempo
         k.giro = pisando ? Math.min(1, (this.tempo - k.pisouEm) / 1.6) : 0
@@ -83,13 +86,19 @@ export class Corrida {
       return
     }
     const lider = this.humanos.filter((k) => !k.chegou && !k.eliminado).sort((a, b) => b.prog - a.prog)[0] ?? this.ordem[8]
+    let lugar = 0
+    for (const k of this.ordem) if (!k.humano) k.lugar = lugar++
     for (const k of this.karts) {
       if (k.eliminado) continue
       const robo = !k.humano || k.chegou || k.ausente
       if (robo) {
         // elástico leve: bot muito atrás ganha um pouco, muito na frente perde um pouco
-        const gap = lider && !k.chegou ? limitar((lider.prog - k.prog) / 160, -1, 1) : 0
-        k.fatorBot = k.humano ? 0.95 : this.dif.base + this.dif.spread * (k.habilidade - 0.5) * 2 + this.dif.elastico * gap
+        const gap = lider && !k.chegou ? limitar((lider.prog - k.prog) / (k.prog > lider.prog ? 80 : 160), -1, 1) : 0
+        // e quem está fora do seu lugar na hierarquia volta pra ele aos poucos
+        // (e se recupera mais rápido dos golpes, senão uma sequência de azar derruba um favorito pro fim)
+        const volta = limitar((k.lugar - k.posto) / 4, -1, 1.5)
+        k.fatorBot = k.humano ? 0.95 : this.dif.base + this.dif.spread * (k.habilidade - 0.5) * 2 + this.dif.elastico * gap * (gap > 0 ? 0.4 + k.habilidade : 1) + this.dif.garra * volta
+        if (volta > 0.7) for (const c of ['rodando', 'congelado', 'grudado', 'lento']) if (k[c] > dt * 3) k[c] -= dt * 1.5
       } else k.fatorBot = 1
       const e = robo ? pilotarBot(k, this, dt) : (entradas[k.id] ?? PARADO)
       if (e.item && !k.itemAntes) this.usarItem(k)
@@ -117,8 +126,8 @@ export class Corrida {
   }
 
   // Quanto antes do JÁ cada bot pisa: os bons acertam a janela, os ruins atrasam ou afogam
-  pisadaDeBot() {
-    const r = this.rng(), bom = 0.12 + this.dif.drift * 0.45
+  pisadaDeBot(k) {
+    const r = this.rng(), bom = 0.05 + this.dif.drift * (0.25 + k.habilidade * 0.45)
     return r < bom ? 1.3 + this.rng() * 0.7 : r < 0.93 ? this.rng() * 1.1 : 2.5
   }
 

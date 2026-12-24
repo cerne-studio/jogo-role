@@ -10,6 +10,11 @@ Registro de alterações. Mais recente no topo.
 
 ---
 
+## 2026-12-23 — Claude (8)
+- Nitro Rumble: bots com hierarquia fixa por sessão (`elenco` em `partida.js`, 6 h sem jogar sorteia outra) e `posto` esperado em cada corrida; Médio e Difícil mais fortes; teste em `hierarquia.test.js`.
+- Gráfico (`Palco.calibrar`/`regular`): PC forte ganha sombra com 3 e 4 jogadores e resolução cheia; depois de um engasgo a resolução volta a subir.
+- Depois de descongelar há 1,5 s sem levar golpe; depois de rodar, 2,4 s (era 1,8).
+
 ## 2026-12-23 — Claude (7)
 - Nitro Rumble: as 6 pistas refeitas, mais estreitas e com 15 a 22 curvas; bots freiam antes da curva. Um atalho escondido por pista (`montarAtalho`), com placa de turbo dentro.
 - 16 itens em 3D (7 novos: gigante, jato, ímã, tornado, gelo, chiclete, grave), sorteio por colocação em `PESOS`, caixa volta em 0,9 s, chama do turbo em 3D.

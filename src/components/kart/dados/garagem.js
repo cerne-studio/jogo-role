@@ -28,10 +28,11 @@ export const CORES = ['#ff3b4e', '#2f8bff', '#ffc21a', '#27c96b', '#a855f7', '#f
 export const CORES_JOGADOR = ['#ff3b4e', '#2f8bff', '#ffc21a', '#27c96b']
 export const NOMES_BOT = ['Ace', 'Bolt', 'Cruz', 'Daisy', 'Echo', 'Flint', 'Gigi', 'Hawk', 'Iris', 'Jett', 'Kit', 'Lola', 'Maverick', 'Nash', 'Olive', 'Pepper', 'Quinn', 'Rusty', 'Skye', 'Tank', 'Uma', 'Vince', 'Willow', 'Zane']
 export const CILINDRADAS = { 50: { v: 26, desc: 'Tranquilo' }, 100: { v: 31, desc: 'Clássico' }, 150: { v: 36, desc: 'Rápido' }, 200: { v: 42, desc: 'Insano' } }
+// base/spread: ritmo do bot do meio e distância até o melhor e o pior. garra: força que devolve cada um ao seu lugar na hierarquia.
 export const DIFICULDADES = {
-  facil: { nome: 'Fácil', base: 0.85, spread: 0.07, elastico: 0.05, drift: 0, reacao: 6 },
-  medio: { nome: 'Médio', base: 0.925, spread: 0.055, elastico: 0.05, drift: 0.5, reacao: 4 },
-  dificil: { nome: 'Difícil', base: 0.985, spread: 0.035, elastico: 0.045, drift: 1, reacao: 2 },
+  facil: { nome: 'Fácil', base: 0.85, spread: 0.06, elastico: 0.05, garra: 0.06, drift: 0, reacao: 6 },
+  medio: { nome: 'Médio', base: 0.93, spread: 0.06, elastico: 0.05, garra: 0.075, drift: 0.5, reacao: 4 },
+  dificil: { nome: 'Difícil', base: 0.995, spread: 0.06, elastico: 0.05, garra: 0.085, drift: 1, reacao: 2 },
 }
 export const pilotoPorId = (id) => PILOTOS.find((p) => p.id === id) ?? PILOTOS[0]
 export const kartPorId = (id) => KARTS.find((k) => k.id === id) ?? KARTS[0]

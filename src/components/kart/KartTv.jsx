@@ -20,6 +20,16 @@ const cachePista = {}
 const obterPista = (id) => (cachePista[id] ??= montarPista(pistaPorId(id)))
 const lerConfig = () => { try { return limparConfig(JSON.parse(localStorage.getItem('jogo-role:kart:config'))) } catch { return CONFIG_PADRAO } }
 
+// Os bots mantêm a força enquanto a noite de jogo durar: 6 h sem largar nenhuma corrida começa outra sessão.
+function sessaoDeHoje() {
+  const agora = Date.now()
+  let s = null
+  try { s = JSON.parse(localStorage.getItem('jogo-role:kart:sessao')) } catch { /* começa outra */ }
+  if (!Number.isFinite(s?.semente) || !(agora - s.usada < 6 * 3600e3)) s = { semente: agora }
+  try { localStorage.setItem('jogo-role:kart:sessao', JSON.stringify({ ...s, usada: agora })) } catch { /* só não lembra */ }
+  return s.semente
+}
+
 function corridaDemo() {
   const pista = obterPista(PISTAS[Math.floor(Math.random() * PISTAS.length)].id)
   const c = new Corrida({ pista, dificuldade: 'dificil', voltas: 99, semente: Math.random() * 1e9, participantes: Array.from({ length: 16 }, (_, i) => ({ id: `d${i}`, nome: '', piloto: PILOTOS[i % PILOTOS.length].id, kart: KARTS[(i * 5) % 6].id, cor: CORES[i % CORES.length] })) })
@@ -95,7 +105,7 @@ export default function KartTv({ onSair }) {
   const avancar = useCallback(() => {
     const { tela: t, partida: p, geral: g, jogadores: js, config: c } = vivo.current
     R.som.evento('clique')
-    if (t === 'sala') { if (js.length) irPara(criarPartida(c, js)) }
+    if (t === 'sala') { if (js.length) irPara(criarPartida(c, js, Date.now(), sessaoDeHoje())) }
     else if (t === 'resultado') {
       const copa = c.modo === 'copa' && p.total > 1
       if (copa && !g) setGeral(true)
