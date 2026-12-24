@@ -4,7 +4,7 @@ import { temSupabase } from '../../lib/supabase.js'
 import { KARTS, PILOTOS } from './dados/garagem.js'
 import { ITENS } from './motor/itens.js'
 import { BOTOES, RedeControle } from './rede/rede.js'
-import { curvaVolante, detectorSacudida, pedirPermissao, rolagem } from './rede/inclinacao.js'
+import { curvaVolante, detectorSacudida, ladoDeitado, pedirPermissao, pontoNoControle, rolagem } from './rede/inclinacao.js'
 import Configurar from './tela/Configurar.jsx'
 import IconeItem, { corItem } from './tela/IconeItem.jsx'
 import { retratoKart, retratoPiloto } from './tela/imagens.js'
@@ -86,17 +86,43 @@ export default function KartControle({ codigo, onSair }) {
 
   const painel = ajustes && <Ajustes {...{ modo, auto, sens }} setModo={mudar('modo', setModo)} setAuto={mudar('auto', setAuto)} setSens={mudar('sens', setSens)} direto={direto} onFechar={() => setAjustes(false)} />
   if (estado.tela === 'corrida' || estado.tela === 'carregando') {
-    return <Deitado>{(girado) => <><Volante {...{ rede, estado, modo, auto, sens, girado }} onAjustes={() => setAjustes(true)} />{painel}</>}</Deitado>
+    return <Deitado solto={estado.tela === 'carregando' || !estado.hud || estado.hud.fase === 'largada'}>{(tela) => <><Volante {...{ rede, estado, modo, auto, sens, tela }} onAjustes={() => setAjustes(true)} />{painel}</>}</Deitado>
   }
   return <><Garagem estado={estado} rede={rede} onAjustes={() => setAjustes(true)} onSair={() => { setDentro(false); onSair() }} />{painel}</>
 }
 
-// Com o celular travado em pé, gira a tela por CSS pra ele ser usado deitado.
-function Deitado({ children }) {
-  const [t, setT] = useState(() => [window.innerWidth, window.innerHeight])
-  useEffect(() => { const f = () => setT([window.innerWidth, window.innerHeight]); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f) }, [])
-  const girado = t[1] > t[0]
-  return <div className="fixed overflow-hidden bg-[#0d0f18] text-white" style={girado ? { width: t[1], height: t[0], left: t[0], top: 0, transform: 'rotate(90deg)', transformOrigin: '0 0' } : { inset: 0 }}>{children(girado)}</div>
+const lerTela = () => ({ w: window.innerWidth, h: window.innerHeight, ang: ((window.screen.orientation?.angle ?? window.orientation ?? 0) + 360) % 360 })
+
+// O controle fica sempre deitado, do lado em que o celular estava na largada. Se o aparelho girar a tela no meio
+// de uma curva, o giro é desfeito aqui por CSS: pra quem está segurando, nada sai do lugar.
+function Deitado({ solto, children }) {
+  const [t, setT] = useState(lerTela)
+  const [base, setBase] = useState(() => { const q = lerTela(); return ladoDeitado(q.ang, q.w > q.h) })
+  const S = useRef({ nasceu: performance.now() }).current
+  S.solto = solto
+  const detectar = useCallback(() => { const q = lerTela(); setBase((b) => ladoDeitado(q.ang, q.w > q.h, S.beta, S.gama, b)) }, [S])
+  useEffect(() => {
+    let depois
+    // quem entra com a corrida andando tem 1,5 s pra acertar o lado
+    const conferir = () => { if (S.solto || performance.now() - S.nasceu < 1500) detectar() }
+    const mudou = () => { setT(lerTela()); conferir(); clearTimeout(depois); depois = setTimeout(() => { setT(lerTela()); conferir() }, 250) }
+    const sensor = (e) => { S.beta = e.beta; S.gama = e.gamma; conferir() }
+    window.addEventListener('resize', mudou)
+    window.addEventListener('orientationchange', mudou)
+    window.addEventListener('deviceorientation', sensor)
+    return () => { clearTimeout(depois); window.removeEventListener('resize', mudou); window.removeEventListener('orientationchange', mudou); window.removeEventListener('deviceorientation', sensor) }
+  }, [S, detectar])
+  useEffect(() => {
+    if (solto) return undefined
+    // onde o navegador deixa, trava também o lado exato: assim ele nem tenta girar
+    const o = window.screen.orientation
+    const travar = (tipo) => { try { o?.lock?.(tipo)?.catch(() => {}) } catch { /* sem suporte */ } }
+    if (o?.type?.startsWith('landscape')) travar(o.type)
+    return () => travar('landscape')
+  }, [solto])
+  const giro = (base - t.ang + 360) % 360
+  const vira = giro % 180 !== 0
+  return <div className="fixed left-1/2 top-1/2 overflow-hidden bg-[#0d0f18] text-white" style={{ width: vira ? t.h : t.w, height: vira ? t.w : t.h, transform: `translate(-50%, -50%) rotate(${giro}deg)` }}>{children({ giro, base, detectar })}</div>
 }
 
 function Bt({ b, cor, ativos, children, tam }) {
@@ -104,21 +130,20 @@ function Bt({ b, cor, ativos, children, tam }) {
   return <div data-b={b} role="button" className={`flex select-none flex-col items-center justify-center rounded-full text-center font-black uppercase leading-none transition-transform ${on ? 'scale-90 brightness-125' : ''}`} style={{ width: tam, height: tam, background: cor, boxShadow: on ? 'none' : '0 6px 0 rgba(0,0,0,.4)' }}>{children}</div>
 }
 
-function Volante({ rede, estado, modo, auto, sens, girado, onAjustes }) {
+function Volante({ rede, estado, modo, auto, sens, tela, onAjustes }) {
   const area = useRef(null), marcador = useRef(null), bola = useRef(null)
   const S = useRef({ toques: new Map(), b: 0, v: 0, sacode: 0, centro: 0, graus: 0 }).current
   const [ativos, setAtivos] = useState(0)
   const { eu, hud } = estado
   const cfg = useRef()
-  cfg.current = { modo, auto, sens, girado }
+  cfg.current = { modo, auto, sens, tela }
 
   // sensor
   useEffect(() => {
     if (modo !== 'inclinar') return undefined
     const o = (e) => {
       if (e.beta === null) return
-      const ang = cfg.current.girado ? 90 : (window.screen.orientation?.angle ?? window.orientation ?? 90)
-      S.graus = rolagem(e.beta, e.gamma, (ang + 360) % 360)
+      S.graus = rolagem(e.beta, e.gamma, cfg.current.tela.base)
       S.temSensor = true
     }
     window.addEventListener('deviceorientation', o)
@@ -150,11 +175,13 @@ function Volante({ rede, estado, modo, auto, sens, girado, onAjustes }) {
   }, [S, rede])
 
   // Toques lidos por geometria: um dedo entre dois botões aperta os dois (dá pra acelerar e derrapar com o mesmo polegar).
+  // Tudo em coordenadas do controle, que não mudam se a página girar com o dedo apertado.
+  const noControle = (x, y) => pontoNoControle(x, y, cfg.current.tela.giro, window.innerWidth, window.innerHeight)
   const ler = useCallback(() => {
     let b = 0, v = 0
-    const alvos = [...area.current.querySelectorAll('[data-b]')].map((el) => { const r = el.getBoundingClientRect(); return { b: +el.dataset.b, x: r.x + r.width / 2, y: r.y + r.height / 2, r: Math.max(r.width, r.height) / 2 + 16 } })
+    const alvos = [...area.current.querySelectorAll('[data-b]')].map((el) => { const r = el.getBoundingClientRect(); return { b: +el.dataset.b, ...noControle(r.x + r.width / 2, r.y + r.height / 2), r: Math.max(r.width, r.height) / 2 + 16 } })
     for (const q of S.toques.values()) {
-      if (q.joy) { const d = cfg.current.girado ? q.y - q.y0 : q.x - q.x0; v = Math.max(-1, Math.min(1, d / 52)); v = Math.abs(v) < 0.08 ? 0 : v; continue }
+      if (q.joy) { v = Math.max(-1, Math.min(1, (q.x - q.x0) / 52)); v = Math.abs(v) < 0.08 ? 0 : v; continue }
       for (const a of alvos) if (Math.hypot(q.x - a.x, q.y - a.y) < a.r) b |= a.b
     }
     S.v = v
@@ -164,9 +191,10 @@ function Volante({ rede, estado, modo, auto, sens, girado, onAjustes }) {
     if (e.target.closest('[data-livre]')) return
     if (e.type === 'pointerdown') {
       const joy = !!e.target.closest('[data-joy]')
-      S.toques.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, joy })
+      const p = noControle(e.clientX, e.clientY)
+      S.toques.set(e.pointerId, { ...p, x0: p.x, joy })
       try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* dedo já saiu */ }
-    } else if (e.type === 'pointermove') { const q = S.toques.get(e.pointerId); if (!q) return; q.x = e.clientX; q.y = e.clientY }
+    } else if (e.type === 'pointermove') { const q = S.toques.get(e.pointerId); if (!q) return; Object.assign(q, noControle(e.clientX, e.clientY)) }
     else S.toques.delete(e.pointerId)
     ler()
   }
@@ -179,13 +207,12 @@ function Volante({ rede, estado, modo, auto, sens, girado, onAjustes }) {
       <div className="absolute inset-x-0 top-3 flex flex-col items-center">
         <p className="text-5xl font-black italic leading-none">{hud ? `${hud.pos}º` : '…'}</p>
         {!joy && <div className="mt-3 h-2.5 w-40 overflow-hidden rounded-full bg-white/15"><div ref={marcador} className="mx-auto h-full w-6 rounded-full bg-[#ffd23a]" style={{ marginLeft: 'calc(50% - 12px)' }} /></div>}
-        <div data-livre className="mt-3 flex gap-2">
+        <div data-livre className="mt-3 flex max-w-[17rem] flex-wrap justify-center gap-2">
           <button type="button" onClick={onAjustes} aria-label="Ajustes" className="rounded-full bg-white/15 p-3"><Settings2 className="h-5 w-5" /></button>
-          {!joy && <button type="button" onClick={() => { S.centro = Math.max(-20, Math.min(20, S.graus)); navigator.vibrate?.(20) }} className="flex items-center gap-1.5 rounded-full bg-white/15 px-4 text-sm font-bold"><RotateCcw className="h-4 w-4" /> Centralizar</button>}
+          {!joy && <button type="button" onClick={() => { tela.detectar(); S.centro = Math.max(-20, Math.min(20, S.graus)); navigator.vibrate?.(20) }} className="flex items-center gap-1.5 rounded-full bg-white/15 px-4 text-sm font-bold"><RotateCcw className="h-4 w-4" /> Centralizar</button>}
           {estado.lider && hud?.podePular && <button type="button" onClick={() => rede.current?.enviar({ t: 'pular' })} className="rounded-full bg-white px-4 text-sm font-black text-black">Acelerar o fim</button>}
         </div>
         {parado && <p className="mt-6 text-lg font-bold">{hud.fora ? 'Você foi eliminado. Assista na TV.' : 'Chegou! Espera a galera.'}</p>}
-        {hud?.fase === 'largada' && <p className="mt-6 max-w-[17rem] text-center text-sm text-white/80">Largada turbo: segure <b>Acelera</b> quando aparecer o <b>2</b>. Se segurar desde o começo, o motor afoga!</p>}
       </div>
 
       {joy ? (
@@ -194,14 +221,14 @@ function Volante({ rede, estado, modo, auto, sens, girado, onAjustes }) {
         </div>
       ) : (
         <>
-          <div className="absolute bottom-5 left-5"><Bt ativos={ativos} b={BOTOES.pulo} cor="#2f8bff" tam={138}><span className="text-xl">Pulo</span><span className="mt-1 text-xs opacity-85">segura = drift</span></Bt></div>
-          <div className="absolute left-7 top-5"><BtItem ativos={ativos} item={item} hud={hud} tam={108} /></div>
+          <div className="absolute bottom-8 left-12"><Bt ativos={ativos} b={BOTOES.pulo} cor="#2f8bff" tam={138}><span className="text-xl">Pulo</span><span className="mt-1 text-xs opacity-85">segura = drift</span></Bt></div>
+          <div className="absolute left-14 top-7"><BtItem ativos={ativos} item={item} hud={hud} tam={108} /></div>
         </>
       )}
-      <div className="absolute bottom-5 right-5"><Bt ativos={ativos} b={BOTOES.acel} cor="#27c96b" tam={joy ? 128 : 146}><span className="text-lg">Acelera</span>{auto && <span className="mt-1 text-xs opacity-85">automático</span>}</Bt></div>
-      {joy && <div className="absolute bottom-8 right-[158px]"><Bt ativos={ativos} b={BOTOES.pulo} cor="#2f8bff" tam={108}><span className="text-lg">Pulo</span><span className="mt-1 text-[10px] opacity-85">drift</span></Bt></div>}
-      {joy && <div className="absolute bottom-[136px] right-[118px]"><BtItem ativos={ativos} item={item} hud={hud} tam={92} /></div>}
-      <div className="absolute right-6 top-5"><Bt ativos={ativos} b={BOTOES.freio} cor="#e2364a" tam={joy ? 84 : 98}><span className="text-sm">Freio</span><span className="mt-1 text-[10px] opacity-85">segura = ré</span></Bt></div>
+      <div className="absolute bottom-8 right-12"><Bt ativos={ativos} b={BOTOES.acel} cor="#27c96b" tam={joy ? 128 : 146}><span className="text-lg">Acelera</span>{auto && <span className="mt-1 text-xs opacity-85">automático</span>}</Bt></div>
+      {joy && <div className="absolute bottom-11 right-[186px]"><Bt ativos={ativos} b={BOTOES.pulo} cor="#2f8bff" tam={108}><span className="text-lg">Pulo</span><span className="mt-1 text-[10px] opacity-85">drift</span></Bt></div>}
+      {joy && <div className="absolute bottom-[148px] right-[146px]"><BtItem ativos={ativos} item={item} hud={hud} tam={92} /></div>}
+      <div className="absolute right-14 top-7"><Bt ativos={ativos} b={BOTOES.freio} cor="#e2364a" tam={joy ? 84 : 98}><span className="text-sm">Freio</span><span className="mt-1 text-[10px] opacity-85">segura = ré</span></Bt></div>
     </div>
   )
 }

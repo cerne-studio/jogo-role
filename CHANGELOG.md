@@ -10,6 +10,10 @@ Registro de alterações. Mais recente no topo.
 
 ---
 
+## 2026-12-23 — Claude (9)
+- Nitro Rumble, controle no celular: a tela não gira mais no meio da corrida (`Deitado` fixa o lado na largada e desfaz o giro do aparelho; toques e sensor usam esse lado fixo).
+- Botões mais pra dentro da tela e sem o aviso de como largar.
+
 ## 2026-12-23 — Claude (8)
 - Nitro Rumble: bots com hierarquia fixa por sessão (`elenco` em `partida.js`, 6 h sem jogar sorteia outra) e `posto` esperado em cada corrida; Médio e Difícil mais fortes; teste em `hierarquia.test.js`.
 - Gráfico (`Palco.calibrar`/`regular`): PC forte ganha sombra com 3 e 4 jogadores e resolução cheia; depois de um engasgo a resolução volta a subir.

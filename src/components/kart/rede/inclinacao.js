@@ -8,6 +8,19 @@ export function rolagem(beta, gama, anguloTela) {
   const subida = ux * Math.cos(t) - uy * Math.sin(t) // quanto o lado direito da tela aponta pra cima
   return -Math.asin(Math.max(-1, Math.min(1, subida))) / RAD // graus; positivo = virou pra direita
 }
+// Lado em que o celular está deitado (90 = topo pra esquerda, 270 = topo pra direita). A tela só decide se estiver
+// deitada; com ela em pé (rotação travada ou girou sozinha) quem decide é a gravidade. Sem certeza, fica o que estava.
+export function ladoDeitado(anguloTela, telaDeitada, beta, gama, antes = 90) {
+  if (telaDeitada) return anguloTela
+  if (beta == null || gama == null) return antes
+  const ux = -Math.cos(beta * RAD) * Math.sin(gama * RAD)
+  return ux > 0.6 ? 90 : ux < -0.6 ? 270 : antes
+}
+// Ponto da tela visto pelo controle, que está girado em relação à página. A origem é o centro.
+export function pontoNoControle(x, y, giro, larg, alt) {
+  const r = giro * RAD, X = x - larg / 2, Y = y - alt / 2
+  return { x: X * Math.cos(r) + Y * Math.sin(r), y: Y * Math.cos(r) - X * Math.sin(r) }
+}
 export function curvaVolante(graus, sensibilidade = 1) {
   const max = 34 / sensibilidade, morta = 2.5
   const a = Math.abs(graus)
