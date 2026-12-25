@@ -75,7 +75,7 @@ export default function PalpiteGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
         <ExitButton onExit={onBack} />
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
           <div className="flex flex-col items-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-glow">
               <HelpCircle className="h-7 w-7 text-accent" />
@@ -122,7 +122,7 @@ export default function PalpiteGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
         <ExitButton onExit={onBack} />
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
           <p className="text-xs font-medium uppercase tracking-widest text-secondary">
             A resposta certa era
           </p>
@@ -187,7 +187,7 @@ export default function PalpiteGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col px-6 py-8">
         <ExitButton onExit={onBack} />
-        <div className="mx-auto w-full max-w-sm flex-1">
+        <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <div className="flex flex-col items-center text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-glow">
               <Target className="h-6 w-6 text-accent" />
@@ -208,7 +208,7 @@ export default function PalpiteGame({ players, onBack }) {
             ))}
           </ul>
         </div>
-        <div className="mx-auto flex w-full max-w-sm flex-col gap-2 pt-6">
+        <div className="mx-auto flex w-full max-w-sm flex-col gap-2 pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={proximaPergunta}

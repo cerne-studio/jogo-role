@@ -220,7 +220,7 @@ export default function NbaCarreira({ onBack }) {
       ['Prêmios e recordes', 'MVP, All-Star, títulos e Hall da Fama'],
     ]
     return (
-      <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-8 pt-8 lg:max-w-md">
+      <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-8 pt-8 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_at_top,rgba(251,146,60,0.18),transparent_70%)]" />
         <ExitButton onExit={onBack} mensagem="Voltar pro início?" />
         <CapaJogo src={CAPAS.carreira} foco={FOCOS.carreira} className="relative mt-10" />

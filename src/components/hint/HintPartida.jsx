@@ -460,13 +460,13 @@ function Rotacao({ est }) {
 export default function HintPartida({ salaId, sala, jogadores, userId, restante, onExit }) {
   const est = sala.estado
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-10 pt-6">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-10 pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)] lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-x-8">
       <ExitButton onExit={onExit} mensagem="Você sai da partida. Dá pra voltar com o mesmo código." />
-      <div className="mt-8 flex flex-col gap-3">
+      <div className="mt-8 flex flex-col gap-3 lg:col-start-1">
         <HintPlacar est={est} />
         <TituloVez est={est} jogadores={jogadores} userId={userId} />
       </div>
-      <div className="mt-4">
+      <div className="mt-4 lg:col-start-2 lg:row-start-1">
         {est.fase === 'selecao' && <Selecao salaId={salaId} est={est} jogadores={jogadores} userId={userId} restante={restante} />}
         {est.fase === 'revelacao' && <Revelacao salaId={salaId} est={est} jogadores={jogadores} userId={userId} restante={restante} />}
         {est.fase === 'jogando' && <Rodada salaId={salaId} est={est} jogadores={jogadores} userId={userId} restante={restante} />}

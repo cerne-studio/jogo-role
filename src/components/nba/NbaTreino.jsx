@@ -15,7 +15,7 @@ export function TreinoTela({ estado, rec, onConfirmar }) {
   const seguiu = escolha && escolha === rec.recomendado
 
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-6 pt-14 lg:max-w-2xl">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-6 pt-14 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
       <Titulo pequeno={`Temporada ${estado.temporada} · ${estado.ano}`} sub="O que você vai treinar neste ano? O ganho vem na virada da temporada.">Treino da temporada</Titulo>
 
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-5 rounded-2xl border border-border-strong bg-surface p-4">

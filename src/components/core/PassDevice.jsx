@@ -46,18 +46,18 @@ export default function PassDevice({ playerName, index, total, children, onDone,
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 300, damping: 26 }}
-            className="w-full max-w-sm text-center"
+            className="w-full max-w-sm text-center lg:max-w-xl xl:max-w-2xl tela-foco"
           >
             <p className="text-xs font-medium uppercase tracking-widest text-muted">
               Jogador {index + 1} de {total}
             </p>
-            <div className="mt-6 flex flex-col items-center gap-5 rounded-2xl border border-border bg-surface px-8 py-14 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.6)]">
+            <div className="mt-6 flex flex-col items-center gap-5 rounded-2xl border border-border bg-surface px-8 py-14 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.6)] lg:py-20">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-accent-glow">
                 <Lock className="h-7 w-7 text-accent" />
               </div>
               <div>
                 <p className="text-sm text-secondary">Passe o celular para</p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight">{playerName}</h1>
+                <h1 className="mt-1 text-2xl font-semibold tracking-tight lg:text-4xl">{playerName}</h1>
               </div>
               <motion.button
                 whileTap={{ scale: 0.96 }}
@@ -65,7 +65,7 @@ export default function PassDevice({ playerName, index, total, children, onDone,
                   setRevealed(true)
                   setSecondsLeft(AUTO_HIDE_SECONDS)
                 }}
-                className="mt-2 w-full rounded-xl bg-accent px-6 py-4 text-base font-semibold text-black"
+                className="mt-2 w-full rounded-xl bg-accent px-6 py-4 text-base font-semibold text-black lg:py-5 lg:text-lg"
               >
                 Sou eu, revelar
               </motion.button>
@@ -80,15 +80,15 @@ export default function PassDevice({ playerName, index, total, children, onDone,
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 26 } }}
             exit={{ opacity: 0, y: -8, transition: { duration: 0.12 } }}
-            className="w-full max-w-sm text-center"
+            className="w-full max-w-sm text-center lg:max-w-xl xl:max-w-2xl tela-foco"
           >
-            <div className="rounded-2xl border border-border-strong bg-elevated px-8 py-12 shadow-[0_20px_60px_-20px_rgba(245,158,11,0.2)]">
+            <div className="rounded-2xl border border-border-strong bg-elevated px-8 py-12 shadow-[0_20px_60px_-20px_rgba(245,158,11,0.2)] lg:py-20">
               {children}
             </div>
             <motion.button
               whileTap={{ scale: 0.96 }}
               onClick={handleHide}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-border-strong bg-white/5 px-6 py-4 text-base font-semibold text-primary"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-border-strong bg-white/5 px-6 py-4 text-base font-semibold text-primary lg:py-5 lg:text-lg"
             >
               <EyeOff className="h-5 w-5" />
               Esconder e passar ({secondsLeft}s)

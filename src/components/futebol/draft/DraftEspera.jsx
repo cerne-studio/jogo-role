@@ -11,7 +11,7 @@ export default function DraftEspera({ userId, est, jogadores, meuTime, onExit })
   return (
     <div className="flex min-h-[100dvh] flex-col px-6 py-8">
       <ExitButton onExit={onExit} />
-      <div className="mx-auto w-full max-w-sm flex-1">
+      <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-xl xl:max-w-2xl tela-foco">
         <div className="flex flex-col items-center text-center">
           <div className={`flex h-16 w-16 items-center justify-center rounded-full ${auto ? 'bg-accent-glow text-accent' : 'bg-success/20 text-success'}`}>
             {auto ? <Clock className="h-8 w-8" /> : <Check className="h-8 w-8" />}

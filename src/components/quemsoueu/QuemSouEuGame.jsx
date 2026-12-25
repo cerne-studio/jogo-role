@@ -48,7 +48,7 @@ export default function QuemSouEuGame({ players, onBack }) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 300, damping: 26 }}
-              className="w-full max-w-sm text-center"
+      className="w-full max-w-sm text-center lg:max-w-xl xl:max-w-2xl tela-foco"
             >
               <p className="text-xs font-medium uppercase tracking-widest text-muted">
                 É a vez de
@@ -78,7 +78,7 @@ export default function QuemSouEuGame({ players, onBack }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ type: 'spring', stiffness: 300, damping: 26 }}
-              className="w-full max-w-sm text-center"
+        className="w-full max-w-sm text-center lg:max-w-xl xl:max-w-2xl tela-foco"
             >
               <div className="rounded-2xl border border-border-strong bg-elevated px-8 py-12 shadow-[0_20px_60px_-20px_rgba(245,158,11,0.2)]">
                 <p className="text-xs font-medium uppercase tracking-widest text-danger">
@@ -108,7 +108,7 @@ export default function QuemSouEuGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
         <ExitButton onExit={onBack} />
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
           <h1 className="text-2xl font-bold tracking-tight">{jogadorAtual} pergunta</h1>
           <p className="mt-2 text-sm text-secondary">
             Faça perguntas de sim/não pro grupo pra tentar descobrir quem você é. Sem
@@ -130,7 +130,7 @@ export default function QuemSouEuGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
         <ExitButton onExit={onBack} />
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
           <h1 className="text-2xl font-bold tracking-tight">
             {jogadorAtual} disse quem acha que é
           </h1>
@@ -160,7 +160,7 @@ export default function QuemSouEuGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
         <ExitButton onExit={onBack} />
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
           <h1 className={`text-2xl font-bold tracking-tight ${ultimoResultado ? 'text-success' : 'text-danger'}`}>
             {ultimoResultado ? 'Acertou!' : 'Não era dessa vez'}
           </h1>
@@ -189,7 +189,7 @@ export default function QuemSouEuGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col px-6 py-8">
         <ExitButton onExit={onBack} />
-        <div className="mx-auto w-full max-w-sm flex-1">
+        <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <button onClick={onBack} className="flex items-center gap-1 text-sm text-secondary">
             <ArrowLeft className="h-4 w-4" /> Sair
           </button>
@@ -208,7 +208,7 @@ export default function QuemSouEuGame({ players, onBack }) {
             ))}
           </ul>
         </div>
-        <div className="mx-auto flex w-full max-w-sm flex-col gap-2 pt-6">
+        <div className="mx-auto flex w-full max-w-sm flex-col gap-2 pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={proximoJogador}

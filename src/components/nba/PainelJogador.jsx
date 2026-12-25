@@ -253,7 +253,7 @@ export function PainelJogador({ estado, rng, onMudar, onFechar, abaInicial = 'st
   const [aba, setAba] = useState(abaInicial)
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 overflow-y-auto bg-[#0a0a0b]">
-      <div className="mx-auto w-full max-w-sm px-5 pb-8 pt-5 lg:max-w-xl">
+      <div className="mx-auto w-full max-w-sm px-5 pb-8 pt-5 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
         <div className="sticky top-0 z-10 -mx-5 flex items-center gap-2 bg-[#0a0a0b]/95 px-5 pb-3 pt-1 backdrop-blur">
           {[['status', 'Status'], ['dinheiro', 'Dinheiro']].map(([id, rotulo]) => (
             <button key={id} onClick={() => setAba(id)} className={`rounded-full border px-4 py-2 text-sm font-semibold ${aba === id ? 'border-accent bg-accent-glow text-accent' : 'border-border-strong text-secondary'}`}>

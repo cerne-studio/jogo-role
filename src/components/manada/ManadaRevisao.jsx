@@ -18,7 +18,7 @@ export default function ManadaRevisao({ sala, manda, restante, onExit }) {
   return (
     <div className="flex min-h-[100dvh] flex-col px-6 py-8">
       <ExitButton onExit={onExit} />
-      <div className="mx-auto w-full max-w-sm flex-1">
+      <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-xl xl:max-w-2xl tela-foco">
         <p className="text-xs font-medium uppercase tracking-widest text-muted">Rodada {rodada} · conferindo respostas</p>
         <h2 className="mt-1 text-xl font-bold tracking-tight">{pergunta}</h2>
         <div className="mt-4">
@@ -76,7 +76,7 @@ export default function ManadaRevisao({ sala, manda, restante, onExit }) {
         </ul>
       </div>
 
-      <div className="mx-auto w-full max-w-sm pt-6">
+      <div className="mx-auto w-full max-w-sm pt-6 lg:max-w-xl xl:max-w-2xl tela-foco">
         {erro && <p className="mb-3 text-sm text-danger">{erro}</p>}
         {podeConfirmar ? (
           <Botao disabled={ocupado} onClick={() => agir('confirmar')}>

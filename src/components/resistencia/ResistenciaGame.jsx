@@ -172,7 +172,7 @@ export default function ResistenciaGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col px-6 py-8">
         <ExitButton onExit={onBack} />
-        <div className="mx-auto w-full max-w-sm flex-1">
+        <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <button onClick={onBack} className="flex items-center gap-1 text-sm text-secondary">
             <ArrowLeft className="h-4 w-4" /> Voltar
           </button>
@@ -186,7 +186,7 @@ export default function ResistenciaGame({ players, onBack }) {
             </p>
           </div>
         </div>
-        <div className="mx-auto w-full max-w-sm pt-6">
+        <div className="mx-auto w-full max-w-sm pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={iniciarJogo}
@@ -261,7 +261,7 @@ export default function ResistenciaGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col px-6 py-8">
         <ExitButton onExit={onBack} />
-        <div className="mx-auto w-full max-w-sm flex-1">
+        <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <button onClick={onBack} className="flex items-center gap-1 text-sm text-secondary">
             <ArrowLeft className="h-4 w-4" /> Sair
           </button>
@@ -302,7 +302,7 @@ export default function ResistenciaGame({ players, onBack }) {
             })}
           </ul>
         </div>
-        <div className="mx-auto w-full max-w-sm pt-6">
+        <div className="mx-auto w-full max-w-sm pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <motion.button
             whileTap={{ scale: proposedTeam.length === teamSize ? 0.97 : 1 }}
             disabled={proposedTeam.length !== teamSize}
@@ -320,7 +320,7 @@ export default function ResistenciaGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
         <ExitButton onExit={onBack} />
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
           {MissionHeader}
           <h1 className="text-2xl font-bold tracking-tight">Aprovam a equipe?</h1>
           <p className="mt-2 text-sm text-secondary">
@@ -368,7 +368,7 @@ export default function ResistenciaGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
         <ExitButton onExit={onBack} />
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
           {MissionHeader}
           <h1 className={`text-3xl font-bold tracking-tight ${lastResult.falhou ? 'text-danger' : 'text-success'}`}>
             {lastResult.falhou ? 'Missão sabotada' : 'Missão bem-sucedida'}
@@ -409,7 +409,7 @@ export default function ResistenciaGame({ players, onBack }) {
       <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
         <ExitButton onExit={onBack} />
         <Confete quantidade={40} />
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
           <h1 className={`text-3xl font-bold tracking-tight ${traidoresVenceram ? 'text-danger' : 'text-success'}`}>
             {traidoresVenceram ? 'Os traidores venceram' : 'Os leais venceram'}
           </h1>

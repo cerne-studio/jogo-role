@@ -53,7 +53,7 @@ export default function MiniCampo({ formacao, picks = [], destaque = null, compa
                   {iniciais(p.nome)}
                 </span>
                 <span className="mt-0.5 rounded bg-black/60 px-1 text-[10px] font-bold leading-4 text-white">{p.overall}</span>
-                {mostrarNomes && <span className="max-w-[64px] truncate text-[9px] font-semibold text-white/90 drop-shadow">{p.nome}</span>}
+                {mostrarNomes && <span className="max-w-[64px] truncate text-[9px] font-semibold text-white/90 drop-shadow lg:max-w-[96px]">{p.nome}</span>}
               </>
             ) : (
               <span

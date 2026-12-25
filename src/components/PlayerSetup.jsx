@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { ArrowLeft, Plus, X } from 'lucide-react'
 import CapaJogo from './core/CapaJogo.jsx'
+import { ACAO, Bloco, TelaColunas } from './core/Tela.jsx'
 
 const CHAVE_GRUPO = 'jogo-role:ultimo-grupo'
 
@@ -55,7 +56,9 @@ export default function PlayerSetup({ capa, foco, gameName, minPlayers, maxPlaye
 
   return (
     <div className="flex min-h-[100dvh] flex-col px-6 py-8">
-      <div className="mx-auto w-full max-w-sm flex-1">
+      <TelaColunas>
+      <div className="mx-auto w-full max-w-sm flex-1 lg:contents">
+        <Bloco area="esq1">
         <button onClick={onBack} className="flex items-center gap-1 text-sm text-secondary">
           <ArrowLeft className="h-4 w-4" /> Voltar
         </button>
@@ -66,7 +69,9 @@ export default function PlayerSetup({ capa, foco, gameName, minPlayers, maxPlaye
           Quem vai jogar? Mínimo {minPlayers}
           {maxPlayers ? ` · máximo ${maxPlayers}` : ''}.
         </p>
+        </Bloco>
 
+        <Bloco area="dir1" className="lg:pb-24">
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -100,7 +105,7 @@ export default function PlayerSetup({ capa, foco, gameName, minPlayers, maxPlaye
           </button>
         )}
 
-        <ul className="mt-4 flex flex-col gap-2">
+        <ul className="mt-4 flex flex-col gap-2 lg:grid lg:grid-cols-2">
           <AnimatePresence initial={false}>
             {players.map((name, i) => (
               <motion.li
@@ -122,9 +127,10 @@ export default function PlayerSetup({ capa, foco, gameName, minPlayers, maxPlaye
             ))}
           </AnimatePresence>
         </ul>
+        </Bloco>
       </div>
 
-      <div className="mx-auto w-full max-w-sm pt-6">
+      <div className={`mx-auto w-full max-w-sm pt-6 ${ACAO}`}>
         <motion.button
           whileTap={{ scale: canStart ? 0.97 : 1 }}
           disabled={!canStart}
@@ -137,6 +143,7 @@ export default function PlayerSetup({ capa, foco, gameName, minPlayers, maxPlaye
           {canStart ? 'Continuar' : `Faltam ${Math.max(0, minPlayers - players.length)} jogador(es)`}
         </motion.button>
       </div>
+      </TelaColunas>
     </div>
   )
 }

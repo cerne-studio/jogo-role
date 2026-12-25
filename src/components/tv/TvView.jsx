@@ -1,66 +1,17 @@
-import { useEffect } from 'react'
 import { Crown, Trophy } from 'lucide-react'
 import { LOGO } from '../../assets/role/index.js'
-import { URL_PUBLICA } from '../../lib/urlPublica.js'
 import HintRoda from '../hint/HintRoda.jsx'
 import HintQuadro from '../hint/HintQuadro.jsx'
 import { EQUIPES, MODS, outraEquipe } from '../hint/hintUtils.js'
-import QrCode from './QrCode.jsx'
-import useTvSala, { useSegundos } from './useTvSala.js'
+import { JOGOS_TV_LISTA } from '../../lib/jogosTv.js'
+import useTvSala from './useTvSala.js'
+import TvPalco from './TvPalco.jsx'
+import TvLobbyNovo from './TvLobby.jsx'
+import TvResultado from './TvResultado.jsx'
+import TvJogo from './jogos/index.js'
+import { Relogio, nomeDe } from './jogos/comum.jsx'
 
-const NOMES_JOGO = {
-  hint: 'HINT',
-  pdf: 'P.D.F',
-  manada: 'Efeito Manada',
-  themind: 'The Mind',
-  respostas: 'Respostas sem Perguntas',
-  draft: 'Draft FC',
-  palpite: 'Palpite',
-  impostor: 'Impostor',
-  mimica: 'Mímica',
-  tabu: 'Tabu',
-  papelitos: 'Papelitos',
-  quemsoueu: 'Quem Sou Eu',
-  resistencia: 'Resistência',
-  nota: 'Jogo da Nota',
-}
-
-const nomeDe = (jogs, id) => jogs.find((j) => j.user_id === id)?.nome ?? '...'
-
-function Relogio({ segundos, total }) {
-  if (segundos === null || segundos === undefined) return null
-  const urgente = segundos <= 10
-  const pct = total ? Math.max(0, Math.min(1, segundos / total)) * 100 : 100
-  return (
-    <div className="flex items-center gap-6">
-      <span className={`w-40 text-right text-8xl font-bold tabular-nums ${urgente ? 'text-danger' : 'text-primary'}`}>{segundos}</span>
-      <div className="h-5 flex-1 overflow-hidden rounded-full bg-white/10">
-        <div className="h-full rounded-full transition-all duration-300" style={{ width: `${pct}%`, background: urgente ? '#ff5a5f' : '#ffba38' }} />
-      </div>
-    </div>
-  )
-}
-
-// ------------------------------------------------------------------ lobby (qualquer jogo)
-function TvLobby({ dados }) {
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-10 px-16 text-center">
-      <p className="text-3xl uppercase tracking-[0.4em] text-muted">Entre pelo celular com o código</p>
-      <p className="text-[12rem] font-bold leading-none tracking-tight tabular-nums text-accent">{dados.codigo}</p>
-      <p className="text-3xl text-secondary">
-        Abra {URL_PUBLICA.replace(/^https?:\/\//, '').replace(/\/$/, '')} e escolha {NOMES_JOGO[dados.jogo] ?? 'o jogo'}
-      </p>
-      <ul className="mt-4 flex max-w-6xl flex-wrap justify-center gap-4">
-        {dados.jogadores.map((j) => (
-          <li key={j.user_id} className="rounded-2xl border border-border-strong bg-surface px-8 py-4 text-4xl font-semibold">
-            {j.nome}
-          </li>
-        ))}
-      </ul>
-      <p className="text-3xl text-muted">{dados.jogadores.length} na sala · aguardando o host iniciar</p>
-    </div>
-  )
-}
+const NOMES_JOGO = Object.fromEntries(JOGOS_TV_LISTA.map((j) => [j.id, j.nome]))
 
 // ------------------------------------------------------------------ HINT
 function PlacarGrande({ est, jogadores }) {
@@ -74,9 +25,9 @@ function PlacarGrande({ est, jogadores }) {
           <div key={eq} className="rounded-3xl border border-border bg-surface px-8 py-6" style={emVez ? { borderColor: EQUIPES[eq].cor } : undefined}>
             <div className="flex items-end justify-between">
               <span className="text-4xl font-bold" style={{ color: EQUIPES[eq].cor }}>
-                Equipe {EQUIPES[eq].nome} {emVez && <span className="ml-3 rounded-full bg-white/10 px-4 py-1 text-xl font-medium text-secondary">vez</span>}
+                Equipe {EQUIPES[eq].nome} {emVez && <span className="ml-3 rounded-full bg-white/10 px-4 py-1 text-3xl font-medium text-secondary">vez</span>}
               </span>
-              <span className="text-7xl font-bold tabular-nums">
+              <span className="shrink-0 whitespace-nowrap text-7xl font-bold tabular-nums">
                 {pts}
                 <span className="text-3xl text-muted"> / {est.meta}</span>
               </span>
@@ -84,7 +35,7 @@ function PlacarGrande({ est, jogadores }) {
             <div className="relative mt-4 h-6 overflow-hidden rounded-full bg-white/10">
               <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: EQUIPES[eq].cor }} />
             </div>
-            <p className="mt-3 truncate text-2xl text-muted">{est.equipes[eq].map((id) => nomeDe(jogadores, id)).join(' · ')}</p>
+            <p className="mt-3 truncate text-3xl text-muted">{est.equipes[eq].map((id) => nomeDe(jogadores, id)).join(' · ')}</p>
           </div>
         )
       })}
@@ -126,7 +77,6 @@ function TvResultadoHint({ est }) {
 function TvHint({ dados, offset }) {
   const est = dados.estado
   const jogs = dados.jogadores
-  const seg = useSegundos(est.fim, offset)
   const total = { selecao: 60, revelacao: 45, jogando: est.tempo, palpite: 15, resultado: 10, rotacao: 2 }[est.fase]
   const resp = nomeDe(jogs, est.responsavel)
   const mod = est.carta ? MODS[est.carta.modalidade] : null
@@ -137,7 +87,7 @@ function TvHint({ dados, offset }) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-8">
         <Trophy className="h-40 w-40" style={{ color: EQUIPES[v].cor }} />
-        <p className="text-4xl uppercase tracking-[0.4em] text-muted">Vencedora</p>
+        <p className="text-4xl text-muted">Vencedora</p>
         <p className="text-9xl font-bold" style={{ color: EQUIPES[v].cor }}>
           Equipe {EQUIPES[v].nome}
         </p>
@@ -149,14 +99,19 @@ function TvHint({ dados, offset }) {
   }
 
   return (
-    <div className="grid flex-1 grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-10 px-12 pb-10">
+    <div className={`grid min-h-0 flex-1 gap-10 px-12 pb-10 ${desenhar ? 'grid-cols-[minmax(0,5fr)_minmax(0,6fr)]' : 'grid-cols-[minmax(0,5fr)_minmax(0,5fr)_minmax(0,6fr)]'}`}>
       <div className="flex flex-col gap-6">
         <PlacarGrande est={est} jogadores={jogs} />
         <div className="flex items-center gap-4 text-3xl text-secondary">
           <Crown className="h-8 w-8 text-accent" /> {resp} <span className="text-muted">· turno {est.turno}</span>
         </div>
-        {!desenhar && <HintRoda roda={est.roda} zonas={est.zonas} regras={est.regras} obrigatoriaId={est.obrigatoria_id} larguraMax={430} />}
       </div>
+
+      {!desenhar && (
+        <div className="flex min-h-0 items-center justify-center">
+          <HintRoda roda={est.roda} zonas={est.zonas} regras={est.regras} obrigatoriaId={est.obrigatoria_id} larguraMax="min(100%, 70vh)" />
+        </div>
+      )}
 
       <div className="flex flex-col gap-6">
         {est.fase === 'selecao' && (
@@ -182,7 +137,7 @@ function TvHint({ dados, offset }) {
                 })}
             </ul>
             <div className="mt-6">
-              <Relogio segundos={seg} total={total} />
+              <Relogio fim={est.fim} offset={offset} total={total} />
             </div>
           </div>
         )}
@@ -203,12 +158,12 @@ function TvHint({ dados, offset }) {
               </p>
             )}
             {est.fase === 'palpite' && <p className="text-4xl text-accent">Equipe {EQUIPES[outraEquipe(est.vez)].nome}: uma tentativa de palpite!</p>}
-            <Relogio segundos={seg} total={total} />
+            <Relogio fim={est.fim} offset={offset} total={total} />
           </div>
         )}
 
-        {desenhar && (
-          <div className="mx-auto w-full" style={{ maxWidth: 'min(100%, 60vh)' }}>
+        {desenhar && est.fase !== 'resultado' && (
+          <div className="mx-auto w-full" style={{ maxWidth: 'min(100%, 55vh)' }}>
             <HintQuadro salaId={dados.sala_id} turno={est.turno} userId="tv" podeDesenhar={false} ativo={false} tvCodigo={dados.codigo} />
           </div>
         )}
@@ -220,125 +175,31 @@ function TvHint({ dados, offset }) {
   )
 }
 
-// ------------------------------------------------------------------ demais jogos (placar e resumo)
-function TvGenerico({ dados }) {
-  const est = dados.estado ?? {}
-  const jogs = dados.jogadores
-  const mapa = est.placar ?? est.pontuacoes ?? null
-  const ranking = mapa ? jogs.map((j) => ({ nome: j.nome, pts: Number(mapa[j.user_id] ?? 0) })).sort((a, b) => b.pts - a.pts) : null
-
-  let destaque = null
-  if (dados.jogo === 'pdf' && est.preta?.texto) destaque = est.preta.texto
-  if (dados.jogo === 'manada' && est.pergunta) destaque = typeof est.pergunta === 'string' ? est.pergunta : est.pergunta.texto
-  if (dados.jogo === 'respostas' && est.reveladas) {
-    destaque = Object.keys(est.reveladas)
-      .sort((a, b) => a - b)
-      .map((k) => est.reveladas[k])
-      .join(' · ')
-  }
-  if (dados.jogo === 'palpite' && est.pergunta) {
-    destaque = est.fase === 'revelacao' && est.resultado ? `${est.pergunta}
-= ${new Intl.NumberFormat('pt-BR').format(est.resultado.resposta)} ${est.resultado.unidade}` : est.pergunta
-  }
-  if (dados.jogo === 'impostor' && est.fase) {
-    const t = { papel: 'Cada um olhando o seu papel...', discussao: 'Conversem! Quem é o impostor?', votacao: 'Hora de votar!', chute: 'O impostor foi pego e tem uma última chance...', resultado: est.resultado?.vencedor === 'grupo' ? 'O grupo venceu!' : 'Os impostores venceram!' }
-    destaque = t[est.fase] ?? null
-  }
-  if ((dados.jogo === 'mimica' || dados.jogo === 'tabu') && est.fase) {
-    const t = { preparo: 'Preparando a próxima vez...', jogando: dados.jogo === 'mimica' ? 'Adivinhem a mímica!' : 'Valendo! Sem palavra proibida.', resumo: 'Fim da vez' }
-    destaque = t[est.fase] ?? null
-  }
-  if (dados.jogo === 'nota' && est.tema) {
-    const r = est.resultado
-    destaque = `${est.tema.tema}\n0 = ${est.tema.zero} · 10 = ${est.tema.dez}${est.fase === 'resumo' && r && !r.anulada ? `\nA nota era ${r.nota}` : ''}`
-  }
-  if (dados.jogo === 'quemsoueu' && est.fase) {
-    const r = est.resultado
-    destaque = est.fase === 'resumo' && r?.personagem ? `Era ${r.personagem}` : est.fase === 'jogando' ? 'Perguntas de sim ou não!' : null
-  }
-  if (dados.jogo === 'papelitos' && est.fase) {
-    const t = { escrita: 'Escrevam os papelitos no celular...', preparo: 'Preparando a próxima vez...', jogando: ['', 'Descrevam!', 'Uma palavra só!', 'Mímica!'][est.rodada], resumo: 'Fim da vez' }
-    destaque = [t[est.fase], est.pontos && `Azul ${est.pontos.azul} × ${est.pontos.vermelha} Vermelha`].filter(Boolean).join('\n') || null
-  }
-  if (dados.jogo === 'resistencia' && est.fase) {
-    const t = {
-      papel: 'Cada um olhando o seu papel...',
-      proposta: 'O líder está montando a equipe...',
-      votacao: 'Votação da equipe!',
-      missao: 'Missão em andamento...',
-      resultado: est.missoes?.at(-1)?.sucesso ? 'Missão bem-sucedida' : 'Missão sabotada',
-      fim: est.vencedor === 'leais' ? 'Os leais venceram!' : 'Os traidores venceram!',
-    }
-    destaque = [t[est.fase], est.missoes?.length && est.missoes.map((m) => (m.sucesso ? '✅' : '❌')).join(' ')].filter(Boolean).join('\n') || null
-  }
-  if (dados.jogo === 'themind') destaque = `Rodada ${est.rodada ?? 1} · vidas ${est.vidas ?? '-'} · shurikens ${est.shurikens ?? '-'}`
-
-  return (
-    <div className="flex flex-1 flex-col gap-10 px-16 pb-12">
-      {destaque && <p className="whitespace-pre-line rounded-3xl border border-border-strong bg-elevated p-10 text-center text-6xl font-bold leading-tight">{destaque}</p>}
-      {est.vez && typeof est.vez === 'string' && est.vez.length > 20 && <p className="text-center text-4xl text-secondary">Vez de {nomeDe(jogs, est.vez)}</p>}
-      {ranking ? (
-        <ul className="mx-auto grid w-full max-w-5xl gap-4">
-          {ranking.map((r, i) => (
-            <li key={r.nome} className="flex items-center justify-between rounded-2xl border border-border bg-surface px-10 py-5 text-5xl font-semibold">
-              <span>
-                <span className="mr-6 text-muted">{i + 1}</span>
-                {r.nome}
-              </span>
-              <span className="tabular-nums text-accent">{r.pts}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <ul className="flex flex-wrap justify-center gap-4">
-          {jogs.map((j) => (
-            <li key={j.user_id} className="rounded-2xl border border-border bg-surface px-8 py-4 text-4xl font-semibold">
-              {j.nome}
-            </li>
-          ))}
-        </ul>
-      )}
-      {dados.status === 'finalizado' && <p className="text-center text-5xl font-bold text-accent">Fim de jogo!</p>}
-    </div>
-  )
-}
-
 export default function TvView({ codigo }) {
   const { dados, erro, offset } = useTvSala(codigo)
 
-  // Tudo na TV é dimensionado pra 1920 px de largura: 1rem = largura/120, então cabe em qualquer TV ou janela.
-  useEffect(() => {
-    const ajustar = () => {
-      document.documentElement.style.fontSize = `${Math.max(6, window.innerWidth / 120)}px`
-    }
-    ajustar()
-    window.addEventListener('resize', ajustar)
-    return () => {
-      window.removeEventListener('resize', ajustar)
-      document.documentElement.style.fontSize = ''
-    }
-  }, [])
-
   let corpo
   if (!dados) corpo = <div className="flex flex-1 items-center justify-center text-4xl text-secondary">{erro || 'Conectando na sala...'}</div>
-  else if (dados.status === 'lobby') corpo = <TvLobby dados={dados} />
+  else if (dados.status === 'lobby') corpo = <TvLobbyNovo dados={dados} />
+  // o HINT tem tela final própria: precisa vir antes do resultado genérico
+  else if (dados.jogo === 'hint' && dados.estado?.fase === 'fim' && dados.estado.vencedor) corpo = <TvHint dados={dados} offset={offset} />
+  else if (dados.status === 'finalizado' || dados.estado?.fase === 'fim' || dados.estado?.fase === 'final') corpo = <TvResultado dados={dados} />
   else if (dados.jogo === 'hint' && dados.estado?.roda) corpo = <TvHint dados={dados} offset={offset} />
-  else corpo = <TvGenerico dados={dados} />
+  else corpo = <TvJogo dados={dados} offset={offset} />
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-canvas text-primary" style={{ cursor: 'none' }}>
-      <header className="flex items-center justify-between px-12 py-8">
+    <TvPalco emJogo={dados?.status === 'em_andamento'} onSair={() => window.location.assign(import.meta.env.BASE_URL)}>
+    <div className="flex h-full min-h-0 w-full flex-col">
+      <header className="flex items-center justify-between px-12 py-5">
         <img src={LOGO} alt="rolê" className="h-14" />
         <div className="flex items-center gap-6 text-3xl text-secondary">
           {dados && <span className="font-semibold">{NOMES_JOGO[dados.jogo] ?? dados.jogo}</span>}
           <span className="rounded-2xl border border-border-strong px-5 py-2 tabular-nums text-accent">sala {codigo}</span>
         </div>
       </header>
-      {dados && dados.status !== 'lobby' && erro && <p className="px-12 text-2xl text-danger">{erro}</p>}
-      <div className="flex flex-1 flex-col">{corpo}</div>
-      <div className="flex justify-end px-12 pb-6">
-        <QrCode texto={URL_PUBLICA} tamanho={96} className="rounded-lg opacity-80" />
-      </div>
+      {dados && dados.status !== 'lobby' && erro && <p className="px-12 text-3xl text-danger">{erro}</p>}
+      <div className="flex min-h-0 flex-1 flex-col">{corpo}</div>
     </div>
+    </TvPalco>
   )
 }

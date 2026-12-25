@@ -106,7 +106,7 @@ export default function ContaTela({ onBack, onHistorico }) {
 
   return (
     <main className="min-h-[100dvh] px-5 py-8">
-      <div className="mx-auto w-full max-w-md">
+      <div className="mx-auto w-full max-w-md lg:max-w-xl">
         <Cabecalho onBack={onBack} titulo={fase === 'conta' ? 'Minha conta' : 'Conta'} />
 
         {fase === 'carregando' && <p className="mt-6 text-sm text-secondary">Carregando...</p>}
@@ -187,11 +187,11 @@ export default function ContaTela({ onBack, onHistorico }) {
         )}
 
         {fase === 'conta' && (
-          <div className="mt-7">
-            <p className="text-sm text-secondary">{email}</p>
-            <button onClick={onHistorico} className="mt-6 flex w-full items-center gap-3 rounded-xl border border-border bg-surface px-4 py-4 text-left text-sm font-medium"><History className="h-5 w-5 text-accent" /> Histórico e ranking</button>
-            <button onClick={() => executar(async () => { await sairDaConta(); setSenha(''); mudarFase('escolha') })} disabled={enviando} className="mt-3 flex w-full items-center gap-3 rounded-xl border border-border px-4 py-4 text-left text-sm text-secondary"><LogOut className="h-5 w-5" /> Sair</button>
-            <div className="mt-8 border-t border-border pt-6">
+          <div className="mt-7 lg:grid lg:grid-cols-2 lg:gap-6">
+            <p className="text-sm text-secondary lg:col-span-2">{email}</p>
+            <button onClick={onHistorico} className="mt-6 flex w-full items-center gap-3 rounded-xl border border-border bg-surface px-4 py-4 text-left text-sm font-medium lg:col-start-1"><History className="h-5 w-5 text-accent" /> Histórico e ranking</button>
+            <button onClick={() => executar(async () => { await sairDaConta(); setSenha(''); mudarFase('escolha') })} disabled={enviando} className="mt-3 flex w-full items-center gap-3 rounded-xl border border-border px-4 py-4 text-left text-sm text-secondary lg:col-start-2 lg:mt-6"><LogOut className="h-5 w-5" /> Sair</button>
+            <div className="mt-8 border-t border-border pt-6 lg:col-span-2">
               <p className="text-sm text-secondary">Para excluir sua conta, digite <span className="font-medium text-primary">EXCLUIR MINHA CONTA</span>.</p>
               <Campo id="excluir-conta" label="Confirmação" type="text" autoComplete="off" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} erro={campoErro === 'confirmacao' ? erro : ''} />
               <button onClick={() => executar(async () => { await excluirConta(); setConfirmacao(''); setSenha(''); mudarFase('escolha') }, 'confirmacao', (erroExcluir) => { if (migracaoHistoricoAusente(erroExcluir)) { setErro('A exclusão automática ainda não está disponível. Escreva para contato@cerne.dev.br.'); setCampoErro('confirmacao'); return true } return false })} disabled={enviando || confirmacao !== 'EXCLUIR MINHA CONTA'} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-danger px-5 py-3.5 text-base font-semibold text-danger disabled:opacity-30"><Trash2 className="h-5 w-5" /> Excluir conta</button>

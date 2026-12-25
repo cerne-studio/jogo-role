@@ -74,7 +74,7 @@ export default function DraftRoleta({ letra, ate, agora, rodada, total }) {
       </div>
       <style>{'@keyframes popLetra{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}'}</style>
 
-      <div className="mt-10 w-full max-w-xs rounded-2xl border border-border bg-surface px-4 py-3">
+      <div className="mt-10 w-full max-w-xs rounded-2xl border border-border bg-surface px-4 py-3 lg:max-w-xl xl:max-w-2xl">
         <p className="text-sm font-semibold">Escolha pelo nome, sobrenome ou apelido.</p>
         <p className="mt-0.5 text-xs text-secondary">O jogador precisa ter uma palavra começando com a letra sorteada.</p>
       </div>

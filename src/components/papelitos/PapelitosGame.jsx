@@ -139,12 +139,12 @@ export default function PapelitosGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col px-6 py-8">
         <ExitButton onExit={onBack} />
-        <div className="mx-auto w-full max-w-sm flex-1">
-          <div className="flex flex-col items-center text-center">
+        <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
+          <div className="flex flex-col items-center text-center lg:flex-row lg:justify-center lg:gap-4">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-glow">
               <StickyNote className="h-7 w-7 text-accent" />
             </div>
-            <h1 className="mt-4 text-2xl font-bold tracking-tight">Configurar Papelitos</h1>
+            <h1 className="mt-4 text-2xl font-bold tracking-tight lg:mt-0">Configurar Papelitos</h1>
           </div>
 
           <div className="mt-8 flex items-center justify-between">
@@ -156,7 +156,7 @@ export default function PapelitosGame({ players, onBack }) {
               <Shuffle className="h-3.5 w-3.5" /> Embaralhar
             </button>
           </div>
-          <div className="mt-3 flex flex-col gap-2">
+          <div className="mt-3 flex flex-col gap-2 lg:grid lg:grid-cols-3">
             {players.map((nome) => {
               const time = times[nome]
               return (
@@ -223,7 +223,7 @@ export default function PapelitosGame({ players, onBack }) {
             </motion.button>
           </div>
         </div>
-        <div className="mx-auto w-full max-w-sm pt-6">
+        <div className="mx-auto w-full max-w-sm pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <motion.button
             whileTap={{ scale: timesValidos ? 0.97 : 1 }}
             disabled={!timesValidos}
@@ -264,7 +264,7 @@ export default function PapelitosGame({ players, onBack }) {
       return (
         <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
           <ExitButton onExit={onBack} />
-          <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
             <p className="text-xs font-medium uppercase tracking-widest text-muted">
               {todosPapelitos.length} papelitos no pote
             </p>
@@ -286,7 +286,7 @@ export default function PapelitosGame({ players, onBack }) {
       return (
         <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
           <ExitButton onExit={onBack} />
-          <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
             <p className="text-xs font-medium uppercase tracking-widest text-muted">
               Passe o celular para
             </p>
@@ -315,7 +315,7 @@ export default function PapelitosGame({ players, onBack }) {
       return (
         <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
           <ExitButton onExit={onBack} />
-          <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
             <div className="flex items-center justify-between text-xs text-secondary">
               <span>Faltam {pool.length} de {todosPapelitos.length}</span>
               <span
@@ -352,7 +352,7 @@ export default function PapelitosGame({ players, onBack }) {
       return (
         <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
           <ExitButton onExit={onBack} />
-          <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
             <h1 className="text-2xl font-bold tracking-tight">Tempo esgotado</h1>
             <p className="mt-2 text-sm text-secondary">
               Time {currentTeam} acertou {turnoAcertos} papelito(s) nesse turno.
@@ -386,7 +386,7 @@ export default function PapelitosGame({ players, onBack }) {
       return (
         <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
           <ExitButton onExit={onBack} />
-          <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
             <h1 className="text-2xl font-bold tracking-tight">Fim da {info.titulo.split(' — ')[0]}</h1>
             <p className="mt-2 text-sm text-secondary">Todos os papelitos foram acertados.</p>
             <div className="mt-6 flex justify-center gap-6">
@@ -419,7 +419,7 @@ export default function PapelitosGame({ players, onBack }) {
       return (
         <div className="flex min-h-[100dvh] flex-col px-6 py-8">
           <ExitButton onExit={onBack} />
-          <div className="mx-auto w-full max-w-sm flex-1">
+        <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
             <div className="flex flex-col items-center text-center">
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-glow">
                 <Trophy className="h-7 w-7 text-accent" />
@@ -461,7 +461,7 @@ export default function PapelitosGame({ players, onBack }) {
               ))}
             </ul>
           </div>
-          <div className="mx-auto w-full max-w-sm pt-6">
+        <div className="mx-auto w-full max-w-sm pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
             <button onClick={onBack} className="w-full rounded-xl px-6 py-3 text-sm text-secondary">
               Encerrar jogo
             </button>

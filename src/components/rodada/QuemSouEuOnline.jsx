@@ -71,7 +71,8 @@ function Resumo({ salaId, est, jogadores, userId, souHost, restante, onExit }) {
   const eu = r.uid === userId
   const dono = eu ? 'Você' : nomeDe(jogadores, r.uid)
   return (
-    <Moldura onExit={onExit} topo={volta(est)}>
+    <Moldura onExit={onExit} topo={volta(est)} colunas>
+      <div className="contents lg:block lg:col-start-1 lg:row-start-2">
       <h1 className="mt-2 text-2xl font-bold tracking-tight">{r.acertou ? `${dono} descobriu!` : `${dono} não descobriu`}</h1>
       <div className="mt-4">
         <Relogio restante={restante} total={12} />
@@ -82,8 +83,9 @@ function Resumo({ salaId, est, jogadores, userId, souHost, restante, onExit }) {
           <h2 className="mt-1 break-words text-3xl font-bold tracking-tight">{r.personagem}</h2>
         </div>
       )}
+      </div>
       <Placar est={est} jogadores={jogadores} userId={userId} />
-      {souHost && <BotaoProxima salaId={salaId} rotulo="Continuar" />}
+      {souHost && <div className="contents lg:block lg:col-start-1 lg:row-start-3"><BotaoProxima salaId={salaId} rotulo="Continuar" /></div>}
     </Moldura>
   )
 }

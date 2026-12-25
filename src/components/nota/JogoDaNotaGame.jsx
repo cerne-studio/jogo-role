@@ -77,7 +77,7 @@ export default function JogoDaNotaGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
         <ExitButton onExit={onBack} />
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
           <p className="text-xs font-medium uppercase tracking-widest text-accent">Tema</p>
           <h2 className="mt-1 text-xl font-bold leading-snug tracking-tight">{temaAtual.item.tema}</h2>
           <p className="mt-1 text-xs text-muted">0 = {temaAtual.item.zero} · 10 = {temaAtual.item.dez}</p>
@@ -114,7 +114,7 @@ export default function JogoDaNotaGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
         <ExitButton onExit={onBack} />
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
           <p className="text-xs font-medium uppercase tracking-widest text-secondary">
             A nota de {donoNome} era
           </p>
@@ -156,7 +156,7 @@ export default function JogoDaNotaGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col px-6 py-8">
         <ExitButton onExit={onBack} />
-        <div className="mx-auto w-full max-w-sm flex-1">
+        <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <button onClick={onBack} className="flex items-center gap-1 text-sm text-secondary">
             <ArrowLeft className="h-4 w-4" /> Sair
           </button>
@@ -175,7 +175,7 @@ export default function JogoDaNotaGame({ players, onBack }) {
             ))}
           </ul>
         </div>
-        <div className="mx-auto flex w-full max-w-sm flex-col gap-2 pt-6">
+        <div className="mx-auto flex w-full max-w-sm flex-col gap-2 pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={proximoDono}

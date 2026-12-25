@@ -23,7 +23,7 @@ function TelaMensagem({ mensagem, onExit }) {
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
       <ExitButton onExit={onExit} />
-      <p className="max-w-sm text-sm text-secondary">{mensagem}</p>
+      <p className="max-w-sm text-sm text-secondary lg:max-w-xl xl:max-w-2xl tela-foco">{mensagem}</p>
     </div>
   )
 }
@@ -82,7 +82,7 @@ function Palpitando({ salaId, est, jogadores, userId, restante, onExit }) {
   }
 
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-10 pt-8">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-10 pt-8 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
       <ExitButton onExit={onExit} />
       <p className="mt-6 text-xs font-medium uppercase tracking-widest text-muted">
         Pergunta {est.n} de {est.total} · {est.categoria}
@@ -143,7 +143,7 @@ function Revelacao({ salaId, est, jogadores, userId, souHost, restante, onExit }
   const mapa = est.placar ?? {}
   const ranking = [...jogadores].sort((a, b) => (mapa[b.user_id] ?? 0) - (mapa[a.user_id] ?? 0))
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-10 pt-8">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-10 pt-8 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
       <ExitButton onExit={onExit} />
       <p className="mt-6 text-center text-xs font-medium uppercase tracking-widest text-secondary">A resposta certa era</p>
       <motion.h1 initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mt-2 text-center text-5xl font-bold tracking-tight text-accent">
@@ -209,7 +209,7 @@ function Fim({ salaId, est, jogadores, userId, souHost, hostAusente, onExit }) {
   const campeoes = ranking.filter((j) => (mapa[j.user_id] ?? 0) === topo)
   const euGanhei = campeoes.some((j) => j.user_id === userId) && topo > 0
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-10 pt-10">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-10 pt-10 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
       <ExitButton onExit={onExit} />
       {euGanhei && <Confete />}
       <div className="mt-6 flex flex-col items-center text-center">

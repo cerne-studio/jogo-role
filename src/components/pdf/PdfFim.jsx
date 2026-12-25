@@ -14,7 +14,7 @@ export default function PdfFim({ sala, jogadores, userId, onExit }) {
     <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
       <ExitButton onExit={onExit} />
       <Confete quantidade={46} />
-      <div className="w-full max-w-sm">
+      <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-glow">
           <Trophy className="h-8 w-8 text-accent" />
         </div>

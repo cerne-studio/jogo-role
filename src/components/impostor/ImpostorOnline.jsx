@@ -22,14 +22,14 @@ function TelaMensagem({ mensagem, onExit }) {
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
       <ExitButton onExit={onExit} />
-      <p className="max-w-sm text-sm text-secondary">{mensagem}</p>
+      <p className="max-w-sm text-sm text-secondary lg:max-w-xl xl:max-w-2xl tela-foco">{mensagem}</p>
     </div>
   )
 }
 
 function Moldura({ children, onExit, rodada, total }) {
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-10 pt-8">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-10 pt-8 lg:max-w-3xl">
       <ExitButton onExit={onExit} />
       {rodada && (
         <p className="mt-6 text-xs font-medium uppercase tracking-widest text-muted">

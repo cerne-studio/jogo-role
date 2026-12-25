@@ -28,10 +28,10 @@ export default function HistoricoTela({ onBack }) {
   const totalPaginas = Math.max(1, Math.ceil(dados.total / 20))
   return (
     <main className="min-h-[100dvh] px-5 py-8">
-      <div className="mx-auto w-full max-w-md">
+      <div className="mx-auto w-full max-w-md lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
         <button onClick={onBack} className="flex items-center gap-1 text-sm text-secondary"><ArrowLeft className="h-4 w-4" /> Voltar</button>
         <h1 className="mt-6 text-2xl font-bold tracking-tight">Histórico</h1>
-        <div role="group" aria-label="Seções do histórico" className="mt-5 flex gap-1 rounded-xl border border-border bg-surface p-1">
+        <div role="group" aria-label="Seções do histórico" className="mt-5 flex gap-1 rounded-xl border border-border bg-surface p-1 lg:max-w-md">
           {Object.entries(ABAS).map(([chave, nome]) => (
             <button key={chave} aria-pressed={aba === chave} onClick={() => setAba(chave)} className={`flex-1 rounded-lg py-2 text-sm font-medium ${aba === chave ? 'bg-accent text-black' : 'text-secondary'}`}>{nome}</button>
           ))}
@@ -46,7 +46,7 @@ export default function HistoricoTela({ onBack }) {
         {erro && <p className="mt-8 rounded-xl border border-border bg-surface p-4 text-sm text-secondary" role="alert">{erro}</p>}
         {!carregando && !erro && dados.partidas.length === 0 && <p className="mt-8 text-sm text-secondary">Você ainda não terminou uma partida online.</p>}
         {!carregando && !erro && dados.partidas.length > 0 && (
-          <ul className="mt-6 space-y-3">
+          <ul className="mt-6 space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 xl:grid-cols-3">
             {dados.partidas.map((partida) => (
               <li key={partida.id} className="rounded-xl border border-border bg-surface p-4">
                 <div className="flex items-start justify-between gap-3"><strong className="text-sm">{NOMES[partida.jogo] ?? partida.jogo}</strong><span className={`text-sm font-medium ${partida.resultado === 'vitoria' ? 'text-success' : partida.resultado === 'derrota' ? 'text-danger' : 'text-secondary'}`}>{RESULTADOS[partida.resultado]}</span></div>

@@ -58,7 +58,7 @@ export default function ManadaPergunta({
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
       <ExitButton onExit={onExit} />
-      <div className="w-full max-w-sm">
+      <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
         <p className="text-xs font-medium uppercase tracking-widest text-muted">Rodada {rodada}</p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight">{pergunta}</h1>
         <div className="mt-4">

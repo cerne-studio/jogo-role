@@ -144,8 +144,8 @@ export default function RespostasPartida({ salaId, userId, sala, jogadores, rest
   return (
     <div className="flex min-h-[100dvh] flex-col px-5 pb-8 pt-6">
       <ExitButton onExit={onExit} />
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4">
-        <header className="pr-10 text-center">
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)] lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:content-start lg:gap-x-8">
+        <header className="pr-10 text-center lg:col-start-1 lg:row-start-1">
           <p className="text-[10px] font-black uppercase tracking-[0.25em] text-accent">Respostas sem Perguntas</p>
           <p className="mt-1 text-xs font-bold uppercase tracking-widest text-secondary">
             Pergunta {String(e.n).padStart(2, '0')}/{String(e.total).padStart(2, '0')}
@@ -156,9 +156,9 @@ export default function RespostasPartida({ salaId, userId, sala, jogadores, rest
         </header>
 
         {e.fase === 'resultado' ? (
-          <RespostasResultado est={e} nomes={nomes} userId={userId} restante={restante} />
+          <div className="contents lg:block lg:col-start-1 lg:row-start-2"><RespostasResultado est={e} nomes={nomes} userId={userId} restante={restante} /></div>
         ) : (
-          <>
+          <div className="contents lg:block lg:col-start-1 lg:row-start-2">
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="rounded-xl border border-border bg-surface px-2 py-2">
                 <p className="text-lg font-black tabular-nums">{e.palavras}</p>
@@ -237,10 +237,10 @@ export default function RespostasPartida({ salaId, userId, sala, jogadores, rest
                 {erro && <p className="mt-2 text-center text-xs text-danger">{erro}</p>}
               </motion.div>
             </AnimatePresence>
-          </>
+          </div>
         )}
 
-        <Placar ordem={e.ordem} placar={e.placar} acertos={e.acertos} vez={e.fase === 'resultado' ? null : e.vez} nomes={nomes} userId={userId} />
+        <div className="contents lg:block lg:col-start-2 lg:row-start-1"><Placar ordem={e.ordem} placar={e.placar} acertos={e.acertos} vez={e.fase === 'resultado' ? null : e.vez} nomes={nomes} userId={userId} /></div>
       </div>
     </div>
   )

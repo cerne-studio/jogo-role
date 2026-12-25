@@ -19,7 +19,7 @@ function TelaMensagem({ mensagem, onExit }) {
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
       <ExitButton onExit={onExit} />
-      <p className="max-w-sm text-sm text-secondary">{mensagem}</p>
+      <p className="max-w-sm text-sm text-secondary lg:max-w-xl xl:max-w-2xl tela-foco">{mensagem}</p>
     </div>
   )
 }

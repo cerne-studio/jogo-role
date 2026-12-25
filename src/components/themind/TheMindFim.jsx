@@ -7,7 +7,7 @@ export default function TheMindFim({ sala, onExit }) {
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
       <ExitButton onExit={onExit} />
-      <div className="w-full max-w-sm">
+      <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
         <div
           className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl ${
             vencedor ? 'bg-accent-glow' : 'bg-danger/15'

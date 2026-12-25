@@ -7,6 +7,7 @@ import CapaJogo from '../core/CapaJogo.jsx'
 import QrCode from '../tv/QrCode.jsx'
 import EspacoAnuncio from '../EspacoAnuncio.jsx'
 import { urlDaTv } from '../../lib/urlPublica.js'
+import { ACAO, Bloco, TelaColunas } from '../core/Tela.jsx'
 
 // Cor estável por nome (o mesmo jogador tem sempre a mesma cor)
 function corDoNome(nome) {
@@ -35,7 +36,9 @@ export default function SalaLobby({ salaId, userId, capa, codigo, jogadores, sou
   return (
     <div className="relative flex min-h-[100dvh] flex-col px-6 py-8">
       <ExitButton onExit={onExit} />
-      <div className="mx-auto w-full max-w-sm flex-1">
+      <TelaColunas>
+      <div className="mx-auto w-full max-w-sm flex-1 lg:contents">
+        <Bloco area="esq1">
         <CapaJogo src={capa} className="mb-5 mt-8" />
         <div className="flex flex-col items-center text-center">
           <p className="text-xs font-medium uppercase tracking-widest text-muted">Código da sala</p>
@@ -44,12 +47,14 @@ export default function SalaLobby({ salaId, userId, capa, codigo, jogadores, sou
             Mostre esse código pros outros jogadores digitarem no celular deles.
           </p>
         </div>
+        </Bloco>
 
+        <Bloco area="dir1" className="lg:pb-24">
         <div className="mt-8 flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-muted">
           <Users className="h-3.5 w-3.5" />
           {jogadores.length} jogador{jogadores.length === 1 ? '' : 'es'} na sala
         </div>
-        <ul className="mt-3 flex flex-col gap-2">
+        <ul className="mt-3 flex flex-col gap-2 lg:grid lg:grid-cols-2">
           {jogadores.map((j) => (
             <li
               key={j.user_id}
@@ -78,7 +83,9 @@ export default function SalaLobby({ salaId, userId, capa, codigo, jogadores, sou
             </li>
           ))}
         </ul>
+        </Bloco>
 
+        <Bloco area="esq2">
         <div className="mt-6">
           <button
             onClick={() => setMostrarTv((v) => !v)}
@@ -99,15 +106,18 @@ export default function SalaLobby({ salaId, userId, capa, codigo, jogadores, sou
             </div>
           )}
         </div>
+        </Bloco>
 
+        <Bloco area="dir2">
         {children}
 
         {!podeIniciar && (
           <p className="mt-4 text-xs text-muted">Faltam {minimo - jogadores.length} jogador(es) pra começar.</p>
         )}
+        </Bloco>
       </div>
 
-      <div className="mx-auto w-full max-w-sm pt-6">
+      <div className={`mx-auto w-full max-w-sm pt-6 ${ACAO}`}>
         {souHost ? (
           <>
             {erro && <p className="mb-3 text-sm text-danger">{erro}</p>}
@@ -124,6 +134,7 @@ export default function SalaLobby({ salaId, userId, capa, codigo, jogadores, sou
           <p className="text-center text-sm text-secondary">Aguardando o host iniciar a partida...</p>
         )}
       </div>
+      </TelaColunas>
 
       {!semAnuncio && (
         <>

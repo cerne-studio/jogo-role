@@ -19,7 +19,7 @@ function TelaMensagem({ mensagem, onExit }) {
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
       <ExitButton onExit={onExit} />
-      <p className="max-w-sm text-sm text-secondary">{mensagem}</p>
+      <p className="max-w-sm text-sm text-secondary lg:max-w-xl xl:max-w-2xl tela-foco">{mensagem}</p>
     </div>
   )
 }
@@ -83,10 +83,12 @@ export default function HintGame({ onBack }) {
 
   const bannerHost = hostAusente && (
     <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-accent/40 bg-elevated px-4 py-3 text-xs text-secondary">
-      <span>O host sumiu da sala. {erroHost && <span className="text-danger">{erroHost}</span>}</span>
-      <button onClick={assumirHost} className="shrink-0 rounded-lg bg-accent px-3 py-2 text-xs font-bold text-black">
-        Assumir o comando
-      </button>
+      <div className="contents lg:mx-auto lg:flex lg:w-full lg:max-w-4xl lg:items-center lg:justify-between xl:max-w-[clamp(72rem,75vw,90rem)]">
+        <span>O host sumiu da sala. {erroHost && <span className="text-danger">{erroHost}</span>}</span>
+        <button onClick={assumirHost} className="shrink-0 rounded-lg bg-accent px-3 py-2 text-xs font-bold text-black">
+          Assumir o comando
+        </button>
+      </div>
     </div>
   )
 

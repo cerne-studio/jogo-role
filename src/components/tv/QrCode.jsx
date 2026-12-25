@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import QRCode from 'qrcode'
 
 // QR em SVG desenhado por nós (sem innerHTML): um retângulo por módulo escuro.
-export default function QrCode({ texto, tamanho = 180, className = '' }) {
+export default function QrCode({ texto, tamanho = '10rem', rotulo = 'QR code para entrar', className = '' }) {
   const { n, escuros } = useMemo(() => {
     const qr = QRCode.create(texto, { errorCorrectionLevel: 'M' })
     const n = qr.modules.size
@@ -13,7 +13,7 @@ export default function QrCode({ texto, tamanho = 180, className = '' }) {
   return (
     <svg
       role="img"
-      aria-label="QR code pra abrir a TV"
+      aria-label={rotulo}
       viewBox={`-2 -2 ${n + 4} ${n + 4}`}
       width={tamanho}
       height={tamanho}

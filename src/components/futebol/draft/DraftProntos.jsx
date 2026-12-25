@@ -13,7 +13,7 @@ import { BotaoPrincipal } from './draftUtils.jsx'
 
 function Amistoso({ cfg, sim, escudos, onVoltar, onOutro }) {
   return (
-    <div className="mx-auto w-full max-w-[480px] px-4 pb-10 pt-4" style={{ fontFamily: 'Geist, system-ui, sans-serif' }}>
+      <div className="mx-auto w-full max-w-[480px] px-4 pb-10 pt-4 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]" style={{ fontFamily: 'Geist, system-ui, sans-serif' }}>
       <button onClick={onVoltar} className="mb-3 text-sm text-secondary">← Voltar pros times</button>
       <PartidaAoVivo sim={sim} cfg={cfg} escudos={escudos} onOutra={onOutro} />
     </div>
@@ -64,7 +64,7 @@ export default function DraftProntos({ salaId, userId, est, times, jogadores, on
   return (
     <div className="flex min-h-[100dvh] flex-col px-6 py-8">
       <ExitButton onExit={onExit} />
-      <div className="mx-auto w-full max-w-sm flex-1">
+      <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-xl xl:max-w-2xl tela-foco">
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">Draft concluído</p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight">Times prontos</h1>
         <p className="mt-1 text-sm text-secondary">

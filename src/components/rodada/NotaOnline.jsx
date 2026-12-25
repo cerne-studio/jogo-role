@@ -96,7 +96,8 @@ function Resumo({ salaId, est, jogadores, userId, souHost, restante, onExit }) {
   const r = est.resultado ?? {}
   const quem = (id) => (id === userId ? 'Você' : nomeDe(jogadores, id))
   return (
-    <Moldura onExit={onExit} est={est}>
+    <Moldura onExit={onExit} est={est} colunas>
+      <div className="contents lg:block lg:col-start-1 lg:row-start-2">
       <h1 className="mt-2 text-2xl font-bold tracking-tight">{r.anulada ? 'Vez anulada' : `A nota era ${r.nota}`}</h1>
       <div className="mt-4">
         <Relogio restante={restante} total={15} />
@@ -115,8 +116,9 @@ function Resumo({ salaId, est, jogadores, userId, souHost, restante, onExit }) {
           ))}
         </ul>
       )}
+      </div>
       <Placar est={est} jogadores={jogadores} userId={userId} />
-      {souHost && <BotaoProxima salaId={salaId} rotulo={est.n >= est.total ? 'Ver o resultado final' : 'Próxima vez já'} />}
+      {souHost && <div className="contents lg:block lg:col-start-1 lg:row-start-3"><BotaoProxima salaId={salaId} rotulo={est.n >= est.total ? 'Ver o resultado final' : 'Próxima vez já'} /></div>}
     </Moldura>
   )
 }

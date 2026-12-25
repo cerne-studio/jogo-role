@@ -184,7 +184,7 @@ export default function FutebolDemo() {
   const [aba, setAba] = useState('partida')
   return (
     <div className="min-h-screen bg-[#0a0a0b] px-4 pb-10 pt-4 text-[#f0f0f2]" style={{ fontFamily: 'Geist, system-ui, sans-serif' }}>
-      <div className="mx-auto max-w-[480px] space-y-3">
+      <div className="mx-auto max-w-[480px] space-y-3 lg:max-w-4xl">
         <div className="flex items-center justify-between">
           <h1 className="text-[20px] font-extrabold">DRAFT FC <span className="text-[13px] font-medium text-[#8b8b9a]">· demo do motor</span></h1>
         </div>

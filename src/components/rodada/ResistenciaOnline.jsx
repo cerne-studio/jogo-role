@@ -106,7 +106,8 @@ function Partida({ salaId, est, jogadores, userId, souHost, hostAusente, restant
   }
 
   return (
-    <Moldura onExit={onExit} topo={est.fase === 'papel' ? 'Resistência' : `Missão ${est.missao} de 5`}>
+    <Moldura onExit={onExit} topo={est.fase === 'papel' ? 'Resistência' : `Missão ${est.missao} de 5`} colunas>
+      <div className="contents lg:block lg:col-start-1 lg:row-start-1">
       <Trilha est={est} />
       <div className="mt-4">
         <Relogio restante={restante} total={SEGUNDOS[est.fase]} />
@@ -117,7 +118,6 @@ function Partida({ salaId, est, jogadores, userId, souHost, hostAusente, restant
       {est.fase === 'papel' && jogando && (
         <>
           <p className="mt-4 text-center text-sm text-secondary">São {est.total_espioes} traidores entre {est.participantes.length}.</p>
-          <MeuPapel carta={carta} jogadores={jogadores} />
           <div className="mt-4">
             {est.prontos.includes(userId) ? (
               <p className="text-center text-sm text-secondary">Aguardando os outros ({est.prontos.length}/{est.participantes.length})</p>
@@ -133,7 +133,7 @@ function Partida({ salaId, est, jogadores, userId, souHost, hostAusente, restant
           <Rotulo className="mt-5">{souLider ? `Escolha ${nTeam} para a missão` : `Líder: ${nome(est.lider)}`}</Rotulo>
           {souLider ? (
             <>
-              <div className="mt-2 grid grid-cols-2 gap-2">
+              <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-3">
                 {est.participantes.map((id) => (
                   <button
                     key={id}
@@ -215,7 +215,8 @@ function Partida({ salaId, est, jogadores, userId, souHost, hostAusente, restant
       )}
 
       {erro && <p className="mt-3 text-center text-sm text-danger">{erro}</p>}
-      {jogando && est.fase !== 'papel' && <MeuPapel carta={carta} jogadores={jogadores} />}
+      </div>
+      {jogando && <div className="contents lg:block lg:col-start-2 lg:row-start-1"><MeuPapel carta={carta} jogadores={jogadores} /></div>}
     </Moldura>
   )
 }
@@ -231,8 +232,9 @@ function FimResistencia(props) {
       titulo={leais ? 'Os leais venceram' : 'Os traidores venceram'}
       detalhe={est.motivo === 'rejeicoes' ? 'Cinco equipes reprovadas seguidas' : leais ? 'Três missões bem-sucedidas' : 'Três missões sabotadas'}
     >
+      <div className="contents lg:block lg:col-start-1 lg:row-start-2">
       <Rotulo className="mt-5">Quem era quem</Rotulo>
-      <ul className="mt-2 flex flex-col gap-1.5">
+      <ul className="mt-2 flex flex-col gap-1.5 lg:grid lg:grid-cols-2">
         {Object.entries(est.papeis ?? {}).map(([id, papel]) => (
           <li key={id} className="flex items-center justify-between rounded-lg bg-white/5 px-4 py-2 text-sm">
             <span className="min-w-0 truncate">{id === userId ? 'Você' : nomeDe(jogadores, id)}</span>
@@ -240,6 +242,7 @@ function FimResistencia(props) {
           </li>
         ))}
       </ul>
+      </div>
     </Fim>
   )
 }

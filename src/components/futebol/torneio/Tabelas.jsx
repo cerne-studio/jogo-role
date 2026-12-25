@@ -23,7 +23,7 @@ export function TabelasGrupos({ torneio, ate, meuId, grupoInicial = 0 }) {
                   <span className="flex items-center gap-2">
                     <span className={`h-5 w-0.5 rounded ${i < 2 ? 'bg-success' : 'bg-transparent'}`} />
                     <Escudo time={timePorId(torneio, l.id)} tam={26} />
-                    <span className="max-w-[92px] truncate font-semibold">{l.nome}</span>
+                    <span className="max-w-[92px] truncate font-semibold lg:max-w-[180px]">{l.nome}</span>
                   </span>
                 </td>
                 <td>{l.j}</td><td>{l.v}</td><td>{l.e}</td><td>{l.d}</td><td>{l.sg > 0 ? `+${l.sg}` : l.sg}</td>

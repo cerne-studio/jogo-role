@@ -41,7 +41,7 @@ export default function DraftEntrada({ jogo, onSolo, onAmigos, onExit }) {
     return (
       <div className="flex min-h-[100dvh] flex-col px-6 py-8">
         <ExitButton onExit={onExit} />
-        <div className="mx-auto w-full max-w-sm flex-1">
+      <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <button onClick={onExit} className="flex items-center gap-1 text-sm text-secondary">
             <ArrowLeft className="h-4 w-4" /> Voltar
           </button>
@@ -78,7 +78,7 @@ export default function DraftEntrada({ jogo, onSolo, onAmigos, onExit }) {
   return (
     <div className="flex min-h-[100dvh] flex-col px-6 py-8">
       <ExitButton onExit={onExit} />
-      <div className="mx-auto w-full max-w-sm flex-1">
+      <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
         <button onClick={() => setFase('modo')} className="flex items-center gap-1 text-sm text-secondary">
           <ArrowLeft className="h-4 w-4" /> Voltar
         </button>
@@ -94,7 +94,7 @@ export default function DraftEntrada({ jogo, onSolo, onAmigos, onExit }) {
         <DraftConfig valor={cfg} onChange={setCfg} />
         {erro && <p className="mt-4 text-sm text-danger">{erro}</p>}
       </div>
-      <div className="mx-auto w-full max-w-sm pt-6">
+      <div className="mx-auto w-full max-w-sm pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
         <BotaoPrincipal disabled={!nome.trim() || enviando} onClick={montarSolo}>
           {enviando ? 'Montando...' : 'Montar meu time'}
         </BotaoPrincipal>

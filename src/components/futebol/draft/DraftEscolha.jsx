@@ -106,7 +106,7 @@ export default function DraftEscolha({ salaId, userId, est, jogadores, agora, ti
   return (
     <div className="flex min-h-[100dvh] flex-col">
       <ExitButton onExit={onExit} />
-      <div className="mx-auto w-full max-w-sm flex-1 px-5 pb-28 pt-5">
+      <div className="mx-auto w-full max-w-sm flex-1 px-5 pb-28 pt-5 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
         <div className="flex items-center gap-3 pr-10">
           <div className="min-w-0 flex-1 rounded-2xl border border-border bg-surface px-4 py-3">
             <p className="text-lg font-extrabold leading-tight">
@@ -124,7 +124,7 @@ export default function DraftEscolha({ salaId, userId, est, jogadores, agora, ti
           <Cronometro restante={restante} total={Math.max(30, restante)} tam={64} />
         </div>
 
-        <div className="mt-4 grid grid-cols-[1.25fr_1fr] gap-3">
+        <div className="mt-4 grid grid-cols-[1.25fr_1fr] gap-3 lg:grid-cols-2 lg:gap-8">
           <MiniCampo formacao={formacao} picks={picks} destaque={slotFinal} compativeis={selecionado ? selecionado.slots : null} filtro={slotFiltro} onSlot={tocarVaga} />
           <div className="flex flex-col gap-3">
             <div className="rounded-2xl border border-border bg-surface px-3 py-3">
@@ -185,7 +185,7 @@ export default function DraftEscolha({ salaId, userId, est, jogadores, agora, ti
             />
           </label>
 
-          <ul className="mt-3 flex flex-col gap-2">
+          <ul className="mt-3 flex flex-col gap-2 lg:grid lg:grid-cols-2">
             {!carregou && <li className="px-2 py-6 text-center text-sm text-secondary">Carregando opções...</li>}
             {carregou && visiveis.length === 0 && <li className="px-2 py-6 text-center text-sm text-secondary">Ninguém com esse nome.</li>}
             {visiveis.map((o) => {
@@ -225,7 +225,7 @@ export default function DraftEscolha({ salaId, userId, est, jogadores, agora, ti
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-canvas via-canvas to-transparent px-5 pb-5 pt-6">
-        <div className="mx-auto w-full max-w-sm">
+        <div className="mx-auto w-full max-w-sm lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)] lg:px-5">
           <button
             disabled={!selecionado || enviando}
             onClick={confirmar}

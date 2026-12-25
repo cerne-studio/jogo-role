@@ -136,15 +136,15 @@ export default function TabuGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col px-6 py-8">
         <ExitButton onExit={onBack} />
-        <div className="mx-auto w-full max-w-sm flex-1">
+        <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <button onClick={onBack} className="flex items-center gap-1 text-sm text-secondary">
             <ArrowLeft className="h-4 w-4" /> Voltar
           </button>
-          <div className="mt-6 flex flex-col items-center text-center">
+          <div className="mt-6 flex flex-col items-center text-center lg:flex-row lg:justify-center lg:gap-4">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-glow">
               <Ban className="h-7 w-7 text-accent" />
             </div>
-            <h1 className="mt-4 text-2xl font-bold tracking-tight">Configurar Tabu</h1>
+            <h1 className="mt-4 text-2xl font-bold tracking-tight lg:mt-0">Configurar Tabu</h1>
           </div>
 
           <p className="mt-8 text-xs font-medium uppercase tracking-widest text-muted">
@@ -173,7 +173,7 @@ export default function TabuGame({ players, onBack }) {
           <p className="mt-8 text-xs font-medium uppercase tracking-widest text-muted">
             Categorias ativas
           </p>
-          <div className="mt-3 flex flex-col gap-2">
+          <div className="mt-3 flex flex-col gap-2 lg:grid lg:grid-cols-3">
             {categoriasTabu.map((cat) => {
               const ativa = categoriasAtivas.includes(cat)
               return (
@@ -192,7 +192,7 @@ export default function TabuGame({ players, onBack }) {
             })}
           </div>
         </div>
-        <div className="mx-auto w-full max-w-sm pt-6">
+        <div className="mx-auto w-full max-w-sm pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <motion.button
             whileTap={{ scale: categoriasAtivas.length > 0 ? 0.97 : 1 }}
             disabled={categoriasAtivas.length === 0}
@@ -210,7 +210,7 @@ export default function TabuGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
         <ExitButton onExit={onBack} />
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
           <p className="text-xs font-medium uppercase tracking-widest text-muted">
             Passe o celular para
           </p>
@@ -247,7 +247,7 @@ export default function TabuGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
         <ExitButton onExit={onBack} />
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco-alta">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span>
               Carta {cardIndex + 1} de {cartas.length}
@@ -307,7 +307,7 @@ export default function TabuGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
         <ExitButton onExit={onBack} />
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
           <h1 className="text-2xl font-bold tracking-tight">Fim da rodada</h1>
           <p className="mt-2 text-sm text-secondary">
             {descritorNome} e {adivinhadorNome} acertaram {roundAcertos} de {cartas.length}{' '}
@@ -335,7 +335,7 @@ export default function TabuGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col px-6 py-8">
         <ExitButton onExit={onBack} />
-        <div className="mx-auto w-full max-w-sm flex-1">
+        <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <h1 className="text-2xl font-bold tracking-tight">Placar</h1>
           <ul className="mt-6 flex flex-col gap-2">
             {ordenado.map((name) => (
@@ -351,7 +351,7 @@ export default function TabuGame({ players, onBack }) {
             ))}
           </ul>
         </div>
-        <div className="mx-auto flex w-full max-w-sm flex-col gap-2 pt-6">
+        <div className="mx-auto flex w-full max-w-sm flex-col gap-2 pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={proximaDupla}

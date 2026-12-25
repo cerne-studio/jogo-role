@@ -26,7 +26,7 @@ export default function PdfResultado({ salaId, userId, sala, jogadores, juizNome
     <div className="flex min-h-[100dvh] flex-col px-5 py-6">
       <ExitButton onExit={onExit} />
       {res.vencedor_id === userId && <Confete />}
-      <div className="mx-auto w-full max-w-sm flex-1 pb-28">
+      <div className="mx-auto w-full max-w-sm flex-1 pb-28 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)] lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-x-8">
         <Cabecalho rodada={est.rodada} juizNome={juizNome} souJuiz={souJuiz} />
         <div className="mt-3">
           <Placar jogadores={jogadores} pontuacoes={est.pontuacoes} meta={est.meta} userId={userId} juizId={est.juiz_id} />
@@ -36,7 +36,7 @@ export default function PdfResultado({ salaId, userId, sala, jogadores, juizNome
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.1 }}
-          className="mt-6 flex items-center gap-2 rounded-2xl border border-accent/40 bg-accent-glow px-4 py-3 text-accent"
+          className="mt-6 flex items-center gap-2 rounded-2xl border border-accent/40 bg-accent-glow px-4 py-3 text-accent lg:self-start"
         >
           <Crown className="h-6 w-6" />
           <p className="text-base font-extrabold">
@@ -71,7 +71,7 @@ export default function PdfResultado({ salaId, userId, sala, jogadores, juizNome
       </div>
 
       <div className="fixed inset-x-0 bottom-0 border-t border-border bg-canvas/95 px-5 py-4 backdrop-blur">
-        <div className="mx-auto w-full max-w-sm">
+        <div className="mx-auto w-full max-w-sm lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           {podeAvancar ? (
             <>
               {erro && <p className="mb-2 text-center text-sm text-danger">{erro}</p>}

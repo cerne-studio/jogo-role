@@ -11,7 +11,7 @@ export default function PdfEspera({ salaId, userId, sala, jogadores, juizNome, s
   return (
     <div className="flex min-h-[100dvh] flex-col px-5 py-6">
       <ExitButton onExit={onExit} />
-      <div className="mx-auto w-full max-w-sm flex-1">
+      <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-xl xl:max-w-2xl tela-foco">
         <Cabecalho rodada={est.rodada} juizNome={juizNome} souJuiz={souJuiz} />
         <div className="mt-3">
           <Placar jogadores={jogadores} pontuacoes={est.pontuacoes} meta={est.meta} userId={userId} juizId={est.juiz_id} />

@@ -32,7 +32,7 @@ export default function HintFim({ salaId, sala, jogadores, userId, souHost, host
   }
 
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-10 pt-10">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-10 pt-10 lg:max-w-xl xl:max-w-2xl">
       <ExitButton onExit={onExit} />
       {ganhei && <Confete />}
       <div className="mt-6 flex flex-col items-center text-center">

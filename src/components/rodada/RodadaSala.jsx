@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Trophy } from 'lucide-react'
 import ExitButton from '../core/ExitButton.jsx'
 import Confete from '../core/Confete.jsx'
+import { LARGURA } from '../core/Tela.jsx'
 import CriarOuEntrarSala from '../sala/CriarOuEntrarSala.jsx'
 import SalaLobby from '../sala/SalaLobby.jsx'
 import useJogadorAtual from '../sala/useJogadorAtual.js'
@@ -19,17 +20,17 @@ export function TelaMensagem({ mensagem, onExit }) {
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
       <ExitButton onExit={onExit} />
-      <p className="max-w-sm text-sm text-secondary">{mensagem}</p>
+      <p className="max-w-sm text-sm text-secondary lg:max-w-xl xl:max-w-2xl tela-foco">{mensagem}</p>
     </div>
   )
 }
 
-export function Moldura({ children, onExit, est, topo }) {
+export function Moldura({ children, onExit, est, topo, colunas = false }) {
   const rotulo = topo ?? (est?.n > 0 ? `Vez ${est.n} de ${est.total}` : '')
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-20 pt-8">
+    <div className={`mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-20 pt-8 ${colunas ? `${LARGURA.coluna} lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:content-start lg:gap-x-8` : 'lg:max-w-3xl'}`}>
       <ExitButton onExit={onExit} />
-      {rotulo && <p className="mt-6 text-xs font-medium uppercase tracking-widest text-muted">{rotulo}</p>}
+      {rotulo && <p className="mt-6 text-xs font-medium uppercase tracking-widest text-muted lg:col-span-2 lg:row-start-1">{rotulo}</p>}
       {children}
     </div>
   )
@@ -60,7 +61,7 @@ export function Opcoes({ rotulo, valores, atual, sufixo = '', travado, onEscolhe
   return (
     <div className="mt-6">
       <Rotulo>{rotulo}</Rotulo>
-      <div className="mt-3 grid grid-cols-3 gap-2 min-[360px]:grid-cols-4">
+      <div className="mt-3 grid grid-cols-3 gap-2 min-[360px]:grid-cols-4 lg:grid-cols-6">
         {valores.map((v) => (
           <Chip key={v} ativo={atual === v} disabled={travado} onClick={() => onEscolher(v)}>
             {v}
@@ -120,7 +121,7 @@ export function Placar({ est, jogadores, userId }) {
   const mapa = est.placar ?? {}
   const ranking = [...jogadores].sort((a, b) => (mapa[b.user_id] ?? 0) - (mapa[a.user_id] ?? 0))
   return (
-    <>
+    <div className="contents lg:block lg:col-start-2 lg:row-start-2 lg:row-span-3">
       <Rotulo className="mt-5">Placar</Rotulo>
       <ul className="mt-2 flex flex-col gap-1.5">
         {ranking.map((j, i) => (
@@ -133,7 +134,7 @@ export function Placar({ est, jogadores, userId }) {
           </li>
         ))}
       </ul>
-    </>
+    </div>
   )
 }
 
@@ -166,7 +167,7 @@ export function SeguirSemFalta({ salaId, est }) {
 export function Fim({ salaId, est, souHost, hostAusente, onExit, festa, rotulo, titulo, detalhe, children }) {
   const { ocupado, erro, rodar } = useAcaoSala()
   return (
-    <Moldura onExit={onExit} topo="">
+    <Moldura onExit={onExit} topo="" colunas>
       {festa && <Confete />}
       <div className="mt-8 flex flex-col items-center text-center">
         <Trophy className="h-14 w-14 text-accent" />

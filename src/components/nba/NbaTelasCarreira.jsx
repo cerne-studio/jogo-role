@@ -11,7 +11,7 @@ import { utilidade } from '../../nba/engine/pesos.js'
 import { BotaoPrimario, CartaoJogador, GraficoOvr, Stat, TimeEscudo, Titulo, fmtMi, fmtNum, NOMES_PREMIO, posicaoSigla } from './ui.jsx'
 
 const Pagina = ({ children }) => (
-  <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-6 pt-14 lg:max-w-2xl">{children}</div>
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-6 pt-14 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">{children}</div>
 )
 const entrada = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.25 } }
 

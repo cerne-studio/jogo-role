@@ -53,7 +53,7 @@ export default function TheMindMao({ salaId, userId, sala, jogadores, onExit }) 
   return (
     <div className="flex min-h-[100dvh] flex-col px-6 py-8">
       <ExitButton onExit={onExit} />
-      <div className="mx-auto w-full max-w-sm flex-1">
+      <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-xl xl:max-w-2xl tela-foco">
         <div className="flex items-center justify-between">
           <p className="text-xs font-medium uppercase tracking-widest text-muted">Rodada {rodada} de 7</p>
           <div className="flex items-center gap-3">
@@ -127,7 +127,7 @@ export default function TheMindMao({ salaId, userId, sala, jogadores, onExit }) 
         {erro && <p className="mt-4 text-sm text-danger">{erro}</p>}
       </div>
 
-      <div className="mx-auto flex w-full max-w-sm flex-col gap-2 pt-6">
+      <div className="mx-auto flex w-full max-w-sm flex-col gap-2 pt-6 lg:max-w-xl xl:max-w-2xl tela-foco">
         {minhaMao && minhaMao.length > 0 && (
           <motion.button
             whileTap={{ scale: 0.97 }}

@@ -77,3 +77,13 @@ body {
 .kart-aviso { animation: kart-aviso 1.7s both }
 @keyframes kart-item { 0%, 100% { transform: translateY(0) rotate(-5deg) } 50% { transform: translateY(-5px) rotate(5deg) } }
 .kart-item { animation: kart-item 1.5s ease-in-out infinite; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, .5)) }
+
+/* PC: telas de uma coisa só (rodada, voto, passa o aparelho) crescem inteiras, letra e botão junto.
+   A altura mínima evita empurrar o botão pra fora em janela baixa. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .tela-foco { zoom: 1.15; }
+}
+@media (min-width: 1600px) and (min-height: 860px) {
+  .tela-foco { zoom: 1.4; }
+  .tela-foco-alta { zoom: 1.25; }
+}

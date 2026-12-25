@@ -16,7 +16,7 @@ function Moldura({ onExit, children }) {
   return (
     <div className="min-h-[100dvh] px-5 pb-12 pt-6">
       <ExitButton onExit={onExit} />
-      <div className="mx-auto w-full max-w-sm space-y-4">{children}</div>
+      <div className="mx-auto w-full max-w-sm space-y-4 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)] lg:grid lg:space-y-0 lg:gap-4">{children}</div>
     </div>
   )
 }
@@ -137,7 +137,7 @@ export default function TorneioGame({ salaId, userId, est, jogadores, onExit }) 
     return (
       <div className="min-h-[100dvh] px-4 pb-12 pt-6">
         <ExitButton onExit={onExit} />
-        <div className="mx-auto w-full max-w-[480px]">
+        <div className="mx-auto w-full max-w-[480px] lg:max-w-4xl">
           <JogoTorneio
             salaId={salaId} torneio={torneio} etapa={etapa} jogo={meuJogo}
             onAssistiu={() => marcarAssistido(meuJogo.id)} onVoltar={() => setView('resumo')}

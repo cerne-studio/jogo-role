@@ -47,7 +47,7 @@ export default function SecretVote({ playerName, index, total, isTraidor, onVote
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 300, damping: 26 }}
-            className="w-full max-w-sm text-center"
+        className="w-full max-w-sm text-center lg:max-w-xl xl:max-w-2xl tela-foco"
           >
             <p className="text-xs font-medium uppercase tracking-widest text-muted">
               Voto secreto da missão
@@ -78,7 +78,7 @@ export default function SecretVote({ playerName, index, total, isTraidor, onVote
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 26 } }}
             exit={{ opacity: 0, y: -8, transition: { duration: 0.12 } }}
-            className="w-full max-w-sm text-center"
+        className="w-full max-w-sm text-center lg:max-w-xl xl:max-w-2xl tela-foco"
           >
             <div className="rounded-2xl border border-border-strong bg-elevated px-8 py-12 shadow-[0_20px_60px_-20px_rgba(245,158,11,0.2)]">
               {isTraidor ? (

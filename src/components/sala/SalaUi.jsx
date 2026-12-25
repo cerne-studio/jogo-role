@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import { supabase } from '../../lib/supabase.js'
+import { LARGURA } from '../core/Tela.jsx'
 
 // Pecinhas de interface compartilhadas pelos jogos online novos.
 
@@ -67,19 +68,21 @@ export function BannerHost({ ausente, salaId }) {
   const [erro, setErro] = useState('')
   if (!ausente) return null
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-accent/40 bg-elevated px-4 py-3 text-xs text-secondary">
-      <span>
-        O host sumiu da sala. {erro && <span className="text-danger">{erro}</span>}
-      </span>
-      <button
-        onClick={async () => {
-          const { error } = await supabase.rpc('sala_assumir_host', { p_sala_id: salaId })
-          setErro(error ? error.message : '')
-        }}
-        className="min-h-[44px] shrink-0 rounded-lg bg-accent px-3 py-2 text-xs font-bold text-black"
-      >
-        Assumir o comando
-      </button>
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-accent/40 bg-elevated px-4 py-3 text-xs text-secondary">
+      <div className="flex items-center justify-between gap-3 lg:mx-auto lg:w-full lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
+        <span>
+          O host sumiu da sala. {erro && <span className="text-danger">{erro}</span>}
+        </span>
+        <button
+          onClick={async () => {
+            const { error } = await supabase.rpc('sala_assumir_host', { p_sala_id: salaId })
+            setErro(error ? error.message : '')
+          }}
+          className="min-h-[44px] shrink-0 rounded-lg bg-accent px-3 py-2 text-xs font-bold text-black"
+        >
+          Assumir o comando
+        </button>
+      </div>
     </div>
   )
 }

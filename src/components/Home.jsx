@@ -1,10 +1,11 @@
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { CAPAS, LOGO as logoRole } from '../assets/role/index.js'
-import { Gamepad2, Lightbulb, Skull, Users, Theater, Hash, HelpCircle, Ban, Target, StickyNote, Milk, TrendingUp, Brain, Layers, MessageCircleQuestion, Trophy, Smartphone, Share2, User } from 'lucide-react'
+import { Gamepad2, Lightbulb, Skull, Users, Theater, Hash, HelpCircle, Ban, Target, StickyNote, Milk, TrendingUp, Brain, Layers, MessageCircleQuestion, Trophy, Smartphone, Share2, User, Monitor } from 'lucide-react'
 import { observarAuth, temSupabase, usuarioAtual } from '../lib/supabase.js'
 import EspacoAnuncio from './EspacoAnuncio.jsx'
 import PrivacidadeModal from './PrivacidadeModal.jsx'
+import { LARGURA } from './core/Tela.jsx'
 
 // secao: 'celulares' (cada um no seu celular), 'passa' (um celular passando de mão em mão), 'solo'
 const GAMES_BASE = [
@@ -312,7 +313,7 @@ function Destaque({ game, onSelect }) {
       transition={{ type: 'spring', stiffness: 260, damping: 24 }}
       whileTap={{ scale: 0.98 }}
       onClick={() => onSelect(game)}
-      className="relative flex min-h-[188px] w-full overflow-hidden rounded-3xl border border-white/10 bg-[#04251a] text-left"
+      className="relative flex min-h-[188px] w-full overflow-hidden rounded-3xl border border-white/10 bg-[#04251a] text-left lg:min-h-[240px]"
     >
       <img
         src={game.capa}
@@ -320,11 +321,11 @@ function Destaque({ game, onSelect }) {
         className="absolute inset-y-0 right-0 h-full w-[72%] object-cover object-[78%_50%]"
         style={{ maskImage: 'linear-gradient(to right, transparent 0%, #000 38%)', WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 38%)' }}
       />
-      <div className="relative flex w-[54%] flex-col justify-between p-5">
+      <div className="relative flex w-[54%] flex-col justify-between p-5 lg:w-[44%] lg:p-8">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-accent">{game.tag}</span>
-          <h2 className="mt-3 text-[26px] font-black leading-none tracking-tight">{game.nome}</h2>
-          <p className="mt-2 text-[12px] leading-snug text-white/75">{game.descBanner ?? game.desc}</p>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-accent lg:text-sm">{game.tag}</span>
+          <h2 className="mt-3 text-[26px] font-black leading-none tracking-tight lg:text-4xl">{game.nome}</h2>
+          <p className="mt-2 text-[12px] leading-snug text-white/75 lg:text-base">{game.descBanner ?? game.desc}</p>
         </div>
         <span className="mt-4 inline-flex w-fit rounded-full bg-accent px-5 py-2 text-xs font-extrabold uppercase tracking-wide text-black">Jogar</span>
       </div>
@@ -334,7 +335,7 @@ function Destaque({ game, onSelect }) {
 
 // Topo do cartão: a capa do jogo quando existe; senão um bloco na cor do jogo com o ícone grande (mesma proporção 3:2)
 function TopoCartao({ game, larga }) {
-  const caixa = larga ? 'w-[42%] shrink-0 self-stretch' : 'aspect-[3/2] w-full'
+  const caixa = larga ? 'w-[42%] shrink-0 self-stretch lg:aspect-[3/2] lg:w-full' : 'aspect-[3/2] w-full'
   if (game.capa) {
     return <img src={game.capa} alt="" loading="lazy" decoding="async" className={`${caixa} object-cover`} />
   }
@@ -358,10 +359,10 @@ function Cartao({ game, i, onSelect, larga }) {
       transition={{ delay: 0.04 * i, type: 'spring', stiffness: 300, damping: 26 }}
       whileTap={{ scale: 0.97 }}
       onClick={() => onSelect(game)}
-      className={`overflow-hidden rounded-2xl border border-border bg-surface text-left transition-colors hover:border-border-strong ${larga ? 'col-span-2 flex' : ''}`}
+      className={`overflow-hidden rounded-2xl border border-border bg-surface text-left transition-colors hover:border-border-strong ${larga ? 'col-span-2 flex lg:col-span-1 lg:block' : ''}`}
     >
       <TopoCartao game={game} larga={larga} />
-      <div className={`p-3.5 ${larga ? 'flex min-w-0 flex-1 flex-col justify-center' : ''}`}>
+      <div className={`p-3.5 ${larga ? 'flex min-w-0 flex-1 flex-col justify-center lg:block' : ''}`}>
         <h3 className="text-[15px] font-bold leading-tight tracking-tight">{game.nome}</h3>
         <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-secondary">{game.desc}</p>
         <span className="mt-2.5 inline-block text-[10px] font-semibold uppercase tracking-widest" style={{ color: game.cor }}>
@@ -378,7 +379,7 @@ const MODOS = [
   { id: 'online', rotulo: 'Online', icon: Smartphone, secoes: ['celulares'], frase: 'Cada um no seu celular, com código de sala.' },
 ]
 
-export default function Home({ modo, onModo, onSelectGame, onAccount }) {
+export default function Home({ modo, onModo, onSelectGame, onAccount, onTv }) {
   const atual = MODOS.find((m) => m.id === modo) ?? MODOS[0]
   const jogos = GAMES.filter((g) => atual.secoes.includes(g.secao))
   const destaque = jogos.find((g) => g.destaque)
@@ -399,14 +400,14 @@ export default function Home({ modo, onModo, onSelectGame, onAccount }) {
   return (
     <div className="relative min-h-[100dvh] overflow-x-hidden px-5 pb-14 pt-10">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,rgba(255,186,56,0.14),transparent_70%)]" />
-      <div className="relative mx-auto w-full max-w-md">
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 24 }}>
-          <div className="flex items-start justify-between gap-4">
+      <div className={`relative mx-auto w-full max-w-md lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]`}>
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 24 }} className="lg:grid lg:grid-cols-[auto_1fr_auto] lg:items-center">
+          <div className="flex items-start justify-between gap-4 lg:contents">
             <img src={logoRole} alt="Rolê" className="h-auto w-28" />
-            <button onClick={onAccount} className="rounded-lg px-2 py-1 text-xs font-medium text-secondary transition-colors hover:bg-white/5 hover:text-primary">{temConta ? 'Minha conta' : 'Entrar'}</button>
+            <div className="flex items-center gap-2 lg:col-start-3 lg:row-start-1"><button onClick={onTv} className="hidden items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-secondary transition-colors hover:bg-white/5 hover:text-primary [@media(min-width:900px)_and_(min-height:500px)]:inline-flex"><Monitor className="h-3.5 w-3.5" />Modo TV</button><button onClick={onAccount} className="rounded-lg px-2 py-1 text-xs font-medium text-secondary transition-colors hover:bg-white/5 hover:text-primary">{temConta ? 'Minha conta' : 'Entrar'}</button></div>
           </div>
           <h1 className="sr-only">Jogo do Rolê</h1>
-          <div role="group" aria-label="Como vocês vão jogar" className="mt-5 grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-white/5 p-1">
+          <div role="group" aria-label="Como vocês vão jogar" className="mt-5 grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-white/5 p-1 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:w-[360px] lg:justify-self-center">
             {MODOS.map((m) => {
               const ativo = m.id === atual.id
               const Icone = m.icon
@@ -424,7 +425,7 @@ export default function Home({ modo, onModo, onSelectGame, onAccount }) {
               )
             })}
           </div>
-          <p className="mt-3 text-sm text-secondary">{atual.frase} {jogos.length} jogos.</p>
+          <p className="mt-3 text-sm text-secondary lg:col-span-3">{atual.frase} {jogos.length} jogos.</p>
         </motion.div>
 
         {destaque && (
@@ -448,7 +449,7 @@ export default function Home({ modo, onModo, onSelectGame, onAccount }) {
                   <span className="text-[11px] text-muted">{s.dica}</span>
                 </div>
               )}
-              <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3">
+              <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
                 {lista.map((g, i) => (
                   <Cartao key={g.id} game={g} i={i} onSelect={onSelectGame} larga={lista.length % 2 === 1 && i === lista.length - 1} />
                 ))}

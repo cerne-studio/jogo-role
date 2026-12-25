@@ -45,7 +45,7 @@ export default function PapelitoCollect({ playerName, index, total, quantidade, 
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 300, damping: 26 }}
-            className="w-full max-w-sm text-center"
+      className="w-full max-w-sm text-center lg:max-w-xl xl:max-w-2xl tela-foco"
           >
             <p className="text-xs font-medium uppercase tracking-widest text-muted">
               Papelitos {index + 1} de {total}
@@ -76,7 +76,7 @@ export default function PapelitoCollect({ playerName, index, total, quantidade, 
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 26 } }}
             exit={{ opacity: 0, y: -8, transition: { duration: 0.12 } }}
-            className="w-full max-w-sm text-center"
+        className="w-full max-w-sm text-center lg:max-w-xl xl:max-w-2xl tela-foco"
           >
             <div className="rounded-2xl border border-border-strong bg-elevated px-6 py-8">
               <p className="text-xs font-medium uppercase tracking-widest text-secondary">

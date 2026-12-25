@@ -18,7 +18,7 @@ export default function KartEntrada({ onBack }) {
   if (papel === 'controle') return <KartControle codigo={codigo} onSair={() => setPapel(null)} />
   return (
     <div className="min-h-[100dvh] bg-[#0d0f18] px-6 py-8 text-white">
-      <div className="mx-auto max-w-md">
+      <div className="mx-auto max-w-md lg:max-w-xl xl:max-w-2xl">
         <button type="button" onClick={onBack} aria-label="Voltar" className="rounded-full bg-white/10 p-2.5"><ArrowLeft className="h-5 w-5" /></button>
         <h1 className="mt-8 text-6xl font-black italic leading-none" style={{ textShadow: '0 5px 0 #ff2f6d' }}>NITRO<br /><span className="text-[#ffd23a]">RUMBLE</span></h1>
         <p className="mt-4 text-white/70">Corrida de kart com 24 na pista. A TV mostra a corrida e o celular é o volante. De 1 a 4 jogadores.</p>

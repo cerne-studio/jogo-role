@@ -194,7 +194,8 @@ function Turno({ jogo, salaId, est, jogadores, userId, restante, onExit }) {
 function Resumo({ salaId, est, jogadores, userId, souHost, restante, onExit }) {
   const acertos = (est.log ?? []).filter((l) => l.res === 'acerto').length
   return (
-    <Moldura onExit={onExit} est={est}>
+    <Moldura onExit={onExit} est={est} colunas>
+      <div className="contents lg:block lg:col-start-1 lg:row-start-2">
       <h1 className="mt-2 text-2xl font-bold tracking-tight">
         {est.vez === userId ? 'Você' : nomeDe(jogadores, est.vez)}: {acertos} acerto{acertos === 1 ? '' : 's'}
       </h1>
@@ -202,8 +203,9 @@ function Resumo({ salaId, est, jogadores, userId, souHost, restante, onExit }) {
         <Relogio restante={restante} total={12} />
       </div>
       <Cartas log={est.log} jogadores={jogadores} userId={userId} />
+      </div>
       <Placar est={est} jogadores={jogadores} userId={userId} />
-      {souHost && <BotaoProxima salaId={salaId} rotulo={est.n >= est.total ? 'Ver o resultado final' : 'Próxima vez já'} />}
+      {souHost && <div className="contents lg:block lg:col-start-1 lg:row-start-3"><BotaoProxima salaId={salaId} rotulo={est.n >= est.total ? 'Ver o resultado final' : 'Próxima vez já'} /></div>}
     </Moldura>
   )
 }

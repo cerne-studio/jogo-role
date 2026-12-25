@@ -56,20 +56,20 @@ export default function PdfMao({ salaId, userId, sala, jogadores, juizNome, onEx
   return (
     <div className="flex min-h-[100dvh] flex-col px-5 py-6">
       <ExitButton onExit={onExit} />
-      <div className="mx-auto w-full max-w-sm flex-1 pb-28">
-        <Cabecalho rodada={est.rodada} juizNome={juizNome} souJuiz={false} />
-        <div className="mt-3">
+      <div className="mx-auto w-full max-w-sm flex-1 pb-28 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)] lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-x-8">
+        <div className="contents lg:block lg:col-start-1 lg:row-start-1"><Cabecalho rodada={est.rodada} juizNome={juizNome} souJuiz={false} /></div>
+        <div className="mt-3 lg:col-start-1 lg:row-start-2">
           <Placar jogadores={jogadores} pontuacoes={est.pontuacoes} meta={est.meta} userId={userId} juizId={est.juiz_id} />
         </div>
 
-        <div className="mt-5">
+        <div className="mt-5 lg:col-start-1 lg:row-start-3">
           <PretaCard preta={est.preta} respostas={textosEscolhidos} />
         </div>
 
-        <p className="mt-6 text-xs font-medium uppercase tracking-widest text-muted">
+        <p className="mt-6 text-xs font-medium uppercase tracking-widest text-muted lg:col-start-2 lg:row-start-1">
           Sua mão · escolha {precisa === 1 ? 'uma carta' : `${precisa} cartas, na ordem`}
         </p>
-        <div className="mt-3 flex flex-col gap-2">
+        <div className="mt-3 flex flex-col gap-2 lg:col-start-2 lg:row-start-2 lg:grid lg:grid-cols-2 xl:grid-cols-3">
           {mao === null ? (
             <p className="text-sm text-muted">Carregando...</p>
           ) : (
@@ -104,7 +104,7 @@ export default function PdfMao({ salaId, userId, sala, jogadores, juizNome, onEx
       </div>
 
       <div className="fixed inset-x-0 bottom-0 border-t border-border bg-canvas/95 px-5 py-4 backdrop-blur">
-        <div className="mx-auto w-full max-w-sm">
+        <div className="mx-auto w-full max-w-sm lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           {erro && <p className="mb-2 text-center text-sm text-danger">{erro}</p>}
           <BotaoPrimario disabled={sel.length !== precisa} carregando={enviando} onClick={jogar}>
             {enviando ? 'Enviando...' : sel.length === precisa ? 'Jogar essa' : `Escolha ${precisa - sel.length} carta(s)`}

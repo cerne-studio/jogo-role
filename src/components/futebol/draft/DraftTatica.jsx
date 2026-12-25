@@ -55,7 +55,7 @@ export default function DraftTatica({ salaId, userId, est, jogadores, agora, tim
   return (
     <div className="flex min-h-[100dvh] flex-col px-6 py-8">
       <ExitButton onExit={onExit} />
-      <div className="mx-auto w-full max-w-sm flex-1">
+      <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">Time montado</p>
         <div className="mt-1 flex items-end justify-between">
           <h1 className="text-2xl font-bold tracking-tight">{meu?.nome} FC</h1>
@@ -116,7 +116,7 @@ export default function DraftTatica({ salaId, userId, est, jogadores, agora, tim
         {erro && <p className="mt-3 text-sm text-danger">{erro}</p>}
       </div>
       {!jaConfirmei && (
-        <div className="mx-auto w-full max-w-sm pt-6">
+      <div className="mx-auto w-full max-w-sm pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
           <BotaoPrincipal disabled={enviando} onClick={confirmar}>
             {enviando ? 'Confirmando...' : 'Confirmar tática'}
           </BotaoPrincipal>

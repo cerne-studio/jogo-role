@@ -23,9 +23,9 @@ export default function PdfJulgamento({ salaId, userId, sala, jogadores, juizNom
   return (
     <div className="flex min-h-[100dvh] flex-col px-5 py-6">
       <ExitButton onExit={onExit} />
-      <div className="mx-auto w-full max-w-sm flex-1 pb-28">
+      <div className="mx-auto w-full max-w-sm flex-1 pb-28 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)] lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-x-8">
         <Cabecalho rodada={est.rodada} juizNome={juizNome} souJuiz={souJuiz} />
-        <div className="mt-3">
+        <div className="mt-3 lg:col-start-2 lg:row-start-1">
           <Placar jogadores={jogadores} pontuacoes={est.pontuacoes} meta={est.meta} userId={userId} juizId={est.juiz_id} />
         </div>
 
@@ -59,7 +59,7 @@ export default function PdfJulgamento({ salaId, userId, sala, jogadores, juizNom
 
       {souJuiz && (
         <div className="fixed inset-x-0 bottom-0 border-t border-border bg-canvas/95 px-5 py-4 backdrop-blur">
-          <div className="mx-auto w-full max-w-sm">
+        <div className="mx-auto w-full max-w-sm lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
             {erro && <p className="mb-2 text-center text-sm text-danger">{erro}</p>}
             <BotaoPrimario disabled={escolhida === null} carregando={enviando} onClick={confirmar}>
               {enviando ? 'Enviando...' : escolhida === null ? 'Toque na melhor resposta' : 'Essa é a melhor'}

@@ -32,7 +32,7 @@ export default function ManadaRevelacao({ sala, jogadores, souHost, onExit }) {
   return (
     <div className="flex min-h-[100dvh] flex-col px-6 py-8">
       <ExitButton onExit={onExit} />
-      <div className="mx-auto w-full max-w-sm flex-1">
+      <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-xl xl:max-w-2xl tela-foco">
         {vencedor && (
           <div className="mb-6 flex flex-col items-center text-center">
             <img src={PERSONAGENS.vaca} alt="" className="h-24 w-24 object-contain" />
@@ -94,7 +94,7 @@ export default function ManadaRevelacao({ sala, jogadores, souHost, onExit }) {
         </ul>
       </div>
 
-      <div className="mx-auto w-full max-w-sm pt-6">
+      <div className="mx-auto w-full max-w-sm pt-6 lg:max-w-xl xl:max-w-2xl tela-foco">
         {vencedor ? (
           <>
             {erro && <p className="mb-3 text-sm text-danger">{erro}</p>}

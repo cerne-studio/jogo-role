@@ -3,6 +3,7 @@ import Home from './components/Home.jsx'
 import PlayerSetup from './components/PlayerSetup.jsx'
 import ContaTela from './components/conta/ContaTela.jsx'
 import HistoricoTela from './components/conta/HistoricoTela.jsx'
+import { JOGOS_TV_LISTA } from './lib/jogosTv.js'
 import { CAPAS, FOCOS } from './assets/role/index.js'
 
 // Cada jogo vira um pedaço separado do site: a Home abre rápido e o celular só baixa o jogo que for usar.
@@ -35,6 +36,8 @@ const JOGOS_CELULARES = {
 }
 const NbaCarreira = lazy(() => import('./components/nba/NbaCarreira.jsx'))
 const TvView = lazy(() => import('./components/tv/TvView.jsx'))
+const TvEntrada = lazy(() => import('./components/tv/TvEntrada.jsx'))
+const TvConvite = lazy(() => import('./components/tv/TvConvite.jsx'))
 const KartControle = lazy(() => import('./components/kart/KartControle.jsx'))
 const FutebolDemo = lazy(() => import('./components/futebol/FutebolDemo.jsx'))
 
@@ -47,6 +50,7 @@ function Carregando() {
 }
 
 const CHAVE_MODO = 'jogodorole:modo'
+const JOGOS_TV = Object.fromEntries(JOGOS_TV_LISTA.map((j) => [j.id, { ...j, multiDispositivo: true }]))
 
 function lerModo() {
   try {
@@ -70,9 +74,14 @@ export default function App() {
   const demo = params.get('demo') === 'futebol'
   const codigoTv = /^[0-9]{6}$/.test(params.get('tv') ?? '') ? params.get('tv') : null
   const codigoKart = /^[A-Z]{4}$/.test(params.get('kart') ?? '') ? params.get('kart') : null
+  const conviteTv = /^[A-Z0-9]{4}$/i.test(params.get('par') ?? '') ? params.get('par').toUpperCase() : null
+  const salaConvite = /^[0-9]{6}$/.test(params.get('sala') ?? '') ? params.get('sala') : null
+  const jogoConvite = JOGOS_TV[params.get('jogo')] ? params.get('jogo') : null
   const [screen, setScreen] = useState('home')
   const [selectedGame, setSelectedGame] = useState(null)
   const [players, setPlayers] = useState([])
+  const [conviteUsado, setConviteUsado] = useState(false)
+  const [tvAberta, setTvAberta] = useState(null)
   const emJogoRef = useRef(null)
   emJogoRef.current = ['setup', 'game', 'carreira'].includes(screen) ? (selectedGame?.id ?? 'jogo') : null
 
@@ -98,6 +107,7 @@ export default function App() {
         setScreen('historico')
         return
       }
+      setTvAberta(evento.state?.tv ?? null)
       goHome()
     }
     window.addEventListener('popstate', aoVoltar)
@@ -110,6 +120,18 @@ export default function App() {
     if (game.id === 'carreira') setScreen('carreira')
     else if (game.multiDispositivo) setScreen('game')
     else setScreen('setup')
+  }
+
+  function abrirDaTv(jogo) {
+    window.history.replaceState({ jogo }, '', import.meta.env.BASE_URL)
+    setSelectedGame(JOGOS_TV[jogo])
+    setScreen('game')
+    setConviteUsado(true)
+  }
+
+  function abrirSalaTv(codigo) {
+    window.history.pushState({ tv: codigo }, '', `${import.meta.env.BASE_URL}?tv=${codigo}`)
+    setTvAberta(codigo)
   }
 
   function abrirConta() {
@@ -132,13 +154,26 @@ export default function App() {
     else goHome()
   }
 
-  if (codigoTv) {
+  if (codigoTv || tvAberta) {
     return (
       <Suspense fallback={<Carregando />}>
-        <TvView codigo={codigoTv} />
+        <TvView key={codigoTv ?? tvAberta} codigo={codigoTv ?? tvAberta} />
       </Suspense>
     )
   }
+
+  if (!conviteUsado && conviteTv && jogoConvite) return <Suspense fallback={<Carregando />}><TvConvite jogo={jogoConvite} codigoTv={conviteTv} onPronto={() => abrirDaTv(jogoConvite)} onSair={() => window.location.assign(import.meta.env.BASE_URL)} /></Suspense>
+  if (!conviteUsado && salaConvite && jogoConvite) return <Suspense fallback={<Carregando />}><TvConvite jogo={jogoConvite} codigoSala={salaConvite} onPronto={() => abrirDaTv(jogoConvite)} onSair={() => window.location.assign(import.meta.env.BASE_URL)} /></Suspense>
+  if (!conviteUsado && (params.has('par') || params.has('sala'))) {
+    return (
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 px-6 text-center">
+        <h1 className="text-2xl font-bold">Link de convite inválido</h1>
+        <p className="text-secondary">Leia o QR code da TV de novo.</p>
+        <a href={import.meta.env.BASE_URL} className="rounded-xl bg-accent px-6 py-3 font-bold text-black">Ir para o início</a>
+      </div>
+    )
+  }
+  if (!conviteUsado && params.has('tv')) return <Suspense fallback={<Carregando />}><TvEntrada onEntrar={abrirSalaTv} onSair={() => window.location.assign(import.meta.env.BASE_URL)} /></Suspense>
 
   if (codigoKart) {
     return (
@@ -156,7 +191,7 @@ export default function App() {
     )
   }
 
-  if (screen === 'home') return <Home modo={modo} onModo={setModo} onSelectGame={abrir} onAccount={abrirConta} />
+  if (screen === 'home') return <Home modo={modo} onModo={setModo} onSelectGame={abrir} onAccount={abrirConta} onTv={() => window.location.assign(`${import.meta.env.BASE_URL}?tv`)} />
   if (screen === 'conta') return <ContaTela onBack={voltarDaConta} onHistorico={abrirHistorico} />
   if (screen === 'historico') return <HistoricoTela onBack={voltarDoHistorico} />
 
