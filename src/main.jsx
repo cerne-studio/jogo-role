@@ -1,10 +1,26 @@
-import { StrictMode } from 'react'
+import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
+const PartyEntrada = lazy(() => import('./components/party/PartyEntrada.jsx'))
+const PartyTv = lazy(() => import('./components/party/PartyTv.jsx'))
+const PartyCelular = lazy(() => import('./components/party/PartyCelular.jsx'))
+const PartyDemo = lazy(() => import('./components/party/PartyDemo.jsx'))
+
+function RotaParty() {
+  const valor = new URLSearchParams(window.location.search).get('party')
+  if (valor === null) return <App />
+  if (valor === 'tv') return <PartyTv />
+  if (valor === 'demo') return <PartyDemo />
+  if (/^[A-Z]{4}$/.test(valor)) return <PartyCelular codigo={valor} identificador={new URLSearchParams(window.location.search).get('id') || undefined} />
+  return <PartyEntrada />
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <Suspense fallback={<main className="min-h-[100dvh] bg-[#101014] p-6 text-white">Abrindo…</main>}>
+      <RotaParty />
+    </Suspense>
   </StrictMode>,
 )

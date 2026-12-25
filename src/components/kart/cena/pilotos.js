@@ -4,12 +4,12 @@ import { esculpir } from './escultura.js'
 // Elenco do Nitro Rumble. Origem no assento, olhando pra +z; a cabeça fica em volta de y = 0,92.
 // Macacão e acessório não têm cor aqui: vêm do piloto (dados/garagem.js) ou do sorteio do bot.
 const TRAJE = [0.7, 0, 1], ACENTO = [0.75, 0, 2], CROMO = '#c9d1db', PRETO = '#0c0d12', B = '#ffffff'
-const par = (f) => [f(1), f(-1)]
-const cap = (a, b, r, cor, extra) => ({ t: 'capsula', a, b, r, cor, ...extra })
-const elip = (p, r, cor, extra) => ({ p, r, cor, ...extra })
+export const par = (f) => [f(1), f(-1)]
+export const cap = (a, b, r, cor, extra) => ({ t: 'capsula', a, b, r, cor, ...extra })
+export const elip = (p, r, cor, extra) => ({ p, r, cor, ...extra })
 const orbita = (x, y, z, r) => par((l) => elip([l * x, y, z], [r * 0.9, r * 1.1, 0.07], null, { k: 0.04, corta: true }))
 
-function olhos({ x = 0.165, y = 0.965, z = 0.315, r = 0.095, iris, branco = B, sobrancelha, bravo = 0.22 }) {
+export function olhos({ x = 0.165, y = 0.965, z = 0.315, r = 0.095, iris, branco = B, sobrancelha, bravo = 0.22 }) {
   return par((l) => [
     pos(bola(r, branco, 0.85, 1.12, 0.62, 16), l * x, y, z), pos(bola(r * 0.66, iris, 0.88, 1.15, 0.5, 16), l * x * 0.96, y - 0.003, z + r * 0.4), pos(bola(r * 0.4, PRETO, 0.88, 1.2, 0.5, 12), l * x * 0.94, y - 0.003, z + r * 0.6),
     pos(bola(r * 0.17, B, 1, 1, 0.6, 8), l * x * 0.94 + r * 0.2, y + r * 0.3, z + r * 0.75), sobrancelha && pos(caixa(r * 1.6, 0.036, 0.05, sobrancelha, 0.015), l * x, y + r * 1.4, z + 0.03, -0.2, 0, l * bravo),

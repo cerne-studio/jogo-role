@@ -44,17 +44,32 @@ function Moldura({ children, onExit, rodada, total }) {
 // ------------------------------------------------------------------ lobby: configuração
 function Config({ salaId, est, souHost, qtdJogadores }) {
   const cfg = est?.config ?? { impostores: 1, discussao: 120, total: 5 }
+  const modo = cfg.modo ?? 'palpite'
+  // Só o host descobre se o banco é antigo (ele aceita a configuração e devolve sem modo); sem modo, vale o palpite.
+  const [bancoAntigo, setBancoAntigo] = useState(false)
+  const modosDisponiveis = Boolean(cfg.modo) || !bancoAntigo
+  const [compatibilidadeChecada, setCompatibilidadeChecada] = useState(false)
   const { ocupado, erro, rodar } = useAcaoSala()
   const maxImp = Math.max(1, Math.min(4, Math.floor((qtdJogadores - 1) / 2)))
-  const mudar = (p) =>
-    rodar('rodada_config', {
+  const mudar = async (p) => {
+    const r = await rodar('rodada_config', {
       p_sala_id: salaId,
       p_config: {
         impostores: p.impostores ?? cfg.impostores,
         discussao: p.discussao ?? cfg.discussao,
         total: p.total ?? cfg.total,
+        modo: p.modo ?? modo,
       },
     })
+    if (r?.config) setBancoAntigo(!r.config.modo)
+  }
+  useEffect(() => {
+    // A 043 sempre devolve modo. Se esta checagem falhar, a próxima mudança do host confere de novo.
+    if (souHost && !cfg.modo && !compatibilidadeChecada) {
+      setCompatibilidadeChecada(true)
+      mudar({ modo: 'palpite' })
+    }
+  }, [souHost, cfg.modo, compatibilidadeChecada])
   return (
     <div className="mt-6">
       <p className="text-xs font-medium uppercase tracking-widest text-muted">Impostores</p>
@@ -65,6 +80,16 @@ function Config({ salaId, est, souHost, qtdJogadores }) {
           </Chip>
         ))}
       </div>
+
+      <p className="mt-6 text-xs font-medium uppercase tracking-widest text-muted">Modo</p>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {[['palpite', 'Com palpite'], ['sem_palpite', 'Sem palpite'], ['secreto', 'Secreto']].map(([id, texto]) => (
+          <Chip key={id} ativo={modo === id} disabled={!souHost || ocupado || (!modosDisponiveis && id !== 'palpite')} onClick={() => mudar({ modo: id })}>
+            {texto}{!modosDisponiveis && id !== 'palpite' ? ' · em breve' : ''}
+          </Chip>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted">{!modosDisponiveis ? 'Os novos modos chegam quando a atualização do servidor for aplicada.' : modo === 'secreto' ? 'Todos recebem uma palavra parecida e ninguém sabe seu papel.' : modo === 'sem_palpite' ? 'Ser pego decide a rodada.' : 'Quem for pego pode tentar adivinhar a palavra.'}</p>
       <p className="mt-2 text-xs text-muted">Com {qtdJogadores} jogador{qtdJogadores === 1 ? '' : 'es'}, no máximo {maxImp} (sempre menos que a metade).</p>
 
       <p className="mt-6 text-xs font-medium uppercase tracking-widest text-muted">Tempo de conversa</p>
@@ -120,19 +145,20 @@ function useMinhaCarta(salaId, rodada) {
   return papel
 }
 
-function CartaPapel({ papel, categoria, aberta, setAberta }) {
+function CartaPapel({ papel, categoria, aberta, setAberta, modo = 'palpite' }) {
   if (!papel) return <p className="mt-6 text-sm text-muted">Carregando seu papel...</p>
+  const secreto = modo === 'secreto'
   const imp = papel.papel === 'impostor'
   return (
     <div className="mt-5 rounded-2xl border border-border-strong bg-elevated p-6 text-center">
       {aberta ? (
         <>
-          {imp && <img src={PERSONAGENS.impostor} alt="" className="mx-auto mb-2 h-20 w-20 object-contain" />}
-          <p className={`text-xs font-medium uppercase tracking-widest ${imp ? 'text-danger' : 'text-secondary'}`}>{imp ? 'Você é o impostor' : 'A palavra é'}</p>
+          {(imp || secreto) && <img src={PERSONAGENS.impostor} alt="" className="mx-auto mb-2 h-20 w-20 object-contain" />}
+          <p className={`text-xs font-medium uppercase tracking-widest ${imp && !secreto ? 'text-danger' : 'text-secondary'}`}>{secreto ? 'Sua palavra é' : imp ? 'Você é o impostor' : 'A palavra é'}</p>
           <p className="mt-2 inline-block rounded-full border border-border px-3 py-1 text-[11px] text-secondary">Categoria: {categoria}</p>
           <h2 className="mt-3 text-3xl font-bold tracking-tight">{papel.palavra}</h2>
           <p className="mt-3 text-sm text-secondary">
-            {imp ? 'Essa não é a palavra real. Blefe com base nela e descubra a verdadeira sem ser pego.' : 'Um de vocês não sabe essa palavra. Descubram quem, conversando.'}
+            {secreto ? 'Talvez o impostor seja você.' : imp ? 'Essa não é a palavra real. Blefe com base nela e descubra a verdadeira sem ser pego.' : 'Um de vocês não sabe essa palavra. Descubram quem, conversando.'}
           </p>
         </>
       ) : (
@@ -154,7 +180,7 @@ function Papel({ salaId, est, naRodada, userId, souHost, restante, onExit }) {
   return (
     <Moldura onExit={onExit} rodada={est.rodada} total={est.total}>
       <h1 className="mt-2 text-2xl font-bold tracking-tight">Veja seu papel</h1>
-      <CartaPapel papel={papel} categoria={est.categoria} aberta={aberta} setAberta={setAberta} />
+      <CartaPapel papel={papel} categoria={est.categoria} aberta={aberta} setAberta={setAberta} modo={est.modo} />
       <div className="mt-5">
         <Relogio restante={restante} total={45} />
       </div>
@@ -187,12 +213,12 @@ function Discussao({ salaId, est, jogadores, naRodada, userId, restante, onExit 
       <h1 className="mt-2 text-2xl font-bold tracking-tight">Conversem</h1>
       <p className="mt-2 text-sm text-secondary">
         Cada um dá uma dica sobre a palavra, sem entregar demais. Quem começa: <b className="text-accent">{est.quem_comeca === userId ? 'você' : nomeDe(jogadores, est.quem_comeca)}</b>.
-        {est.qtd_impostores > 1 ? ` São ${est.qtd_impostores} impostores.` : ''}
+        {est.modo !== 'secreto' && est.qtd_impostores > 1 ? ` São ${est.qtd_impostores} impostores.` : ''}
       </p>
       <div className="mt-4">
         <Relogio restante={restante} total={est.discussao} />
       </div>
-      <CartaPapel papel={papel} categoria={est.categoria} aberta={aberta} setAberta={setAberta} />
+      <CartaPapel papel={papel} categoria={est.categoria} aberta={aberta} setAberta={setAberta} modo={est.modo} />
       <div className="mt-5">
         <Botao cor="ghost" disabled={ocupado || euQuero} onClick={() => rodar('rodada_acao', { p_sala_id: salaId, p_n: est.n ?? est.rodada, p_carta_n: est.carta_n ?? est.rodada, p_acao: 'querer_votar', p_dados: {} })}>
           {euQuero ? `Pediu pra votar ✓ (${quer.length} de ${precisam})` : 'Já dá pra votar'}
@@ -206,17 +232,25 @@ function Discussao({ salaId, est, jogadores, naRodada, userId, restante, onExit 
 
 function Votacao({ salaId, est, naRodada, userId, souHost, restante, onExit }) {
   const { ocupado, erro, rodar } = useAcaoSala()
-  const [meuVoto, setMeuVoto] = useState(null)
+  const [meusVotos, setMeusVotos] = useState([])
   const votaram = est.votaram ?? []
-  async function votar(alvo) {
-    setMeuVoto(alvo)
-    const r = await rodar('rodada_acao', { p_sala_id: salaId, p_n: est.n ?? est.rodada, p_carta_n: est.carta_n ?? est.rodada, p_acao: 'voto', p_dados: { alvo } })
-    if (!r) setMeuVoto(null)
+  const maxVotos = est.max_votos ?? 1
+  function marcar(alvo) {
+    if (maxVotos === 1) {
+      setMeusVotos([alvo])
+      enviar([alvo])
+      return
+    }
+    setMeusVotos((anteriores) => anteriores.includes(alvo) ? anteriores.filter((id) => id !== alvo) : anteriores.length < maxVotos ? [...anteriores, alvo] : anteriores)
+  }
+  async function enviar(alvos) {
+    const r = await rodar('rodada_acao', { p_sala_id: salaId, p_n: est.n ?? est.rodada, p_carta_n: est.carta_n ?? est.rodada, p_acao: 'voto', p_dados: maxVotos === 1 ? { alvo: alvos[0] } : { alvos } })
+    if (!r) setMeusVotos([])
   }
   return (
     <Moldura onExit={onExit} rodada={est.rodada} total={est.total}>
       <h1 className="mt-2 text-2xl font-bold tracking-tight">Quem é o impostor?</h1>
-      <p className="mt-2 text-sm text-secondary">Voto secreto. Dá pra mudar até o tempo acabar. Em quem você acha?</p>
+      <p className="mt-2 text-sm text-secondary">{maxVotos === 1 ? 'Voto secreto. Dá pra mudar até o tempo acabar. Em quem você acha?' : `Voto secreto. Marque de 1 a ${maxVotos} pessoas e confirme; dá pra mudar até o tempo acabar.`}</p>
       <div className="mt-4">
         <Relogio restante={restante} total={60} />
       </div>
@@ -227,17 +261,24 @@ function Votacao({ salaId, est, naRodada, userId, souHost, restante, onExit }) {
             <li key={j.user_id}>
               <button
                 disabled={ocupado}
-                onClick={() => votar(j.user_id)}
+                onClick={() => marcar(j.user_id)}
                 className={`flex min-h-[52px] w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-base font-semibold transition ${
-                  meuVoto === j.user_id ? 'border-danger bg-danger/15 text-danger' : 'border-border bg-surface text-primary'
+                  meusVotos.includes(j.user_id) ? 'border-danger bg-danger/15 text-danger' : 'border-border bg-surface text-primary'
                 }`}
               >
                 {j.nome}
-                {meuVoto === j.user_id && <span className="text-xs">seu voto</span>}
+                {meusVotos.includes(j.user_id) && <span className="text-xs">seu voto</span>}
               </button>
             </li>
           ))}
       </ul>
+      {maxVotos > 1 && (
+        <div className="mt-4">
+          <Botao disabled={ocupado || meusVotos.length === 0} onClick={() => enviar(meusVotos)}>
+            Confirmar voto ({meusVotos.length} de {maxVotos})
+          </Botao>
+        </div>
+      )}
       <p className="mt-4 text-center text-xs text-muted">
         {votaram.length} de {naRodada.length} já votaram
       </p>
@@ -250,24 +291,40 @@ function Votacao({ salaId, est, naRodada, userId, souHost, restante, onExit }) {
 function Chute({ salaId, est, jogadores, userId, restante, onExit }) {
   const { ocupado, erro, rodar } = useAcaoSala()
   const [texto, setTexto] = useState('')
-  const euSouPego = est.pego === userId
+  const pegos = est.pegos ?? (est.pego ? [est.pego] : [])
+  const euSouPego = pegos.includes(userId)
+  // No palpite cada um já conhece o próprio papel; a tela não mostra aos outros quais pegos são impostores.
+  const papel = useMinhaCarta(salaId, est.carta_n ?? est.rodada)
+  const euChuto = euSouPego && papel?.papel === 'impostor'
+  // O servidor não publica quem já chutou (isso denunciaria impostor), então o próprio celular lembra. `fim` só muda na próxima fase.
+  const chave = `impostor:chute:${salaId}:${est.fim}`
+  const [enviado, setEnviado] = useState(() => sessionStorage.getItem(chave) === '1')
+  const jaChutou = enviado || erro.includes('uma vez')
+  async function chutar() {
+    const ok = await rodar('rodada_acao', { p_sala_id: salaId, p_n: est.n ?? est.rodada, p_carta_n: est.carta_n ?? est.rodada, p_acao: 'chute', p_dados: { texto } })
+    if (!ok) return
+    sessionStorage.setItem(chave, '1')
+    setEnviado(true)
+  }
   return (
     <Moldura onExit={onExit} rodada={est.rodada} total={est.total}>
-      <h1 className="mt-2 text-2xl font-bold tracking-tight">{euSouPego ? 'Você foi pego!' : `${nomeDe(jogadores, est.pego)} foi pego!`}</h1>
+      <h1 className="mt-2 text-2xl font-bold tracking-tight">{euSouPego ? 'Você foi pego!' : `${pegos.map((id) => nomeDe(jogadores, id)).join(', ')} ${pegos.length > 1 ? 'foram pegos!' : 'foi pego!'}`}</h1>
       <p className="mt-2 text-sm text-secondary">
-        {euSouPego
+        {euChuto
           ? 'Última chance: se você adivinhar a palavra do grupo, vira o jogo e os impostores vencem.'
-          : 'O impostor tem uma última chance: se adivinhar a palavra do grupo, vira o jogo. Silêncio!'}
+          : euSouPego && papel
+            ? 'Você é inocente, então não chuta. Quem for impostor entre os pegos está tentando adivinhar a palavra. Silêncio!'
+            : 'O impostor tem uma última chance: se adivinhar a palavra do grupo, vira o jogo. Silêncio!'}
       </p>
       <div className="mt-4">
         <Relogio restante={restante} total={30} />
       </div>
-      {euSouPego && (
+      {euChuto && !jaChutou && (
         <form
           className="mt-6 flex flex-col gap-3"
           onSubmit={(e) => {
             e.preventDefault()
-            if (texto.trim()) rodar('rodada_acao', { p_sala_id: salaId, p_n: est.n ?? est.rodada, p_carta_n: est.carta_n ?? est.rodada, p_acao: 'chute', p_dados: { texto } })
+            if (texto.trim()) chutar()
           }}
         >
           <input
@@ -284,7 +341,8 @@ function Chute({ salaId, est, jogadores, userId, restante, onExit }) {
           </Botao>
         </form>
       )}
-      {erro && <p className="mt-2 text-sm text-danger">{erro}</p>}
+      {euChuto && jaChutou && <p className="mt-6 text-center text-sm text-secondary">Palpite enviado. Aguardando o fim dos palpites...</p>}
+      {erro && !jaChutou && <p className="mt-2 text-sm text-danger">{erro}</p>}
     </Moldura>
   )
 }
@@ -295,14 +353,17 @@ function Resultado({ salaId, est, jogadores, userId, souHost, restante, onExit }
   const grupo = r.vencedor === 'grupo'
   const mapa = est.placar ?? {}
   const ranking = [...jogadores].sort((a, b) => (mapa[b.user_id] ?? 0) - (mapa[a.user_id] ?? 0))
-  const euImpostor = r.impostores.includes(userId)
-  const euGanhei = grupo ? !euImpostor : euImpostor
+  const euGanhei = (r.pontos?.[userId] ?? 0) > 0
+  const pegos = r.pegos ?? (r.pego ? [r.pego] : [])
+  const inocentes = pegos.filter((id) => !r.impostores.includes(id))
+  const chutes = r.chutes ?? (r.chute ? [{ jogador: r.pego, ...r.chute }] : [])
   return (
     <Moldura onExit={onExit} rodada={est.rodada} total={est.total}>
       {euGanhei && <Confete quantidade={18} />}
       <h1 className={`mt-2 text-3xl font-bold tracking-tight ${grupo ? 'text-success' : 'text-danger'}`}>{grupo ? 'O grupo venceu!' : 'Os impostores venceram!'}</h1>
       <p className="mt-2 text-sm text-secondary">
-        {r.chute?.texto ? `${nomeDe(jogadores, r.pego)} foi pego e chutou “${r.chute.texto}”: ${r.chute.certo ? 'acertou a palavra!' : 'errou.'}` : r.pego ? `${nomeDe(jogadores, r.pego)} foi pego.` : 'Ninguém foi pego.'}
+        {pegos.length ? `${pegos.map((id) => nomeDe(jogadores, id)).join(', ')} ${pegos.length > 1 ? 'foram pegos' : 'foi pego'}.` : 'Ninguém foi pego.'}
+        {inocentes.length > 0 && ` ${inocentes.map((id) => nomeDe(jogadores, id)).join(', ')} ${inocentes.length > 1 ? 'eram inocentes' : 'era inocente'}.`}
       </p>
       <div className="mt-4 rounded-2xl border border-border bg-surface p-4 text-sm">
         <p>
@@ -320,11 +381,13 @@ function Resultado({ salaId, est, jogadores, userId, souHost, restante, onExit }
         {r.votos.length === 0 && <li>Ninguém votou.</li>}
         {r.votos.map((v) => (
           <li key={v.votante}>
-            {v.votante === userId ? 'Você' : nomeDe(jogadores, v.votante)} → {v.alvo === userId ? 'você' : nomeDe(jogadores, v.alvo)}
-            {r.impostores.includes(v.alvo) ? ' ✓' : ''}
+            {v.votante === userId ? 'Você' : nomeDe(jogadores, v.votante)} → {(v.alvos ?? [v.alvo]).map((id) => id === userId ? 'você' : nomeDe(jogadores, id)).join(', ')}
+            {(v.alvos ?? [v.alvo]).some((id) => r.impostores.includes(id)) ? ' ✓' : ''}
           </li>
         ))}
       </ul>
+      {chutes.length > 0 && <p className="mt-3 text-xs text-secondary">Palpites: {chutes.map((c) => `${nomeDe(jogadores, c.jogador)} ${c.texto ? `chutou “${c.texto}” e ${c.certo ? 'acertou' : 'errou'}` : 'não chutou'}`).join(' · ')}</p>}
+      {r.escaparam?.length > 0 && <p className="mt-2 text-xs text-danger">Escaparam: {r.escaparam.map((id) => nomeDe(jogadores, id)).join(', ')}</p>}
 
       <p className="mt-5 text-xs font-medium uppercase tracking-widest text-muted">Placar</p>
       <ul className="mt-2 flex flex-col gap-1.5">

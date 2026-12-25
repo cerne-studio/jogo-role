@@ -184,7 +184,7 @@ const GAMES_BASE = [
     jogoOnline: 'impostor',
     capaDe: 'impostor',
     nome: 'Impostor',
-    desc: 'Cada um vê a palavra no seu celular, menos o impostor. Conversem, votem e descubram quem é.',
+    desc: 'Conversem, votem em até todos os impostores e descubram quem é — com modos de palpite, direto e secreto.',
     icon: Skull,
     minPlayers: 3,
     multiDispositivo: true,
@@ -195,7 +195,7 @@ const GAMES_BASE = [
   {
     id: 'impostor',
     nome: 'Impostor',
-    desc: 'Todo mundo recebe a mesma palavra, menos o impostor. Descubra quem é.',
+    desc: 'Votem em todos os impostores, com modos de palpite, direto e secreto.',
     icon: Skull,
     minPlayers: 3,
     secao: 'passa',

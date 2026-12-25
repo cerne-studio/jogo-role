@@ -1,0 +1,157 @@
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import QrCode from '../tv/QrCode.jsx'
+import { novoCodigo, RedeTv } from '../kart/rede/rede.js'
+import { Anfitriao } from './sessao/anfitriao.js'
+import { estadoSalvavel } from './sessao/memoria.js'
+import { enderecoParty } from './sessao/endereco.js'
+import Placar, { CORES } from './tela/Placar.jsx'
+import Final from './tela/Final.jsx'
+import Ganhos from './tela/Ganhos.jsx'
+import { momentoDe, restantes, saldos } from './tela/ganhos.js'
+import Resultado from './tela/Resultado.jsx'
+import Rosto, { pedirRetratos } from './tela/Rosto.jsx'
+import { legendaEvento, nomeDe, JOGOS, nomeMinigame, REGRAS } from './textos.js'
+import PlacarMinigame from './minigames/PlacarMinigame.jsx'
+import { dadoParou } from './cena/fisica.js'
+
+const PartyCena = lazy(() => import('./PartyCena.jsx'))
+const sair = () => window.location.assign(import.meta.env.BASE_URL)
+const painel = 'rounded-2xl bg-[#0d2a3a] p-4 text-[#fff4dc]'
+export default function PartyTv() {
+  const codigo = useRef((() => {
+    try { const salvo = JSON.parse(window.localStorage.getItem('jogo-role:party:tv') || 'null'); if (estadoSalvavel(salvo)) return salvo.code } catch { /* nova sala */ }
+    return novoCodigo()
+  })()).current
+  const anfitriao = useRef(null), rede = useRef(null), ultimaCorrida = useRef(null), aoQuadro = useRef(null)
+  const [, atualizar] = useState(0), [aviso, setAviso] = useState('')
+  useEffect(pedirRetratos, [])
+  useEffect(() => {
+    let cancelar = false, liberar
+    const iniciar = () => {
+      if (cancelar) return undefined
+      const abrir = () => {
+        if (cancelar) return undefined
+        const host = anfitriao.current = new Anfitriao({
+          code: codigo, storage: window.localStorage,
+          ritmo: true, minigame: true,
+          transport: { enviar: (id, m) => rede.current?.enviar(id, m), fechar: () => rede.current?.fechar() },
+        })
+        rede.current = new RedeTv(codigo, {
+          aoEntrar: (id, dados) => host.aoEntrar(id, dados), aoSair: id => host.aoSair(id), aoSumir: (id, sumiu) => host.aoSumir(id, sumiu), aoMensagem: (id, m) => host.aoMensagem(id, m), aoLigar: () => {}, aoEntrada: () => {},
+        }, { prefixo: 'party', webrtc: false })
+        atualizar(x => x + 1)
+        return new Promise(resolve => { liberar = resolve })
+      }
+      if (navigator.locks?.request) return navigator.locks.request('jogo-role:party:tv', { ifAvailable: true }, lock => {
+        if (cancelar) return undefined
+        if (!lock) { setAviso('Outra aba já está hospedando esta sala.'); return undefined }
+        return abrir()
+      })
+      setAviso('Este navegador não impede duas TVs abertas.')
+      return abrir()
+    }
+    const timer = setTimeout(iniciar, 0)
+    let anterior = performance.now()
+    const intervalo = setInterval(() => { anfitriao.current?.tique(); atualizar(x => x + 1) }, 500)
+    const corrida = setInterval(() => {
+      const agora = performance.now(), dt = Math.min(250, agora - anterior); anterior = agora
+      const host = anfitriao.current, atual = host?.corrida
+      // A sessão apaga a corrida ao terminar; guardamos o placar para mostrar na TV.
+      if (host?.avancarMinigame(dt) && atual) ultimaCorrida.current = { jogo: atual.jogo, scores: { ...atual.scores }, placar: Object.fromEntries(atual.participantes.map(id => [id, atual.placar?.(id) ?? atual.scores[id]])), resultado: atual.resultado(atual.decisao), dados: atual.decisao.dados, ate: host.clock() + 6000 }
+      atualizar(x => x + 1)
+    }, 1000 / 30)
+    return () => { cancelar = true; clearTimeout(timer); clearInterval(intervalo); clearInterval(corrida); rede.current?.fechar(); liberar?.() }
+  }, [codigo])
+  const host = anfitriao.current
+  const endereco = enderecoParty({ location, base: import.meta.env.BASE_URL, host: import.meta.env.VITE_PARTY_HOST, dev: import.meta.env.DEV })
+  const url = `${endereco.url}${codigo}`
+  if (!host) return <main className="min-h-[100dvh] bg-[#101014] p-8 text-white">Abrindo a sala…{aviso && <p className="mt-3 text-[#ffc928]">{aviso}</p>}</main>
+
+  const lobby = host.fase === 'lobby'
+  // Enquanto a apresentação roda, mostra o estado anterior para não estragar a surpresa.
+  const estado = host.estadoExibido()
+  const assentos = host.assentosPublicos()
+  const { decorrido, quadro, passados } = momentoDe(host)
+  const dado = quadro && ['dado', 'passo'].includes(quadro.tipo) ? passados.findLast(q => q.tipo === 'dado') : null
+  const rolando = !!dado && !dadoParou(dado, decorrido) // o número só aparece quando o dado 3D para
+  const decisao = !lobby && !quadro ? estado.decisao : null
+  const corrida = decisao?.tipo === 'minigame' && host.corrida?.id === decisao.id ? host.corrida : null
+  const arena = !!corrida && corrida.jogo !== 'caranguejo' // minigame com personagem: a tela é dele
+  const ultima = ultimaCorrida.current
+  const resultado = !lobby && !corrida && ultima && host.clock() < ultima.ate ? ultima : null
+  const vez = decisao?.jogador || quadro?.jogador || null
+  const revelando = passados.some(q => q.tipo === 'bonus' || q.tipo === 'fim')
+  const acabou = !lobby && estado.fase === 'fim'
+
+  const novaPartida = rodadas => {
+    ultimaCorrida.current = null
+    host.novoJogo(rodadas); atualizar(x => x + 1)
+  }
+  const escolherRodadas = n => { host.rodadas = n; atualizar(x => x + 1) }
+
+  return <main className="fixed inset-0 overflow-hidden bg-[#101014] text-white">
+    {!acabou && <div className="absolute inset-0"><Suspense fallback={<p className="p-8">Montando o tabuleiro…</p>}><PartyCena anfitriaoRef={anfitriao} aoQuadro={aoQuadro} /></Suspense></div>}
+
+    {!lobby && !acabou && !revelando && !arena && <div className="absolute left-3 top-3 z-10"><Placar estado={estado} assentos={assentos} vez={vez} saldos={saldos(estado, passados, decorrido)} /></div>}
+    {!lobby && !acabou && !revelando && <Ganhos aoQuadro={aoQuadro} quadro={quadro} restam={restantes(estado, passados, quadro, decorrido)} assentos={assentos} />}
+
+    <details className="absolute right-3 top-3 z-30 text-right text-sm">
+      <summary className="cursor-pointer rounded-lg bg-[#0d2a3a] px-3 py-2 text-[#fff4dc]">Menu da sala {codigo}</summary>
+      <div className={`${painel} mt-2 max-h-[80dvh] overflow-auto text-left`}>
+        {Object.entries(assentos).map(([id, s]) => <p key={id} className="mb-1">{nomeDe(id, assentos)}: {s.controle}{s.presente ? ' (conectado)' : ''} <button type="button" className="ml-2 underline" onClick={() => { host.liberar(id); atualizar(x => x + 1) }}>Liberar</button></p>)}
+        {!lobby && <p className="mt-3"><button type="button" className="mr-3 underline" onClick={() => novaPartida(7)}>Nova partida (7)</button><button type="button" className="underline" onClick={() => novaPartida(10)}>Nova partida (10)</button></p>}
+        <button type="button" className="mt-3 underline" onClick={() => { host.encerrar(); sair() }}>Fechar sala</button>
+      </div>
+    </details>
+
+    {aviso && <p className="absolute left-1/2 top-2 z-30 -translate-x-1/2 rounded bg-[#0d2a3a] text-[#fff4dc] px-3 py-1 text-[#ffc928]">{aviso}</p>}
+
+    {lobby && <div className="absolute inset-0 z-10 flex items-center justify-center overflow-auto p-4"><section className={`${painel} max-w-3xl text-center`}>
+      <h1 className="text-4xl font-black">Festa no tabuleiro</h1>
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-6">
+        <QrCode texto={url} tamanho={220} />
+        <div className="text-left">
+          <p>Aponte a câmera do celular para entrar.</p>
+          <p className="mt-1 break-all text-sm text-white/70">{url}</p>
+          {endereco.aviso && <p className="mt-2 max-w-sm text-sm text-[#ffc928]">{endereco.aviso}</p>}
+          <p className="mt-1">Código: <b className="text-4xl tracking-widest">{codigo}</b></p>
+          <ul className="mt-3 grid grid-cols-2 gap-x-5 gap-y-3">{Object.keys(assentos).map(id => <li key={id} className="flex items-center gap-2">
+            <Rosto id={id} nome={nomeDe(id, assentos)} />
+            <span className="leading-tight"><b className="block">{nomeDe(id, assentos)}</b><span className={`text-sm ${assentos[id].presente ? 'text-[#ffc928]' : 'opacity-70'}`}>{assentos[id].presente ? 'na sala' : 'esperando'}</span></span>
+          </li>)}</ul>
+        </div>
+      </div>
+      <ul className="mt-4 space-y-1 text-white/80">{REGRAS.map(r => <li key={r}>{r}</li>)}</ul>
+      <div className="mt-4 flex items-center justify-center gap-3">
+        {[7, 10].map(n => <button key={n} type="button" aria-pressed={host.rodadas === n} className={`rounded-lg px-4 py-2 ${host.rodadas === n ? 'bg-white text-black' : 'bg-white/10'}`} onClick={() => escolherRodadas(n)}>{n} rodadas</button>)}
+        <button type="button" className="rounded-lg bg-[#ffc928] px-8 py-3 text-xl font-black text-black" onClick={() => { host.iniciar(host.rodadas); atualizar(x => x + 1) }}>Iniciar</button>
+      </div>
+    </section></div>}
+
+    {arena && <PlacarMinigame corrida={corrida} assentos={assentos} />}
+
+    {!lobby && !acabou && !revelando && <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex flex-col items-center gap-3 px-4 text-center">
+      {resultado && <Resultado ultima={resultado} assentos={assentos} />}
+      {corrida && !arena && <section className={`${painel} w-full max-w-2xl`}>
+        <h2 className="text-2xl font-black">{nomeMinigame(corrida.decisao.dados, corrida.jogo)}</h2>
+        <p className="text-white/80">{JOGOS.caranguejo.regra}</p>
+        {corrida.fase === 'contagem' && <p className="text-7xl font-black text-[#ffc928]">{Math.max(1, Math.ceil((3000 - corrida.tempo) / 1000))}</p>}
+        {corrida.participantes.map(id => <div key={id} className="mt-2 flex items-center gap-3">
+          <span className="w-32 truncate text-left">{nomeDe(id, assentos)}{corrida.decisao.dados.times ? ` (time ${corrida.timeDo(id) + 1})` : ''}</span>
+          <span className="h-3 flex-1 overflow-hidden rounded-full bg-white/15"><span className="block h-full" style={{ width: `${100 * corrida.scores[id] / corrida.distancia}%`, background: CORES[id] }} /></span>
+        </div>)}
+      </section>}
+      {quadro && <p role="status" className={`rounded-2xl bg-[#0d2a3a] text-[#fff4dc] font-bold ${['moedas', 'trofeuComprado'].includes(quadro.tipo) ? 'px-4 py-2 text-xl' : 'px-6 py-3 text-3xl'}`}>{rolando ? `${nomeDe(quadro.jogador, assentos)} jogou o dado…` : legendaEvento(quadro, assentos)}</p>}
+      {decisao && !corrida && decisao.jogador && <p className="rounded-2xl bg-[#0d2a3a] text-[#fff4dc] px-6 py-3 text-2xl font-bold">Vez de <span style={{ color: CORES[decisao.jogador] }}>{nomeDe(decisao.jogador, assentos)}</span></p>}
+    </div>}
+
+    {!lobby && (revelando || acabou) && <Final estado={host.estado} assentos={assentos} completo={acabou}
+      revelados={passados.filter(q => q.tipo === 'bonus')}
+      aoJogarDeNovo={() => novaPartida(host.rodadas)} />}
+
+    {!lobby && !acabou && host.pausada && <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/60"><section className={`${painel} text-center`}>
+      <p className="text-2xl font-bold">Pausada: sem jogadores conectados ou a TV foi retomada.</p>
+      <button type="button" className="mt-3 rounded-lg bg-[#ffc928] px-6 py-3 font-black text-black" onClick={() => { host.continuarComBots(); atualizar(x => x + 1) }}>Continuar com bots</button>
+    </section></div>}
+  </main>
+}

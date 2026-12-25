@@ -26,7 +26,7 @@ npm run dev            # http://localhost:5188/jogo-role/
   (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).
 
 ## Última publicação (23/12/2026)
-`db/033` a `db/042` aplicadas em produção e front publicado (commit 374584e). `db/tests` nunca rodam em produção. Se rodar a `033` de novo sozinha, rode `039`, `041` e `042` depois.
+`db/033` a `db/042` aplicadas em produção e front publicado (commit 374584e). A `db/043_impostor_modos.sql` está pendente; aplique-a depois de repetir a `034`, pois ela redefine o motor do Impostor. `db/tests` nunca rodam em produção. Se rodar a `033` de novo sozinha, rode `039`, `041`, `042` e depois `043`.
 
 Falta testar no site publicado: cadastro com e-mail real, uma partida de Impostor online e celulares de verdade.
 
