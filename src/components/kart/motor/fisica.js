@@ -40,7 +40,9 @@ export function passoKart(k, inp, dt, pista, vmaxClasse, avisar) {
   if ((apertou || (inp.sacode && !k.sacodeAntes)) && (k.congelado > 0 || k.grudado > 0)) { k.congelado = Math.max(0, k.congelado - 0.3); k.grudado = Math.max(0, k.grudado - 0.4); avisar?.('solta', k) }
   k.sacodeAntes = inp.sacode
   if (gelado && !k.congelado) k.imune = Math.max(k.imune, 1.5) // descongelou: um respiro antes do próximo golpe
-  k.volante += (inp.volante - k.volante) * Math.min(1, dt * 12)
+  // um valor inválido aqui contamina posição e câmera pra sempre (quadro preto na tela dividida)
+  const alvo = Number.isFinite(inp.volante) ? Math.max(-1, Math.min(1, inp.volante)) : 0
+  k.volante += (alvo - k.volante) * Math.min(1, dt * 12)
 
   if (k.rodando > 0) {
     k.rodando -= dt

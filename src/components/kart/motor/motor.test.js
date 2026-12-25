@@ -164,3 +164,11 @@ test('atalho: toda pista tem um, a entrada só abre no lugar certo e ele ganha t
     assert.ok(normal - cortando > 0.2 && normal - cortando < 4, `${def.id}: ganho ${(normal - cortando).toFixed(2)} s`)
   }
 })
+
+test('volante inválido vindo do controle não contamina o kart', () => {
+  const c = new Corrida({ pista: montarPista(PISTAS[0]), participantes: grid(3, 3), semente: 1, comItens: false })
+  while (c.fase === 'largada') c.passo({})
+  for (const volante of [NaN, undefined, Infinity, 0]) for (let i = 0; i < 30; i++) c.passo({ k2: { acel: true, volante } })
+  const k = c.porId.k2
+  for (const v of [k.volante, k.x, k.y, k.z, k.v, k.dir]) assert.ok(Number.isFinite(v))
+})

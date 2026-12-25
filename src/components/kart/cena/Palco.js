@@ -163,6 +163,11 @@ export class Palco {
     const pista = this.corrida.pista
     const largada = this.corrida.fase === 'largada' && this.corrida.tempo < -3
     c.foco = p
+    // NaN no estado suavizado não sai sozinho e deixa o quadro do jogador preto: recomeça a câmera
+    if (![c.ang ?? 0, c.y ?? 0, c.turbo, c.treme, c.tam ?? 0, c.volta ?? 0].every(Number.isFinite)) {
+      console.warn('kart: câmera inválida, reiniciando', { id: c.id, ang: c.ang, y: c.y, turbo: c.turbo, treme: c.treme, tam: c.tam, volta: c.volta })
+      c.ang = null; c.turbo = 0; c.treme = 0; c.tam = 0; c.volta = 0
+    }
     const dir = p.ang + angDif(k.dir - p.ang) * 0.35
     if (c.ang === null) { c.ang = dir; c.y = p.chao }
     c.ang += angDif(dir - c.ang) * Math.min(1, dt * (k.rodando > 0 ? 1.2 : 6))
