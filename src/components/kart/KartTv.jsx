@@ -8,12 +8,16 @@ import { montarPista } from './motor/pista.js'
 import { Corrida } from './motor/corrida.js'
 import { Palco, Relogio } from './cena/Palco.js'
 import { BOTOES, RedeTv, novoCodigo } from './rede/rede.js'
+import { lerEntrada } from './motor/entrada.js'
+import { fotografar } from './motor/foto.js'
 import { Som } from './tela/som.js'
+import { manterAcesa } from './telaAcesa.js'
 import Hud, { lerHud } from './tela/Hud.jsx'
 import Resultado from './tela/Resultado.jsx'
 import Configurar from './tela/Configurar.jsx'
 import { retratoKart, retratoPiloto } from './tela/imagens.js'
 import { CONFIG_PADRAO, criarPartida, encerrarCorrida, limparConfig, pistaAtual, proximaCorrida } from './tela/partida.js'
+import { Ajustes, Deitado, Volante, gravarAjustes, lerAjustes } from './KartControle.jsx'
 
 const TECLADO = 'teclado'
 const cachePista = {}
@@ -37,24 +41,30 @@ function corridaDemo() {
   return c
 }
 
-export default function KartTv({ onSair }) {
+export default function KartTv({ onSair, celular, sensor, som: somInicial }) {
   const [tela, setTela] = useState('sala') // sala | carregando | corrida | resultado | podio
   const [codigo] = useState(novoCodigo)
   const [ligado, setLigado] = useState(false)
-  const [jogadores, setJogadores] = useState([])
-  const [config, setConfig] = useState(lerConfig)
+  const [jogadores, setJogadores] = useState(() => celular ? [{ id: TECLADO, nome: celular.nome, piloto: celular.piloto, kart: celular.kart, cor: celular.cor ?? CORES_JOGADOR[0] }] : [])
+  const [config, setConfig] = useState(() => { const c = limparConfig(lerConfig(), !!celular); return celular && c.grid === 24 ? { ...c, grid: 12 } : c })
   const [partida, setPartida] = useState(null)
   const [geral, setGeral] = useState(false)
   const [hud, setHud] = useState(null)
   const [mudo, setMudo] = useState(false)
+  const [avisoLink, setAvisoLink] = useState('')
+  const [controle, setControle] = useState(() => ({ modo: 'inclinar', auto: false, sens: 1, ...lerAjustes() }))
+  const [ajustes, setAjustes] = useState(false)
+  const mudar = (campo) => (v) => { setControle((c) => ({ ...c, [campo]: v })); gravarAjustes({ [campo]: v }) }
+  useEffect(() => { sensor?.then((tem) => { if (!tem) setControle((c) => (c.modo === 'inclinar' ? { ...c, modo: 'joystick' } : c)) }) }, [sensor])
   const canvas = useRef(null)
   const corrida = useRef(null)
-  const R = useRef({ entradas: {}, avisos: {}, teclas: {} }).current // estado do laço de jogo, fora do React
+  const R = useRef({ entradas: {}, avisos: {}, teclas: {}, acks: {}, prontos: {}, k: 0, fotoN: 0 }).current // estado do laço de jogo, fora do React
   const vivo = useRef({})
   vivo.current = { tela, jogadores, config, partida, geral }
+  R.falsoRede ??= { current: { entrada(v, b) { R.entradas[TECLADO] = { v: Math.round(v * 100), b, n: (R.localN = (R.localN ?? 0) + 1) } }, enviar(m) { R.aoLocalMensagem?.(m) } } }
 
   const mudarConfig = useCallback((c) => {
-    const limpo = limparConfig(c)
+    const limpo = limparConfig(c, !!celular)
     setConfig(limpo)
     try { localStorage.setItem('jogo-role:kart:config', JSON.stringify(limpo)) } catch { /* só não lembra */ }
   }, [])
@@ -67,6 +77,8 @@ export default function KartTv({ onSair }) {
   }), [])
 
   const irPara = useCallback((p) => {
+    const kOnline = celular ? ++R.k : 0
+    R.args = null
     setPartida(p)
     setTela('carregando')
     setHud(null)
@@ -80,14 +92,20 @@ export default function KartTv({ onSair }) {
       R.ultimaVolta = false
       R.bipe = 4
       R.rapido = false
-      R.palco.carregar(c, p.grid.filter((g) => g.humano).map((g) => g.id))
+      R.acks = {}
+      R.eventos = []
+      R.prontos = {}
+      R.segAte = celular ? performance.now() + 15000 : 0
+      R.args = { pista: def.id, participantes: p.grid, cc: p.config.cc, dificuldade: p.config.dificuldade, modo: p.config.modo === 'eliminacao' ? 'eliminacao' : 'corrida', voltas: p.config.voltas, comItens: p.config.itens, semente: p.semente + p.n * 101 }
+      R.palco.carregar(c, celular ? [TECLADO] : p.grid.filter((g) => g.humano).map((g) => g.id)) // no celular, cada um vê só a própria câmera
       corrida.current = c
       R.relogio = new Relogio()
       R.som.tocar(def.tema)
       setHud(lerHud(c, R.avisos))
       setTela('corrida')
+      if (celular) for (const j of vivo.current.jogadores) if (j.id !== TECLADO) R.rede.enviar(j.id, { t: 'corrida', k: kOnline, args: R.args })
     }, 80)
-  }, [R])
+  }, [R, celular, vivo])
 
   const voltarSala = useCallback(() => {
     R.som.pararMotores()
@@ -95,12 +113,14 @@ export default function KartTv({ onSair }) {
     setPartida(null)
     setHud(null)
     setTela('sala')
-    const d = corridaDemo()
-    R.palco.carregar(d, ['d9'])
-    corrida.current = d
-    R.relogio = new Relogio()
+    if (!celular) {
+      const d = corridaDemo()
+      R.palco.carregar(d, ['d9'])
+      corrida.current = d
+      R.relogio = new Relogio()
+    } else corrida.current = null
     setJogadores((l) => l.filter((j) => !j.sumiu))
-  }, [R])
+  }, [R, celular])
 
   const avancar = useCallback(() => {
     const { tela: t, partida: p, geral: g, jogadores: js, config: c } = vivo.current
@@ -127,11 +147,13 @@ export default function KartTv({ onSair }) {
       },
       aoSair: (id) => { if (vivo.current.tela === 'sala') setJogadores((l) => l.filter((j) => j.id !== id)); else marcar(id, true) },
       aoSumir: (id, sumiu) => marcar(id, sumiu),
-      aoEntrada: (id, v, b) => { R.entradas[id] = { v, b } },
+      aoEntrada: (id, v, b, n) => { R.entradas[id] = { v: Math.round(v * 100), b, n } },
       aoMensagem: (id, m) => {
         const { jogadores: l } = vivo.current
         const lider = l.find((j) => j.id !== TECLADO)?.id === id
         if (m.t === 'perfil') setJogadores((a) => a.map((j) => (j.id !== id ? j : { ...j, kart: KARTS.some((k) => k.id === m.kart) ? m.kart : j.kart, piloto: PILOTOS.some((p) => p.id === m.piloto) && !a.some((o) => o.id !== id && o.piloto === m.piloto) ? m.piloto : j.piloto })))
+        else if (celular && m.t === 'quero' && m.k === R.k && R.args) rede.enviar(id, { t: 'corrida', k: R.k, args: R.args })
+        else if (celular && m.t === 'pronto' && m.k === R.k) R.prontos[id] = true
         else if (lider && m.t === 'config') mudarConfig(m.config)
         else if (lider && m.t === 'avancar') avancar()
         else if (lider && m.t === 'pular') R.rapido = true
@@ -145,23 +167,31 @@ export default function KartTv({ onSair }) {
       if (k) k.ausente = sumiu // enquanto o celular some, um bot segura o volante
     }
     R.rede = rede
+    R.aoLocalMensagem = (m) => {
+      if (m.t === 'pular') R.rapido = true
+      else if (m.t === 'avancar') avancar()
+      else if (m.t === 'sair') voltarSala()
+    }
     return () => rede.fechar()
-  }, [codigo, R, adicionar, avancar, mudarConfig, voltarSala])
+  }, [codigo, R, adicionar, avancar, mudarConfig, voltarSala, celular])
 
   // palco + laço
   useEffect(() => {
-    const palco = (R.palco = new Palco(canvas.current))
-    const som = (R.som = new Som())
-    const demo = corridaDemo()
-    palco.carregar(demo, ['d9'])
+    const palco = (R.palco = new Palco(canvas.current, celular ? { leve: true } : undefined))
+    const som = (R.som = somInicial ?? new Som())
+    const demo = celular ? null : corridaDemo()
+    if (demo) palco.carregar(demo, ['d9'])
     corrida.current = demo
     R.relogio = new Relogio()
     if (import.meta.env.DEV) window.kartTv = { R, corrida }
     let antes = performance.now(), quadro, tHud = 0, tCel = 0
     const aviso = (id, texto, cor, grande, ms = 1700) => { R.avisos[id] = { texto, cor, grande, k: performance.now(), ate: performance.now() + ms } }
     const aoEvento = (e) => {
-      const c = corrida.current, k = c.porId[e.id], { tela: t } = vivo.current
-      if (t !== 'corrida') return
+      ;(R.eventos ??= []).push([(R.eventoN = (R.eventoN ?? 0) + 1), e]) // número próprio: dois no mesmo passo chegam os dois
+      if (R.eventos.length > 90) R.eventos.splice(0, R.eventos.length - 90)
+      const c = corrida.current, { tela: t } = vivo.current
+      if (!c || t !== 'corrida') return
+      const k = c.porId[e.id]
       if (e.tipo === 'ja') som.evento('ja')
       if (e.tipo === 'corte') { som.evento('corte'); for (const h of c.humanos) if (!h.eliminado) aviso(h.id, `PASSOU! Restam ${e.restam}`, '#7dff9a') }
       if (!k?.humano) return
@@ -187,21 +217,31 @@ export default function KartTv({ onSair }) {
       const dt = Math.min(0.1, (t - antes) / 1000)
       antes = t
       const c = corrida.current, { tela: ta, jogadores: js } = vivo.current
-      if (!c || ta === 'carregando') return
+      // no modo celular a sala não tem corrida de fundo: o estado precisa ir mesmo assim
+      if (!c || ta === 'carregando') { if (celular) avisarCelulares(t, ta); return }
       const T = R.teclas
-      if (js.some((j) => j.id === TECLADO)) R.entradas[TECLADO] = { v: (T.ArrowRight || T.KeyD ? 1 : 0) - (T.ArrowLeft || T.KeyA ? 1 : 0), b: (T.ArrowUp || T.KeyW ? 1 : 0) | (T.ArrowDown || T.KeyS ? 2 : 0) | (T.Space ? 4 : 0) | (T.ShiftLeft || T.ShiftRight || T.Enter ? 8 : 0) }
+      if (!celular && js.some((j) => j.id === TECLADO)) R.entradas[TECLADO] = { v: 100 * ((T.ArrowRight || T.KeyD ? 1 : 0) - (T.ArrowLeft || T.KeyA ? 1 : 0)), b: (T.ArrowUp || T.KeyW ? 1 : 0) | (T.ArrowDown || T.KeyS ? 2 : 0) | (T.Space ? 4 : 0) | (T.ShiftLeft || T.ShiftRight || T.Enter ? 8 : 0) }
       const ent = {}
       for (const [id, { v, b }] of Object.entries(R.entradas)) {
-        ent[id] = { volante: v, acel: !!(b & BOTOES.acel), auto: !!(b & BOTOES.auto), freio: !!(b & BOTOES.freio), pulo: !!(b & BOTOES.pulo), sacode: !!(b & BOTOES.sacode), item: !!(b & BOTOES.item) }
+        ent[id] = lerEntrada(v, b)
       }
+      const presentes = celular ? js.filter((j) => j.id !== TECLADO && !j.sumiu) : []
+      const segurando = celular && ta === 'corrida' && performance.now() < R.segAte && presentes.some((j) => !R.prontos[j.id])
       let f = 1
-      if (ta !== 'podio') f = R.relogio.avancar(c, palco, dt, ent, aoEvento, R.rapido && ta === 'corrida' ? 6 : 1)
+      if (ta !== 'podio' && !segurando) f = R.relogio.avancar(c, palco, dt, ent, aoEvento, R.rapido && ta === 'corrida' ? 6 : 1)
       palco.desenhar(dt, f)
       if (ta === 'corrida') {
+        if (celular) {
+          for (const j of js) if (j.id !== TECLADO && R.entradas[j.id]?.n !== R.acks[j.id]?.n) R.acks[j.id] = { n: R.entradas[j.id].n, passo: c.passos }
+          if (!segurando && R.segAte) R.segAte = 0
+          const acks = Object.fromEntries(Object.entries(R.acks).map(([id, a]) => [id, { n: a.n, idade: c.passos - a.passo }]))
+          R.rede.foto(fotografar(c, { k: R.k, n: ++R.fotoN, acks, entradas: R.entradas, eventos: R.eventos ?? [], segurando, rapido: R.rapido }))
+        }
         const n = Math.ceil(-c.tempo)
         if (n < R.bipe && n >= 1) { R.bipe = n; som.evento('bipe') }
-        for (const k of c.humanos) som.motor(k.id, k.giro > 0 ? k.giro * c.vmax * 1.15 : k.v, c.vmax, k.drift, !k.eliminado && !k.chegou, c.humanos.length, k.turbo > 0 || k.jato > 0)
-        som.brilhar(c.humanos.some((k) => !k.chegou && (k.gigante > 0 || k.invencivel > 0 || k.jato > 0)))
+        const ouvidos = celular ? c.humanos.filter((k) => k.id === TECLADO) : c.humanos
+        for (const k of ouvidos) som.motor(k.id, k.giro > 0 ? k.giro * c.vmax * 1.15 : k.v, c.vmax, k.drift, !k.eliminado && !k.chegou, ouvidos.length, k.turbo > 0 || k.jato > 0)
+        som.brilhar(ouvidos.some((k) => !k.chegou && (k.gigante > 0 || k.invencivel > 0 || k.jato > 0)))
         if (t - tHud > 80) { tHud = t; setHud(lerHud(c, R.avisos)) }
         if (c.fase === 'fim') {
           som.pararMotores()
@@ -209,7 +249,10 @@ export default function KartTv({ onSair }) {
           setTela('resultado')
         }
       }
-      if (R.reenviar || t - tCel > (ta === 'corrida' ? 180 : 900)) { tCel = t; R.reenviar = false; contarCelulares() }
+      avisarCelulares(t, ta)
+    }
+    const avisarCelulares = (t, ta) => {
+      if (R.reenviar || t - tCel > (celular ? 900 : ta === 'corrida' ? 180 : 900)) { tCel = t; R.reenviar = false; contarCelulares() }
     }
     const contarCelulares = () => {
       const { jogadores: js, tela: ta, config: cf, partida: p } = vivo.current
@@ -217,9 +260,9 @@ export default function KartTv({ onSair }) {
       const lider = js.find((j) => j.id !== TECLADO)?.id
       for (const j of js) {
         if (j.id === TECLADO) continue
-        const k = ta === 'corrida' ? c.porId[j.id] : null
+        const k = ta === 'corrida' ? c?.porId[j.id] : null
         R.rede.enviar(j.id, {
-          t: 'estado', tela: ta, eu: { nome: j.nome, piloto: j.piloto, kart: j.kart, cor: j.cor }, lider: j.id === lider, ocupados: js.filter((o) => o.id !== j.id).map((o) => o.piloto),
+          t: 'estado', tela: ta, online: !!celular, k: celular ? R.k : 0, eu: { nome: j.nome, piloto: j.piloto, kart: j.kart, cor: j.cor }, lider: j.id === lider, ocupados: js.filter((o) => o.id !== j.id).map((o) => o.piloto),
           ...(ta === 'sala' && { config: cf, n: js.length }),
           ...(k && { hud: { pos: k.pos, item: k.item, usos: k.usos, roleta: k.roleta > 0, fora: !!k.eliminado, chegou: !!k.chegou, fase: c.fase, podePular: c.humanos.every((h) => h.eliminado || h.chegou) } }),
           ...(ta === 'resultado' && p?.resultado && { lugar: p.resultado.ordem.find((o) => o.id === j.id)?.pos, pontos: p.resultado.geral.find((o) => o.id === j.id)?.pontos, geral: p.resultado.geral.find((o) => o.id === j.id)?.pos, copa: cf.modo === 'copa' }),
@@ -231,31 +274,41 @@ export default function KartTv({ onSair }) {
     const desce = (e) => { if (e.target.tagName === 'INPUT') return; if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); R.teclas[e.code] = true }
     const sobe = (e) => { R.teclas[e.code] = false }
     window.addEventListener('resize', mede)
+    const observar = new ResizeObserver(mede); observar.observe(canvas.current)
     window.addEventListener('keydown', desce)
     window.addEventListener('keyup', sobe)
-    let trava
-    navigator.wakeLock?.request('screen').then((w) => { trava = w }).catch(() => {})
+    const soltarTela = manterAcesa()
     return () => {
       cancelAnimationFrame(quadro)
-      window.removeEventListener('resize', mede)
+      window.removeEventListener('resize', mede); observar.disconnect()
       window.removeEventListener('keydown', desce)
       window.removeEventListener('keyup', sobe)
-      trava?.release()
-      som.destruir()
+      soltarTela()
+      if (!somInicial) som.destruir()
       palco.destruir()
       corrida.current = null
     }
-  }, [R])
+  }, [R, celular, somInicial])
 
   useEffect(() => { R.reenviar = true }, [R, tela, jogadores, config, partida, geral])
 
   const endereco = `${window.location.origin}${import.meta.env.BASE_URL}?kart=${codigo}`
+  const compartilhar = async () => {
+    try { if (navigator.share) await navigator.share({ title: 'Nitro Rumble', url: endereco }); else throw new Error('copiar') } catch (e) { if (e?.name !== 'AbortError') { try { await navigator.clipboard?.writeText(endereco) } catch { /* sem área de transferência */ } setAvisoLink('Link copiado') } }
+  }
   const def = partida && pistaAtual(partida)
   const eliminados = tela === 'corrida' && hud?.jogadores.every((j) => j.eliminado || j.chegou)
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-[#0d0f18] text-white" onPointerDown={() => R.som?.ligar()}>
-      <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
+      {/* no celular, a corrida inteira (3D, placar e volante) gira junto e fica deitada */}
+      <Deitado ligado={!!celular && tela === 'corrida'} solto={hud?.contagem != null}>{(orientacao) => <>
+        <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
+        {hud && tela === 'corrida' && <Hud hud={celular ? { ...hud, jogadores: hud.jogadores.filter((j) => j.id === TECLADO) } : hud} corridaRef={corrida} celular={!!celular} />}
+        {celular && tela === 'corrida' && <Volante rede={R.falsoRede} estado={{ eu: jogadores.find((j) => j.id === TECLADO), hud: hud?.jogadores?.find((j) => j.id === TECLADO), lider: true, online: true }} {...controle} tela={orientacao} onAjustes={() => setAjustes(true)} />}
+        {ajustes && tela === 'corrida' && <Ajustes {...controle} setModo={mudar('modo')} setAuto={mudar('auto')} setSens={mudar('sens')} onFechar={() => setAjustes(false)} />}
+      </>}</Deitado>
+      {eliminados && !R.rapido && <button type="button" onClick={() => { R.rapido = true }} className="absolute bottom-8 left-1/2 -translate-x-1/2 rounded-2xl bg-white px-6 py-3 font-black text-black">Acelerar até o fim</button>}
 
       {tela === 'sala' && (
         <div className="absolute inset-0 overflow-auto bg-gradient-to-r from-[#0d0f18]/95 via-[#0d0f18]/80 to-[#0d0f18]/35 p-8">
@@ -278,7 +331,7 @@ export default function KartTv({ onSair }) {
                   )
                 })}
               </div>
-              <div className="mt-6"><Configurar config={config} onMudar={mudarConfig} /></div>
+              <div className="mt-6"><Configurar config={config} onMudar={mudarConfig} online={!!celular} /></div>
             </div>
             <div className="flex flex-col items-center justify-center gap-5">
               <div className="rounded-3xl bg-white p-4 text-center text-black">
@@ -287,6 +340,7 @@ export default function KartTv({ onSair }) {
                 <p className="text-4xl font-black tracking-[0.2em]">{codigo}</p>
               </div>
               <p className="text-sm text-white/70">{!temSupabase ? 'Sem conexão configurada: só dá pra jogar no teclado.' : ligado ? 'Sala aberta. Dá pra entrar até 4.' : 'Abrindo a sala…'}</p>
+              {celular && <><button type="button" onClick={compartilhar} className="rounded-xl bg-white/10 px-5 py-3 font-bold">Compartilhar link</button>{avisoLink && <p className="text-sm text-[#7dff9a]">{avisoLink}</p>}</>}
               <button type="button" disabled={!jogadores.length} onClick={avancar} className="flex w-full max-w-xs items-center justify-center gap-3 rounded-2xl bg-[#ffd23a] py-5 text-2xl font-black italic text-black disabled:opacity-35"><Play className="h-7 w-7 fill-current" /> LARGAR</button>
               <div className="flex flex-wrap justify-center gap-2 text-sm font-semibold">
                 {!jogadores.some((j) => j.id === TECLADO) && jogadores.length < 4 && <button type="button" onClick={() => adicionar(TECLADO, { nome: 'Teclado' })} className="flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5"><Keyboard className="h-4 w-4" /> Jogar no teclado</button>}
@@ -304,9 +358,6 @@ export default function KartTv({ onSair }) {
           <p className="mt-4 text-white/60">{partida.config.cc}cc · {partida.grid.length} karts</p>
         </div>
       )}
-
-      {hud && tela === 'corrida' && <Hud hud={hud} corridaRef={corrida} />}
-      {eliminados && !R.rapido && <button type="button" onClick={() => { R.rapido = true }} className="absolute bottom-8 left-1/2 -translate-x-1/2 rounded-2xl bg-white px-6 py-3 font-black text-black">Acelerar até o fim</button>}
 
       {tela === 'resultado' && partida?.resultado && (
         <Resultado partida={partida} geral={geral} titulo={geral ? 'Classificação geral' : def.nome} onProxima={avancar} rotulo={config.modo === 'copa' && partida.total > 1 && !geral ? 'Ver pontos' : partida.acabou ? 'Pódio' : 'Próxima corrida'} />

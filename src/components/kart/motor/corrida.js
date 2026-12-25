@@ -22,7 +22,7 @@ export function criarRng(semente) {
 
 // participantes já vêm na ordem do grid: { id, nome, piloto, kart, cor, humano, habilidade? }
 export class Corrida {
-  constructor({ pista, participantes, cc = 150, dificuldade = 'medio', modo = 'corrida', voltas = 3, semente = 1, comItens = true }) {
+  constructor({ pista, participantes, cc = 150, dificuldade = 'medio', modo = 'corrida', voltas = 3, semente = 1, comItens = true, espelho = null }) {
     this.pista = pista
     this.rng = criarRng(semente)
     this.vmax = CILINDRADAS[cc].v
@@ -39,7 +39,12 @@ export class Corrida {
     this.voltasCortadas = 0
     this.nChegaram = 0
     this.ultimo = 0
-    this.avisar = (tipo, k, extra) => this.eventos.push({ tipo, id: k?.id, x: k?.x, y: k?.y, z: k?.z, ...extra })
+    this.passos = 0
+    this.espelho = espelho
+    this.avisar = (tipo, k, extra) => {
+      if (this.espelho && (!k || k.id !== this.espelho || !['pulo', 'faisca', 'manobra', 'pouso'].includes(tipo))) return
+      this.eventos.push({ tipo, id: k?.id, x: k?.x, y: k?.y, z: k?.z, ...extra })
+    }
     this.karts = participantes.map((q, i) => {
       const s = -(7 + Math.floor(i / 3) * 5.2 + (i % 3) * 1.6)
       const pt = pontoEm(pista, s, ((i % 3) - 1) * pista.w * 0.56)
@@ -83,6 +88,8 @@ export class Corrida {
         this.avisar('ja')
         for (const k of this.karts) this.largar(k)
       }
+      this.passos++
+      this.aposPasso?.()
       return
     }
     const lider = this.humanos.filter((k) => !k.chegou && !k.eliminado).sort((a, b) => b.prog - a.prog)[0] ?? this.ordem[8]
@@ -101,19 +108,21 @@ export class Corrida {
         if (volta > 0.7) for (const c of ['rodando', 'congelado', 'grudado', 'lento']) if (k[c] > dt * 3) k[c] -= dt * 1.5
       } else k.fatorBot = 1
       const e = robo ? pilotarBot(k, this, dt) : (entradas[k.id] ?? PARADO)
-      if (e.item && !k.itemAntes) this.usarItem(k)
+      if (!this.espelho && e.item && !k.itemAntes) this.usarItem(k)
       k.itemAntes = !!e.item
       if (k.jato > 0) { passoJato(k, dt, this.pista, this.vmax, this.avisar); k.puloAntes = !!e.pulo; continue }
       passoKart(k, e, dt, this.pista, this.vmax, this.avisar)
       if (k.ima > 0) this.puxar(k, dt)
-      this.terreno(k, dt)
+      this.terreno(k, dt, !!this.espelho)
     }
-    this.colisoes()
+    this.colisoes(!!this.espelho)
     this.vacuos(dt)
-    this.moverProjeteis(dt)
-    this.linhaDeChegada()
+    this.moverProjeteis(dt, !!this.espelho)
+    if (!this.espelho) this.linhaDeChegada()
     this.classificar()
-    this.conferirFim(dt)
+    if (!this.espelho) this.conferirFim(dt)
+    this.passos++
+    this.aposPasso?.()
   }
 
   pisar(k, o) {
@@ -141,7 +150,7 @@ export class Corrida {
     if (k.largada) this.avisar('largada', k, { como: k.largada })
   }
 
-  terreno(k, dt) {
+  terreno(k, dt, espelho = false) {
     const p = this.pista
     const perto = (s, alcance) => { let g = Math.abs(s - k.s); if (g > p.L / 2) g = p.L - g; return g < alcance }
     if (!k.noAr) {
@@ -159,6 +168,7 @@ export class Corrida {
         }
       }
     }
+    if (espelho) return
     if (k.roleta > 0) {
       k.roleta -= dt
       if (k.roleta <= 0) {
@@ -240,11 +250,16 @@ export class Corrida {
     this.avisar('congelou', k)
   }
 
-  moverProjeteis(dt) {
+  moverProjeteis(dt, espelho = false) {
     const p = this.pista
     for (const o of this.projeteis) {
       o.vida -= dt
       const antes = o.prog
+      if (espelho) {
+        o.prog += (o.v ?? 0) * dt
+        if (o.tipo === 'tornado') o.d = Math.sin(o.vida * 1.9 + o.fase) * p.w * 0.72
+        continue
+      }
       if (o.tipo === 'ovni') {
         const lider = this.karts.find((k) => k.pos === 1 && !k.chegou)
         if (!lider || lider.id === o.dono) { o.vida = 0; continue }
@@ -292,7 +307,7 @@ export class Corrida {
     if (this.projeteis.some((o) => o.vida <= 0)) this.projeteis = this.projeteis.filter((o) => o.vida > 0)
   }
 
-  colisoes() {
+  colisoes(espelho = false) {
     const ks = this.karts
     for (let i = 0; i < ks.length; i++) {
       const a = ks[i]
@@ -306,10 +321,12 @@ export class Corrida {
         const pa = b.at.peso / total, pb = a.at.peso / total
         a.x -= nx * sobra * pa; a.z -= nz * sobra * pa
         b.x += nx * sobra * pb; b.z += nz * sobra * pb
-        if (a.gigante > 0 !== b.gigante > 0) { const v = a.gigante > 0 ? b : a; if (golpear(v, this.avisar, 0.7)) v.achatado = 2.2 }
-        if (a.jato > 0 !== b.jato > 0) golpear(a.jato > 0 ? b : a, this.avisar)
-        if (a.invencivel > 0 && b.invencivel <= 0) golpear(b, this.avisar)
-        else if (b.invencivel > 0 && a.invencivel <= 0) golpear(a, this.avisar)
+        if (!espelho) {
+          if (a.gigante > 0 !== b.gigante > 0) { const v = a.gigante > 0 ? b : a; if (golpear(v, this.avisar, 0.7)) v.achatado = 2.2 }
+          if (a.jato > 0 !== b.jato > 0) golpear(a.jato > 0 ? b : a, this.avisar)
+          if (a.invencivel > 0 && b.invencivel <= 0) golpear(b, this.avisar)
+          else if (b.invencivel > 0 && a.invencivel <= 0) golpear(a, this.avisar)
+        }
         // quem bate por trás perde um pouco; quem leva ganha um empurrão
         const fa = Math.sin(a.dir) * nx + Math.cos(a.dir) * nz
         const rel = a.v * fa - b.v * (Math.sin(b.dir) * nx + Math.cos(b.dir) * nz)

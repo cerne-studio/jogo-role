@@ -12,10 +12,11 @@ export const CONFIG_PADRAO = { modo: 'copa', pista: 'costa', corridas: 4, voltas
 export const OPCOES = { corridas: [3, 4, 6], voltas: [2, 3, 5], cc: [50, 100, 150, 200], dificuldade: ['facil', 'medio', 'dificil'], grid: [8, 12, 16, 20, 24] }
 
 // Só aceita valor conhecido: a configuração pode vir do celular.
-export function limparConfig(c) {
+export function limparConfig(c, online = false) {
   const r = { ...CONFIG_PADRAO, ...c }
   for (const [k, v] of Object.entries(OPCOES)) if (!v.includes(r[k])) r[k] = CONFIG_PADRAO[k]
   if (!MODOS[r.modo]) r.modo = 'copa'
+  if (online && r.modo === 'eliminacao') r.modo = 'corrida'
   if (!PISTAS.some((p) => p.id === r.pista)) r.pista = 'costa'
   r.itens = !!r.itens
   return r

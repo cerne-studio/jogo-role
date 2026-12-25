@@ -25,13 +25,13 @@ const GAMES_BASE = [
   {
     id: 'kart',
     nome: 'Nitro Rumble',
-    desc: 'Corrida de kart 3D na TV com 24 na pista. O celular é o volante.',
+    desc: 'Corrida de kart 3D: jogue na TV ou cada um na sua própria tela de celular.',
     icon: Gamepad2,
     minPlayers: 1,
     multiDispositivo: true,
     secao: 'celulares',
     cor: '#ff2f6d',
-    tag: '1 a 4 · TV',
+    tag: '1 a 4 · TV ou celulares',
   },
   {
     id: 'pdf',
