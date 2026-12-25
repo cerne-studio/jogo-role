@@ -23,6 +23,17 @@ const GAMES_BASE = [
     destaque: true,
   },
   {
+    id: 'party',
+    nome: 'Brasil Party',
+    desc: 'Jogo de tabuleiro 3D em Santos: ande, junte moedas, compre troféus e dispute minigames. A TV mostra, cada um joga no celular.',
+    icon: Trophy,
+    minPlayers: 1,
+    multiDispositivo: true,
+    secao: 'celulares',
+    cor: 'from-emerald-500 to-sky-600',
+    tag: '1 a 4 · TV + celulares',
+  },
+  {
     id: 'kart',
     nome: 'Nitro Rumble',
     desc: 'Corrida de kart 3D: jogue na TV ou cada um na sua própria tela de celular.',

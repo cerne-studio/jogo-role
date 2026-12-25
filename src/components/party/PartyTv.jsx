@@ -107,7 +107,7 @@ export default function PartyTv() {
     {aviso && <p className="absolute left-1/2 top-2 z-30 -translate-x-1/2 rounded bg-[#0d2a3a] text-[#fff4dc] px-3 py-1 text-[#ffc928]">{aviso}</p>}
 
     {lobby && <div className="absolute inset-0 z-10 flex items-center justify-center overflow-auto p-4"><section className={`${painel} max-w-3xl text-center`}>
-      <h1 className="text-4xl font-black">Festa no tabuleiro</h1>
+      <h1 className="text-4xl font-black">Brasil Party</h1>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-6">
         <QrCode texto={url} tamanho={220} />
         <div className="text-left">
