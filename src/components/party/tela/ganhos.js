@@ -47,7 +47,7 @@ export function restantes(estado, passados, quadro, decorrido) {
   if (!quadro) return estado.decisao?.tipo === 'caminho' && andando?.restam > 0 ? { jogador: andando.jogador, n: andando.restam } : null
   if (quadro.tipo === 'dado') return dadoParou(quadro, decorrido) ? { jogador: quadro.jogador, n: quadro.valor } : null
   if (quadro.tipo !== 'passo' || quadro.origem === 'passe') return null
-  const ultimo = passados.findLastIndex(q => q.tipo === 'dado')
+  const ultimo = passados.map(q => q.tipo).lastIndexOf('dado')
   const base = ultimo >= 0 ? passados[ultimo].valor : andando?.restam ?? 0
   const pousou = q => decorrido >= q.inicio + (q.fim - q.inicio) * .85
   const n = base - passados.slice(ultimo + 1).filter(q => q.tipo === 'passo' && pousou(q)).length

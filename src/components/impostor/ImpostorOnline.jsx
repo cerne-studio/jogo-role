@@ -353,7 +353,7 @@ function Resultado({ salaId, est, jogadores, userId, souHost, restante, onExit }
   const grupo = r.vencedor === 'grupo'
   const mapa = est.placar ?? {}
   const ranking = [...jogadores].sort((a, b) => (mapa[b.user_id] ?? 0) - (mapa[a.user_id] ?? 0))
-  const euGanhei = (r.pontos?.[userId] ?? 0) > 0
+  const euGanhei = grupo !== r.impostores.includes(userId) // comemora quem está no time que venceu
   const pegos = r.pegos ?? (r.pego ? [r.pego] : [])
   const inocentes = pegos.filter((id) => !r.impostores.includes(id))
   const chutes = r.chutes ?? (r.chute ? [{ jogador: r.pego, ...r.chute }] : [])

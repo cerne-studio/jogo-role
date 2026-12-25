@@ -78,7 +78,7 @@ export function montarParedao() {
       const naTela = jogo.chutes.filter(c => agora > c.sai - P.PREPARO && agora < c.chega + 620)
       let b = 0, a = 0
       ids.forEach((id, i) => {
-        const { faixa } = jogo.bonecos[id], prepara = naTela.find(c => agora < c.sai), saiu = naTela.findLast(c => agora >= c.sai)
+        const { faixa } = jogo.bonecos[id], prepara = naTela.find(c => agora < c.sai), saiu = [...naTela].reverse().find(c => agora >= c.sai)
         const encolhe = prepara ? 1 - .22 * (1 - (prepara.sai - agora) / P.PREPARO) : 1 + .25 * Math.max(0, 1 - (agora - (saiu?.sai ?? -999)) / 180)
         const balanca = golEm[id] === undefined ? 0 : Math.max(0, 1 - (tempo - golEm[id]) * 2.4)
         traves.pose(i, faixa, 0, 0, 1); traves.cor(i, '#ffffff')

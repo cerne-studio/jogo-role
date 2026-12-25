@@ -72,7 +72,7 @@ export default function PartyTv() {
   const estado = host.estadoExibido()
   const assentos = host.assentosPublicos()
   const { decorrido, quadro, passados } = momentoDe(host)
-  const dado = quadro && ['dado', 'passo'].includes(quadro.tipo) ? passados.findLast(q => q.tipo === 'dado') : null
+  const dado = quadro && ['dado', 'passo'].includes(quadro.tipo) ? [...passados].reverse().find(q => q.tipo === 'dado') : null // cópia invertida: TVs antigas não têm findLast
   const rolando = !!dado && !dadoParou(dado, decorrido) // o número só aparece quando o dado 3D para
   const decisao = !lobby && !quadro ? estado.decisao : null
   const corrida = decisao?.tipo === 'minigame' && host.corrida?.id === decisao.id ? host.corrida : null

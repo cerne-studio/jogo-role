@@ -18,8 +18,11 @@ function PartyCena({ anfitriaoRef, aoQuadro }) {
       canvas.remove(); setSemWebGL(true)
       return undefined
     }
-    const olheiro = new ResizeObserver(() => palco.ajustar(pai.clientWidth, pai.clientHeight))
-    olheiro.observe(pai)
+    const ajustar = () => palco.ajustar(pai.clientWidth, pai.clientHeight)
+    // TVs e WebViews antigos não têm ResizeObserver: cai no resize da janela.
+    const olheiro = typeof ResizeObserver === 'function' ? new ResizeObserver(ajustar) : null
+    if (olheiro) olheiro.observe(pai)
+    else window.addEventListener('resize', ajustar)
     palco.ajustar(pai.clientWidth, pai.clientHeight)
     let antes = performance.now(), pedido = requestAnimationFrame(function quadro(agora) {
       pedido = requestAnimationFrame(quadro)
@@ -27,7 +30,7 @@ function PartyCena({ anfitriaoRef, aoQuadro }) {
       palco.quadro(anfitriaoRef.current, dt)
       aoQuadro?.current?.(palco)
     })
-    return () => { cancelAnimationFrame(pedido); olheiro.disconnect(); palco.dispose(); canvas.remove() }
+    return () => { cancelAnimationFrame(pedido); olheiro?.disconnect(); window.removeEventListener('resize', ajustar); palco.dispose(); canvas.remove() }
   }, [anfitriaoRef, aoQuadro])
 
   return (
