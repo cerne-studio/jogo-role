@@ -1,11 +1,12 @@
 import { supabase } from '../../../lib/supabase.js'
+import { BOTOES, ENTRADA_RESERVA_MIN_MS, ENTRADA_RESERVA_MS, FOTO_HZ, FOTO_RESERVA_HZ } from '../motor/entrada.js'
 
 // Celular <-> TV. O Supabase Realtime (só broadcast, sem tabela) apresenta os dois; depois o comando vai direto
 // pelo Wi-Fi via WebRTC. Se a rede bloquear a conexão direta, tudo segue pelo próprio broadcast (um pouco mais lento).
 const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] }
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 export const novoCodigo = () => Array.from({ length: 4 }, () => LETRAS[Math.floor(Math.random() * LETRAS.length)]).join('')
-export const BOTOES = { acel: 1, freio: 2, pulo: 4, item: 8, sacode: 16, auto: 32 }
+export { BOTOES } from '../motor/entrada.js'
 
 function abrirCanal(codigo, aoReceber, aoLigar) {
   if (!supabase) return { enviar() {}, fechar() {} }
@@ -18,19 +19,22 @@ function abrirCanal(codigo, aoReceber, aoLigar) {
   return { enviar: (payload) => { if (ligado) canal.send({ type: 'broadcast', event: 'm', payload }) }, fechar: () => supabase.removeChannel(canal) }
 }
 
-// Lado da TV. eventos: aoEntrar(id, dados), aoSair(id), aoMensagem(id, msg), aoEntrada(id, volante, botoes), aoLigar(bool)
+// Lado da TV. eventos: aoEntrar(id, dados), aoSair(id), aoMensagem(id, msg), aoEntrada(id, volante, botoes, n), aoLigar(bool)
 export class RedeTv {
   constructor(codigo, eventos) {
     this.ev = eventos
     this.c = new Map()
     this.canal = abrirCanal(codigo, (m) => this.sinal(m), eventos.aoLigar)
     this.ronda = setInterval(() => this.vigiar(), 1000)
+    this.visibilidade = () => { if (!document.hidden) this.acordar() }
+    document.addEventListener('visibilitychange', this.visibilidade)
   }
   sinal(m) {
-    if (!m?.de || m.de === 'tv') return
+    if (!m?.de || m.de === 'tv' || m.de === 'teclado') return // ids reservados: a tela e o anfitrião
     let c = this.c.get(m.de)
     if (m.t === 'oi') {
       if (!c) { c = { id: m.de }; this.c.set(m.de, c) }
+      c.n = undefined
       c.visto = performance.now()
       c.saiu = false
       this.ev.aoEntrar(m.de, m)
@@ -49,7 +53,11 @@ export class RedeTv {
     c.pronto = false
     pc.onicecandidate = (e) => e.candidate && this.canal.enviar({ de: 'tv', para: c.id, t: 'gelo', gelo: e.candidate.toJSON() })
     pc.ondatachannel = ({ channel }) => {
-      if (channel.label === 'cmd') channel.onmessage = (e) => { c.visto = performance.now(); this.receber(c, JSON.parse(e.data)) }
+      if (channel.label === 'cmd') {
+        channel.onmessage = (e) => { c.visto = performance.now(); this.receber(c, JSON.parse(e.data)) }
+        channel.onopen = () => { c.cmd = channel }
+        channel.onclose = () => { if (c.cmd === channel) c.cmd = null }
+      }
       else { channel.onmessage = (e) => { c.visto = performance.now(); this.receber(c, JSON.parse(e.data)) }; channel.onopen = () => { c.msg = channel }; channel.onclose = () => { if (c.msg === channel) c.msg = null } }
     }
     try {
@@ -63,7 +71,7 @@ export class RedeTv {
   }
   gelo(c, g) { if (c.pronto) c.pc.addIceCandidate(g).catch(() => {}); else c.fila?.push(g) }
   receber(c, m) {
-    if (m.t === 'e') { if (!(m.n <= c.n) || c.n - m.n > 500) { c.n = m.n; this.ev.aoEntrada(c.id, m.v / 100, m.b) } }
+    if (m.t === 'e') { if (!(m.n <= c.n) || c.n - m.n > 500) { c.n = m.n; this.ev.aoEntrada(c.id, m.v / 100, m.b, m.n) } }
     else if (m.t === 'tchau') this.remover(c.id)
     else if (m.t !== 'vivo') this.ev.aoMensagem(c.id, m)
   }
@@ -74,20 +82,33 @@ export class RedeTv {
     else this.canal.enviar({ ...m, de: 'tv', para: id })
   }
   direto(id) { return this.c.get(id)?.msg?.readyState === 'open' }
+  foto(foto) {
+    const agora = performance.now()
+    let reserva = false
+    for (const c of this.c.values()) {
+      if (c.cmd?.readyState === 'open') {
+        if (agora - (c.ultimaFoto ?? -Infinity) >= 1000 / FOTO_HZ) { c.ultimaFoto = agora; c.cmd.send(JSON.stringify(foto)) }
+      } else reserva = true
+    }
+    if (reserva && agora - (this.ultimaFotoReserva ?? -Infinity) >= 1000 / FOTO_RESERVA_HZ) { this.ultimaFotoReserva = agora; this.canal.enviar({ ...foto, de: 'tv', para: '*' }) }
+  }
+  acordar() { for (const c of this.c.values()) c.visto = performance.now() }
   vigiar() {
     for (const c of this.c.values()) { const s = performance.now() - c.visto > 5000; if (s !== !!c.saiu) { c.saiu = s; this.ev.aoSumir(c.id, s) } }
   }
   remover(id) { const c = this.c.get(id); if (c) { c.pc?.close(); this.c.delete(id); this.ev.aoSair(id) } }
-  fechar() { clearInterval(this.ronda); for (const id of this.c.keys()) this.enviar(id, { t: 'fim' }); for (const c of this.c.values()) c.pc?.close(); this.canal.fechar() }
+  fechar() { clearInterval(this.ronda); document.removeEventListener('visibilitychange', this.visibilidade); for (const id of this.c.keys()) this.enviar(id, { t: 'fim' }); for (const c of this.c.values()) c.pc?.close(); this.canal.fechar() }
 }
 
 // Lado do celular
 export class RedeControle {
-  constructor(codigo, id, dados, eventos) {
-    Object.assign(this, { id, dados, ev: eventos, n: 0, ultimaB: 0 })
-    this.canal = abrirCanal(codigo, (m) => m.para === id && this.receber(m), (ok) => { if (ok) this.entrar() })
+  constructor(codigo, id, dados, eventos, { online = false } = {}) {
+    Object.assign(this, { id, dados, ev: eventos, n: 0, ultimaB: 0, online })
+    this.canal = abrirCanal(codigo, (m) => (m.para === id || m.para === '*') && this.receber(m), (ok) => { if (ok) this.entrar() })
     this.vivo = setInterval(() => this.enviar({ t: 'vivo' }), 1500)
     this.tenta = setInterval(() => { if (!this.recebeu) this.entrar() }, 3000)
+    this.visibilidade = () => { if (!document.hidden) this.acordar() }
+    document.addEventListener('visibilitychange', this.visibilidade)
   }
   entrar() {
     this.canal.enviar({ ...this.dados, de: this.id, t: 'oi' })
@@ -101,6 +122,7 @@ export class RedeControle {
     this.fila = []
     this.pronto = false
     this.cmd = pc.createDataChannel('cmd', { ordered: false, maxRetransmits: 0 })
+    this.cmd.onmessage = (e) => this.receber(JSON.parse(e.data))
     this.msg = pc.createDataChannel('msg')
     this.msg.onmessage = (e) => this.receber(JSON.parse(e.data))
     this.msg.onopen = () => this.ev.aoDireto?.(true)
@@ -124,19 +146,28 @@ export class RedeControle {
     else { this.recebeu = true; this.ev.aoMensagem(m) }
   }
   direto() { return this.msg?.readyState === 'open' }
+  reconectar() { this.pc?.close(); this.pc = null; this.pronto = false; this.ofertou = -Infinity; this.entrar() }
+  acordar() { this.entrar() }
   enviar(m) {
     if (this.direto()) this.msg.send(JSON.stringify(m))
     else this.canal.enviar({ ...m, de: this.id })
   }
-  // volante -1..1; vai a cada quadro no direto e no máximo ~14x por segundo pelo broadcast
+  // volante -1..1; vai a cada quadro no direto e com a taxa de reserva do modo online.
   entrada(volante, botoes) {
-    const m = { t: 'e', n: ++this.n, v: Math.round(volante * 100), b: botoes }
-    if (this.cmd?.readyState === 'open') { this.cmd.send(JSON.stringify(m)); return }
+    const v = Math.max(-100, Math.min(100, Math.round(volante * 100)))
+    if (this.cmd?.readyState === 'open') { const m = { t: 'e', n: ++this.n, v, b: botoes }; this.cmd.send(JSON.stringify(m)); this.preso = 0; return m.n }
+    // modo online: toque curto (pulo, item, sacode) fica guardado até a próxima mensagem sair
+    if (this.online) this.preso = (this.preso ?? 0) | (botoes & (BOTOES.pulo | BOTOES.item | BOTOES.sacode))
+    const b = this.online ? botoes | this.preso : botoes
     const agora = performance.now()
-    if (botoes === this.ultB && agora - this.ultimaB < 70) return
-    this.ultB = botoes
+    const passou = agora - this.ultimaB
+    if (b === this.ultB ? passou < (this.online ? ENTRADA_RESERVA_MS : 70) : this.online && passou < ENTRADA_RESERVA_MIN_MS) return this.n
+    const m = { t: 'e', n: ++this.n, v, b }
+    this.ultB = b
     this.ultimaB = agora
+    this.preso = 0
     this.canal.enviar({ ...m, de: this.id })
+    return m.n
   }
-  fechar() { this.enviar({ t: 'tchau' }); clearInterval(this.vivo); clearInterval(this.tenta); setTimeout(() => { this.pc?.close(); this.canal.fechar() }, 250) }
+  fechar() { this.enviar({ t: 'tchau' }); clearInterval(this.vivo); clearInterval(this.tenta); document.removeEventListener('visibilitychange', this.visibilidade); setTimeout(() => { this.pc?.close(); this.canal.fechar() }, 250) }
 }

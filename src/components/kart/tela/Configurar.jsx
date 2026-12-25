@@ -20,13 +20,13 @@ function Op({ ativo, onClick, children, className = '' }) {
 }
 
 // Usado na TV e no celular do líder da sala: os dois mexem na mesma configuração.
-export default function Configurar({ config: c, onMudar }) {
+export default function Configurar({ config: c, onMudar, online = false }) {
   const muda = (x) => onMudar({ ...c, ...x })
   const elim = c.modo === 'eliminacao'
   return (
     <div className="flex flex-col gap-4">
       <Linha titulo="Modo" dica={MODOS[c.modo].desc}>
-        {Object.entries(MODOS).map(([id, m]) => <Op key={id} ativo={c.modo === id} onClick={() => muda({ modo: id })}>{m.nome}</Op>)}
+        {Object.entries(MODOS).filter(([id]) => !online || id !== 'eliminacao').map(([id, m]) => <Op key={id} ativo={c.modo === id} onClick={() => muda({ modo: id })}>{m.nome}</Op>)}
       </Linha>
       <Linha titulo={c.modo === 'copa' ? 'Começa em' : 'Pista'}>
         {PISTAS.map((p) => (

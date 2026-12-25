@@ -79,7 +79,18 @@ function Mapa({ corridaRef, tam }) {
   return <canvas ref={ref} style={{ width: tam, height: tam }} />
 }
 
-function Hud({ hud, corridaRef }) {
+function Hud({ hud, corridaRef, celular = false }) {
+  if (celular) return (
+    <div className="pointer-events-none absolute inset-0 select-none" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      {hud.jogadores.map((h) => <div key={h.id} className="absolute inset-x-0 top-3 text-center font-black italic" style={sombra}>
+        <p className="text-4xl leading-none">{h.pos}º <span className="text-xl">· VOLTA {h.volta}/{h.voltas}</span></p>
+        {h.corte && <p className="mt-2 inline-block rounded-lg bg-black/55 px-3 py-1 text-sm not-italic">{h.pos <= h.corte ? `Passando · até ${h.corte}º` : `Em risco · passam ${h.corte}`}</p>}
+        {h.aviso && <p className="kart-aviso mt-10 text-4xl" style={{ color: h.aviso.cor ?? '#fff' }}>{h.aviso.texto}</p>}
+      </div>)}
+      <div className="absolute right-2 top-2"><Mapa corridaRef={corridaRef} tam={84} /></div>
+      {hud.contagem && <div key={hud.contagem} className="kart-conta absolute inset-0 flex items-center justify-center text-[96px] font-black italic text-white" style={sombra}>{hud.contagem}</div>}
+    </div>
+  )
   const n = hud.jogadores.length
   const q = QUADROS[n]
   return (
@@ -102,14 +113,14 @@ function Hud({ hud, corridaRef }) {
 export default memo(Hud)
 
 // Monta o que cada quadro mostra a partir da corrida (chamado ~12x por segundo).
-export function lerHud(c, avisos) {
+export function lerHud(c, avisos, soId) {
   const corte = c.corteAtual()
   const agora = performance.now()
   return {
     tempo: c.tempo,
     contagem: c.tempo < -3 ? null : c.tempo < 0 ? String(Math.ceil(-c.tempo)) : c.tempo < 0.9 ? 'JÁ!' : null,
     topo: c.ordem.slice(0, 8).map((k) => ({ id: k.id, pos: k.pos, nome: k.nome, cor: k.cor, humano: k.humano })),
-    jogadores: c.humanos.map((k) => ({
+    jogadores: c.humanos.filter((k) => !soId || k.id === soId).map((k) => ({
       id: k.id, nome: k.nome, cor: k.cor, pos: k.pos, volta: Math.max(1, Math.min(c.voltas, Math.floor(k.prog / c.pista.L) + 1)), voltas: c.voltas,
       item: k.item, nomeItem: ITENS[k.item]?.nome, usos: k.usos, roleta: k.roleta > 0, corte: k.eliminado || k.chegou || c.tempo < 8 ? null : corte,
       vendo: c.ordem.find((o) => !o.eliminado && !o.chegou)?.nome ?? c.ordem[0].nome,

@@ -10,11 +10,13 @@ export const QUADROS = { 1: [[0, 0, 1, 1]], 2: [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]
 const V = new THREE.Vector3(), W = new THREE.Vector3()
 
 export class Palco {
-  constructor(canvas) {
+  constructor(canvas, { leve = false } = {}) {
+    this.leve = leve
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
     this.r.toneMapping = THREE.NeutralToneMapping
     this.r.toneMappingExposure = 0.95
     this.r.shadowMap.type = THREE.PCFSoftShadowMap
+    this.r.shadowMap.enabled = !leve
     this.r.autoClear = false
     this.escala = Math.min(window.devicePixelRatio || 1, 1.5)
     this.soma = 0
@@ -61,7 +63,7 @@ export class Palco {
     this.definirFocos(focos)
     this.intro = 0
     this.r.compile(this.cena, this.cams[0].cam)
-    this.calibrar()
+    if (!this.leve) this.calibrar()
   }
   // Mede o custo real de um quadro nesta máquina. Sobrando muito, liga o que o padrão deixa de fora:
   // sombras com 3 e 4 jogadores e resolução cheia em tela de alta densidade.
@@ -82,7 +84,7 @@ export class Palco {
     this.travado = false // outra divisão de tela, outro custo: mede de novo
     this.prova = null
     this.cams = focos.map((id) => ({ id, cam: new THREE.PerspectiveCamera(64, 1, 0.3, 1700), ang: null, turbo: 0, treme: 0, y: null }))
-    this.sombrear(focos.length <= 2)
+    this.sombrear(!this.leve && focos.length <= 2)
   }
   sombrear(sombra) {
     this.mundo.simples(!sombra)
