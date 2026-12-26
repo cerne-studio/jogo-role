@@ -14,7 +14,7 @@ export default function DemoPodio() {
     const bonus = BONUS.map(([categoria, valor], i) => ({ categoria, valor, vencedores: i === 1 ? ordem.slice(0, 2) : [ordem[i % n]] }))
     const jogadores = Object.fromEntries(ordem.map((id, i) => {
       const trofeusBonus = bonus.filter(b => b.vencedores.includes(id)).length
-      return [id, { trofeus: Math.max(0, (totais[i] ?? 1) - trofeusBonus), trofeusBonus, moedas: empate ? 12 : 18 - i * 4, stats: { minigames: 2 } }]
+      return [id, { trofeus: Math.max(0, (totais[i] ?? 1) - trofeusBonus), trofeusBonus, moedas: empate ? 12 : 18 - i * 2, stats: { minigames: 2 } }]
     }))
     const estado = { ordem, jogadores, fase: 'fim' }, ranking = classificar(estado)
     estado.resultadoFinal = { bonus, ranking, vencedores: ranking.filter(l => l.posicao === 1).map(l => l.jogador) }

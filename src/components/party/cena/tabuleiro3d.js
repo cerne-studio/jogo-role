@@ -117,6 +117,13 @@ export function vaga(casa, i, n) {
   return { x: p.x + Math.cos(g) * r, z: p.z + Math.sin(g) * r }
 }
 
+// Casa cheia (5 a 8): quem está na vez fica na frente, do lado da câmera, e os outros num arco atrás.
+export function vagaNaRoda(casa, i, n) {
+  const p = CASAS[casa], r = rumoDaCasa(casa), frente = Math.atan2(-Math.cos(r), -Math.sin(r))
+  const a = i ? frente + Math.PI + ((i - 1) / (n - 2) - .5) * 3.9 : frente, d = i ? 1.75 : 1.5
+  return { x: p.x + Math.cos(a) * d, z: p.z + Math.sin(a) * d }
+}
+
 const DESCANSO = { j1: .3, j2: -.25, j3: .2, j4: -.35, j5: .15, j6: -.2, j7: .28, j8: -.15 } // rumo de quem espera, um pouco diferente em cada um
 const PERDAS = ['casa', 'mare', 'maoLeve'] // gastar em loja, troféu ou aposta não entristece
 export function reacao(id, { evento: ev, vencedores }) {
@@ -201,6 +208,14 @@ export function montarTabuleiro(mapa = 'santos') {
     }
   }
 
+  // Trocou de personagem no lobby: sai o boneco antigo e o novo entra pela mesma fila.
+  function conferirElenco() {
+    for (const [id, peao] of Object.entries(peoes)) if (peao.quem !== personagemDe(id)) {
+      peao.quem = personagemDe(id); peao.falhou = false
+      if (peao.boneco) { peao.boneco.dispose(); peao.boneco.grupo.removeFromParent(); peao.boneco = null }
+    }
+  }
+
   // direto: sem caminhar até lá. y é sempre o chão; a altura do pulo é da pose (ou do peão provisório).
   function mover(peao, x, z, dt, { direto = false, escala = 1, k = 0, ...pose } = {}) {
     const { boneco, provisorio, disco, pos } = peao
@@ -221,7 +236,7 @@ export function montarTabuleiro(mapa = 'santos') {
     cena,
     // vista: { casas: {j: casaId}, salto: {jogador, de, para, k, teleporte}, trofeu, ativo, evento, agora, vencedores }
     atualizar(vista, tempo, dt) {
-      montarProximo(vista, dt)
+      conferirElenco(); montarProximo(vista, dt)
       const s = vista.salto, grupos = {}
       // Quem pula já conta na casa de chegada: os outros abrem espaço e ele cai na própria vaga.
       for (const id of Object.keys(peoes)) {
@@ -240,7 +255,8 @@ export function montarTabuleiro(mapa = 'santos') {
           mover(peao, fx + (Object.keys(peoes).indexOf(id) - 1.5) * 2.75, fz, dt, { direto: true, rumo: 0, acao: acao === 'festa' ? 'comemorar' : 'parado' })
           peao.humor = null; continue
         }
-        const p = vaga(casa, grupos[casa].indexOf(id), grupos[casa].length)
+        const grupo = grupos[casa], naFrente = grupo.length > 4 && !s && grupo.includes(vista.ativo)
+        const p = naFrente ? vagaNaRoda(casa, id === vista.ativo ? 0 : 1 + grupo.filter(o => o !== vista.ativo).indexOf(id), grupo.length) : vaga(casa, grupo.indexOf(id), grupo.length)
         if (pula) {
           peao.humor = null
           const chave = `${s.de}>${s.para}`

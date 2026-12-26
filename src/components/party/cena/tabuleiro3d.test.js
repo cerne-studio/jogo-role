@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { CASAS } from './layout.js'
-import { montarTabuleiro, reacao } from './tabuleiro3d.js'
+import { montarTabuleiro, reacao, vagaNaRoda } from './tabuleiro3d.js'
 
 const JOGADORES = ['j1', 'j2', 'j3', 'j4']
 const todosEm = casa => Object.fromEntries(JOGADORES.map(j => [j, casa]))
@@ -93,4 +93,11 @@ test('reações: comemora conquista, fica triste ao perder moedas e ignora gasto
   const duelo = vencedor => ({ tipo: 'duelo', jogador: 'j1', rival: 'j2', aposta: 5, vencedor })
   assert.deepEqual(['j1', 'j2', 'j3'].map(id => com(id, duelo('j2'))), ['triste', 'comemorar', null])
   assert.deepEqual(['j1', 'j2'].map(id => com(id, duelo(null))), [null, null], 'empate não entristece')
+})
+
+test('casa cheia: quem joga fica na frente e ninguém divide a vaga', () => {
+  for (const casa of Object.keys(CASAS)) for (const n of [5, 8]) {
+    const lugares = Array.from({ length: n }, (_, i) => vagaNaRoda(casa, i, n))
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) assert.ok(Math.hypot(lugares[i].x - lugares[j].x, lugares[i].z - lugares[j].z) > .9, `${casa}: ${i} e ${j}`)
+  }
 })

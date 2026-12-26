@@ -10,6 +10,12 @@ Registro de alterações. Mais recente no topo.
 
 ---
 
+## 2026-12-26 — Claude
+- Brasil Party, mapa **Volta ao Brasil** (`dados/brasil.js`, `cena/cenario/{brasil,chaoBrasil,montador}.js`): 55 casas em 3D, saída de três caminhos no Rio, eventos com o visual de cada região. `brasil-pecas.js` é gerado de `docs/REGIOES.md` por `scripts/gerar-brasil-party.mjs`. Santos segue disponível no lobby.
+- De 4 a 8 jogadores, 18 minigames novos (21 no sorteio), mais equipes e 1 contra todos. Personagem escolhido no celular, sem repetir.
+- Câmera abre no mapa na hora de escolher e fecha em quem joga o dado. Caminhos com letra, cor e distância iguais na TV e no celular; o placar mostra quantas rodadas faltam até o troféu.
+- Trilha e efeitos originais sintetizados (`som/`), com música diferente a cada minigame e botão de som na TV. Celulares falam direto com a TV por WebRTC, com o Supabase de reserva.
+
 ## 2026-12-23 — Claude (9)
 - Nitro Rumble, controle no celular: a tela não gira mais no meio da corrida (`Deitado` fixa o lado na largada e desfaz o giro do aparelho; toques e sensor usam esse lado fixo).
 - Botões mais pra dentro da tela e sem o aviso de como largar.

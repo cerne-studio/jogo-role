@@ -32,7 +32,7 @@ function Painel({ anfitriao, aoQuadro, aoQuadroMapa }) {
   return <>
     {d && <Caminhos estado={estado} decisao={d} assentos={ASSENTOS} aoQuadro={aoQuadroMapa} />}
     <div style={{ position: 'absolute', left: 12, top: 12, zIndex: 10, color: '#fff' }}><Placar estado={estado} assentos={ASSENTOS} vez={anfitriao.trecho.quem ?? quadro?.jogador ?? null} saldos={saldos(estado, passados, decorrido)} /></div>
-    <Ganhos aoQuadro={aoQuadro} quadro={quadro} restam={restantes(estado, passados, quadro, decorrido)} assentos={ASSENTOS} />
+    <Ganhos aoQuadro={aoQuadro} quadro={quadro} restam={!d && restantes(estado, passados, quadro, decorrido)} assentos={ASSENTOS} />
   </>
 }
 

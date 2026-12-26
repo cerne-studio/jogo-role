@@ -6,16 +6,18 @@ let fotos = {}, pediu = false
 const ouvintes = new Set()
 const guardar = novas => { fotos = novas; ouvintes.forEach(f => f()) }
 // three só entra no pacote de quem pede retrato (TV e demo); o celular nunca importa este arquivo.
+// Uma foto por dupla de assento e personagem: a roupa sai na cor de quem joga.
 export function pedirRetratos() {
   if (pediu) return
   pediu = true
-  import('../podio/retratos.js').then(m => m.retratos(guardar)).catch(() => {})
+  const fotografar = () => import('../podio/retratos.js').then(m => m.retratos(guardar)).catch(() => {})
+  ouvirElenco(fotografar); fotografar()
 }
 const assinar = f => { pedirRetratos(); ouvintes.add(f); const parar = ouvirElenco(f); return () => { ouvintes.delete(f); parar() } }
 
 // O busto sai por cima do disco colorido do jogador. Sem foto, fica a inicial.
 export default memo(function Rosto({ id, nome = '', tamanho = '3rem' }) {
-  const foto = useSyncExternalStore(assinar, () => fotos[personagemDe(id)])
+  const foto = useSyncExternalStore(assinar, () => fotos[`${id}:${personagemDe(id)}`])
   return <span aria-hidden="true" className="relative inline-block shrink-0" style={{ width: tamanho, height: tamanho }}>
     <span className="absolute inset-0 rounded-full" style={{ background: CORES[id], boxShadow: 'inset 0 0 0 .14em #fff4dc' }} />
     {foto

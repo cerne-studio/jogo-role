@@ -111,9 +111,9 @@ export class Anfitriao {
   concluirApresentacao(agora) {
     if (!this.ocupadoAte || agora < this.ocupadoAte) return false
     this.ocupadoAte = 0; this.apresentacao = []; this.exibicao = null
-    const motivo = this.motivoPendente; this.motivoPendente = null
+    const motivo = this.motivoPendente, pausa = this.corridaEm && agora - this.corridaEm < 6500 ? 4500 : 1500; this.motivoPendente = null // depois de minigame, tempo de ler o resultado
     if (this.estado.decisao?.tipo === 'minigame' && this.minigameAtivo) this.iniciarMinigame()
-    if (this.botDaVez() && !(this.estado.decisao?.tipo === 'minigame' && this.minigameAtivo)) this.botProntoEm = agora + 1500
+    if (this.botDaVez() && !(this.estado.decisao?.tipo === 'minigame' && this.minigameAtivo)) this.botProntoEm = agora + pausa
     this.mudar(motivo)
     return true
   }
@@ -289,7 +289,7 @@ export class Anfitriao {
     if (!this.corrida.terminou) return false
     const acao = this.corrida.resultado(d)
     if (!acao || !this.aplicarAcao(acao, 'Minigame terminou.')) return false
-    this.corrida = null
+    this.corrida = null; this.corridaEm = this.clock()
     return true
   }
 }

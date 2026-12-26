@@ -4,7 +4,6 @@ import { montarCorrida } from './corrida3d.js'
 import { criarCamera, FOV } from './camera.js'
 import { ALTO } from './layout.js'
 import { definirLeveza, levezaPara } from './personagens/boneco.js'
-import { personagemDe } from './personagens/escolha.js'
 
 const DECISAO_PERTO = ['turno', 'caminho', 'loja', 'trofeu', 'duelo']
 const FIM_DE_CORRIDA = ['minigame', 'duelo', 'dueloEmpate'] // as moedas do prêmio já aparecem no tabuleiro, sobre o personagem
@@ -38,10 +37,10 @@ export class PalcoParty {
 
   // O mapa e o tamanho da mesa vêm da sala; trocar qualquer um refaz o tabuleiro.
   prepararMapa(estado) {
-    const mapa = estado?.tabuleiroId ?? 'santos', leve = levezaPara(estado?.ordem?.length ?? 4, mapa === 'brasil'), elenco = (estado?.ordem ?? []).map(id => id + personagemDe(id)).sort().join()
-    if (this.tabuleiro && this.mapa === mapa && this.leve === leve && this.elenco === elenco) return
+    const mapa = estado?.tabuleiroId ?? 'santos', leve = levezaPara(estado?.ordem?.length ?? 4, mapa === 'brasil')
+    if (this.tabuleiro && this.mapa === mapa && this.leve === leve) return
     if (this.tabuleiro) { this.tabuleiro.dispose(); this.limpar([this.tabuleiro.cena]) }
-    this.mapa = mapa; this.leve = leve; this.elenco = elenco; definirLeveza(leve)
+    this.mapa = mapa; this.leve = leve; definirLeveza(leve)
     this.tabuleiro = montarTabuleiro(mapa); this.tabuleiro.cena.environment = this.ambiente.texture
     this.camera = criarCamera(); this.pres = null
   }

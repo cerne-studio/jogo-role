@@ -63,10 +63,13 @@ export const corDe = (jogo, id) => { const t = jogo.timeDo?.(id); return t == nu
 function criarElenco(cena, escala) {
   const atores = {}
   return {
-    trocar(jogo) { for (const [id, a] of Object.entries(atores)) { a.posto = false; a.boneco.grupo.visible = jogo.participantes.includes(id); a.boneco.definirCor(corDe(jogo, id)) } },
+    trocar(jogo) { for (const [id, a] of Object.entries(atores)) {
+      if (a.quem !== personagemDe(id)) { a.boneco.dispose(); a.boneco.grupo.removeFromParent(); delete atores[id]; continue }
+      a.posto = false; a.boneco.grupo.visible = jogo.participantes.includes(id); a.boneco.definirCor(corDe(jogo, id))
+    } },
     atualizar(jogo, dt, onde) {
       const falta = jogo.participantes.find(id => !atores[id])
-      if (falta) atores[falta] = { boneco: criarBoneco(personagemDe(falta), { cor: corDe(jogo, falta), escala }), x: 0, y: 0, z: 0, posto: false }
+      if (falta) atores[falta] = { quem: personagemDe(falta), boneco: criarBoneco(personagemDe(falta), { cor: corDe(jogo, falta), escala }), x: 0, y: 0, z: 0, posto: false }
       const f = 1 - Math.exp(-dt / 40), festa = jogo.fimEm !== null ? naFrente(jogo) : null
       for (const id of jogo.participantes) {
         const a = atores[id]

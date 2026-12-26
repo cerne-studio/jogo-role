@@ -4,7 +4,7 @@ Jogo de festa original (nome, personagens, fases e músicas nossos), tema Brasil
 
 ## Como funciona (proposta inicial)
 
-- TV mostra o tabuleiro, celular é o controle. Até 4 jogadores; bots completam.
+- TV mostra o tabuleiro, celular é o controle. De 4 a 8 jogadores; bots completam.
 - Ordem inicial decidida num minigame rápido.
 - Rodada: cada um joga o dado, anda, resolve a casa. Depois que todos andam, vem um minigame (todos contra todos ou 2x2).
 - Minigame dá moedas. Moedas compram o troféu (nome a definir) e itens. O troféu muda de lugar após a compra.

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import QrCode from '../tv/QrCode.jsx'
 import { novoCodigo, RedeTv } from '../kart/rede/rede.js'
 import { Anfitriao } from './sessao/anfitriao.js'
@@ -31,7 +31,9 @@ export default function PartyTv() {
     return novoCodigo()
   })()).current
   const anfitriao = useRef(null), rede = useRef(null), ultimaCorrida = useRef(null), aoQuadro = useRef(null), aoQuadroMapa = useRef(null)
-  const [, atualizar] = useState(0), [aviso, setAviso] = useState('')
+  const [, atualizar] = useState(0), elenco = JSON.stringify(anfitriao.current ? Object.entries(anfitriao.current.assentosPublicos()).map(([id, s]) => [id, s.personagem]) : [])
+  useLayoutEffect(() => definirElenco(Object.fromEntries(JSON.parse(elenco))), [elenco])
+  const [aviso, setAviso] = useState('')
   const som = useSom(anfitriao)
   useEffect(pedirRetratos, [])
   useEffect(() => {
@@ -80,7 +82,6 @@ export default function PartyTv() {
   // Enquanto a apresentação roda, mostra o estado anterior para não estragar a surpresa.
   const estado = host.estadoExibido()
   const assentos = host.assentosPublicos()
-  definirElenco(Object.fromEntries(Object.entries(assentos).map(([id, s]) => [id, s.personagem])))
   const { decorrido, quadro, passados } = momentoDe(host)
   const dado = quadro && ['dado', 'passo'].includes(quadro.tipo) ? [...passados].reverse().find(q => q.tipo === 'dado') : null // cópia invertida: TVs antigas não têm findLast
   const rolando = !!dado && !dadoParou(dado, decorrido) // o número só aparece quando o dado 3D para
@@ -88,7 +89,7 @@ export default function PartyTv() {
   const corrida = decisao?.tipo === 'minigame' && host.corrida?.id === decisao.id ? host.corrida : null
   const arena = !!corrida && corrida.jogo !== 'caranguejo' // minigame com personagem: a tela é dele
   const ultima = ultimaCorrida.current
-  const resultado = !lobby && !corrida && ultima && host.clock() < ultima.ate ? ultima : null
+  const resultado = !lobby && !corrida && ultima && host.clock() < ultima.ate && !passados.some(q => q.tipo === 'dado') ? ultima : null // o dado nunca rola escondido
   const caminhos = decisao?.tipo === 'caminho'
   const vez = decisao?.jogador || quadro?.jogador || null
   const revelando = passados.some(q => q.tipo === 'bonus' || q.tipo === 'fim')
@@ -106,7 +107,7 @@ export default function PartyTv() {
 
     {!lobby && !acabou && !revelando && !arena && <div className="absolute left-3 top-3 z-10"><Placar estado={estado} assentos={assentos} vez={vez} saldos={saldos(estado, passados, decorrido)} /></div>}
     {caminhos && <Caminhos key={decisao.id} estado={estado} decisao={decisao} assentos={assentos} aoQuadro={aoQuadroMapa} />}
-    {!lobby && !acabou && !revelando && <Ganhos aoQuadro={aoQuadro} quadro={quadro} restam={restantes(estado, passados, quadro, decorrido)} assentos={assentos} />}
+    {!lobby && !acabou && !revelando && <Ganhos aoQuadro={aoQuadro} quadro={quadro} restam={!caminhos && restantes(estado, passados, quadro, decorrido)} assentos={assentos} />}
 
     <BotaoSom {...som} className="absolute right-3 top-14 z-20" />
     <details className="absolute right-3 top-3 z-30 text-right text-sm">
