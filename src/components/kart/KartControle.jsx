@@ -318,7 +318,7 @@ export function Garagem({ estado, rede, onAjustes, onSair }) {
         </div>
       )}
       {tela === 'podio' && (
-        <div className="mt-24 text-center"><p className="text-3xl font-black italic">{estado.visao === 'geral' ? 'Olha o pódio na TV!' : estado.online ? 'Corrida encerrada!' : 'Olha o pódio na TV!'}</p>{lider && <button type="button" onClick={() => enviar({ t: 'avancar' })} className={`mt-10 ${principal}`}>Jogar de novo</button>}</div>
+        <div className="mt-24 text-center"><p className="text-3xl font-black italic">{estado.online && estado.visao !== 'geral' ? 'Corrida encerrada!' : 'Olha o pódio na TV!'}</p>{lider && <button type="button" onClick={() => enviar({ t: 'avancar' })} className={`mt-10 ${principal}`}>Jogar de novo</button>}</div>
       )}
 
       {tela === 'sala' && (
