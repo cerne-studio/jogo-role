@@ -10,3 +10,4 @@ export const santos = [
   ['25','Macuco','moeda',[26],1], ['26','Aparecida','evento',[27],1], ['27','Boqueirão','duelo',[28],1],
   ['28','Canal 1','perde',[29],1], ['29','Ponta da Praia 2','moeda',[30],1], ['30','Ferry Boat','item',[31],1], ['31','Ilha','moeda',[0],1],
 ].map(([id,nome,tipo,saidas,podeTrofeu]) => ({ id, nome, tipo, saidas: saidas.map(String), podeTrofeu: !!podeTrofeu, x: Number(id) * 1.2, z: Number(id) % 2 ? 1 : -1 }))
+export const ROTAS_SANTOS = { 18: { nome: 'Pelo Estádio', dica: 'mais curto' }, 21: { nome: 'Pelo Morro', dica: 'mais longo' } }

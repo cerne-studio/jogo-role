@@ -30,6 +30,9 @@ export function sortearPonderado(e, pesos) {
   for (const [id, p] of itens) { sorte -= p; if (sorte < 0) return id }
   return itens[itens.length - 1][0]
 }
+function embaralhar(e, lista) { const l = [...lista]; for (let i = l.length - 1; i > 0; i--) { const k = aleatorio(e, 0, i); [l[i], l[k]] = [l[k], l[i]] } return l }
+// Prêmio por colocação: a tabela cresce com a mesa.
+export const premios = n => n > 4 ? NUMEROS.premiosMuitos.slice(0, n) : NUMEROS.premiosTodos
 const compraveis = j => j.itens.length < NUMEROS.maoMaxima ? NUMEROS.itens.filter(i => j.moedas >= NUMEROS.precos[i]) : []
 const abrirLoja = (e, j, dados) => escolha(e, 'loja', j.id, [{ id: 'sair' }, ...compraveis(j).map(i => ({ id: i, preco: NUMEROS.precos[i] }))], dados)
 function opcoesTurno(e, j, permiteItem = true) {
@@ -103,9 +106,15 @@ function encerrarTurno(e, ev) {
   e.decisao = null; e.vez++
   if (e.vez < e.ordem.length) return iniciarTurno(e)
   e.vez = 0; const todos = [...e.ordem]
-  const formato = aleatorio(e, 0, 99) < NUMEROS.chanceTimes * 100 ? 'times' : 'todos'
-  const embaralhados=[...todos]; for(let i=embaralhados.length-1;i>0;i--) { const k=aleatorio(e,0,i); [embaralhados[i],embaralhados[k]]=[embaralhados[k],embaralhados[i]] }
-  const dados = formato === 'times' ? { proposito: 'rodada', formato, participantes: todos, times: [embaralhados.filter((_,i)=>i%2===0), embaralhados.filter((_,i)=>i%2===1)] } : { proposito: 'rodada', formato, participantes: todos }
+  if (!e.saco?.length) e.saco = embaralhar(e, NUMEROS.sacoFormatos)
+  const formato = e.saco.pop(), dados = { proposito: 'rodada', formato: 'todos', participantes: todos }
+  if (formato === 'times') { const mesa = embaralhar(e, todos); Object.assign(dados, { formato, times: [mesa.filter((_, i) => i % 2 === 0), mesa.filter((_, i) => i % 2 === 1)] }) }
+  // 1 contra todos usa o formato de times; quem já ficou sozinho espera a vez dos outros.
+  if (formato === 'solo') {
+    const menos = Math.min(...todos.map(id => e.jogadores[id].sozinho ?? 0)), vagas = todos.filter(id => (e.jogadores[id].sozinho ?? 0) === menos), solo = vagas[aleatorio(e, 0, vagas.length - 1)]
+    e.jogadores[solo].sozinho = menos + 1
+    Object.assign(dados, { formato: 'times', solo, times: [[solo], todos.filter(id => id !== solo)] })
+  }
   escolha(e, 'minigame', null, [{ id: 'resultado' }], dados)
 }
 function abrirOrdem(e) { escolha(e, 'minigame', null, [{ id: 'resultado' }], { proposito: 'ordem', formato: 'todos', participantes: e.ordem }) }
@@ -144,16 +153,16 @@ function resultadoMini(e, ev, a) {
     else { const vencedor=pa<pb?aId:bId; const perdedor=vencedor===aId?bId:aId; pagar(e,ev,vencedor,valor*2,'duelo'); contar(e.jogadores[vencedor],'duelos'); contar(e.jogadores[vencedor],'ganhas',valor); contar(e.jogadores[perdedor],'perdidas',valor); add(ev,'duelo',aId,{rival:bId,aposta:valor,vencedor}) }
     e.decisao=null; encerrarTurno(e,ev); return true
   }
-  if (d.dados.formato === 'times') { if (a.timeVencedor === null) e.ordem.forEach(id => pagar(e,ev,id,NUMEROS.premioTimesEmpate,'minigame')); else e.ordem.forEach(id => { const ganhou=d.dados.times[a.timeVencedor].includes(id); pagar(e,ev,id,ganhou?NUMEROS.premioTimes[0]:NUMEROS.premioTimes[1],'minigame'); if(ganhou) contar(e.jogadores[id],'minigames') }); add(ev,'minigame',null,{formato:'times',vencedor:a.timeVencedor}) }
-  else { for (const id of e.ordem) { const lugar=a.posicoes[id], premio=NUMEROS.premiosTodos[lugar-1] || 0; pagar(e,ev,id,premio,'minigame'); if(lugar===1) contar(e.jogadores[id],'minigames'); if(lugar===2) contar(e.jogadores[id],'vices') } add(ev,'minigame',null,{formato:'todos'}) }
+  if (d.dados.formato === 'times') { if (a.timeVencedor === null) e.ordem.forEach(id => pagar(e,ev,id,NUMEROS.premioTimesEmpate,'minigame')); else e.ordem.forEach(id => { const ganhou=d.dados.times[a.timeVencedor].includes(id), s=NUMEROS.premioSolo; pagar(e,ev,id,d.dados.solo?(!ganhou?s.derrota:id===d.dados.solo?s.sozinho:s.grupo):ganhou?NUMEROS.premioTimes[0]:NUMEROS.premioTimes[1],'minigame'); if(ganhou) contar(e.jogadores[id],'minigames') }); add(ev,'minigame',null,{formato:'times',vencedor:a.timeVencedor,...(d.dados.solo?{solo:d.dados.solo}:{})}) }
+  else { for (const id of e.ordem) { const lugar=a.posicoes[id], premio=premios(e.ordem.length)[lugar-1] || 0; pagar(e,ev,id,premio,'minigame'); if(lugar===1) contar(e.jogadores[id],'minigames'); if(lugar===2) contar(e.jogadores[id],'vices') } add(ev,'minigame',null,{formato:'todos'}) }
   e.decisao=null; e.rodada++; add(ev,'rodada',null,{rodada:e.rodada-1}); if(e.rodada>e.rodadas) fim(e,ev); else iniciarTurno(e); return true
 }
 export function novaPartida({ semente = 1, jogadores = [], rodadas = 10, tabuleiroId = 'santos' } = {}) {
   const b=tabuleiros[tabuleiroId]; if(!b) throw new Error('tabuleiro inexistente'); const erros=validarTabuleiro(b); if(erros.length) throw new Error(erros.join('; '));
-  if(jogadores.length > 4) throw new Error('no máximo 4 jogadores')
+  if(jogadores.length > NUMEROS.maxJogadores) throw new Error(`no máximo ${NUMEROS.maxJogadores} jogadores`)
   const explicitos=jogadores.map(j=>j?.id); let n=0; const proximo=()=>{ do n++; while(explicitos.includes(`j${n}`)); return `j${n}` }
-  const ids = Array.from({length:4},(_,i)=>jogadores[i]?.id || proximo()); if(new Set(ids).size!==ids.length || ids.some(id => typeof id !== 'string' || !id || id.includes(':') || id === '__proto__' || id === 'constructor' || id === 'prototype')) throw new Error('id inválido ou repetido')
-  const e={ versao:1,tabuleiroId,semente:Number(semente)>>>0,rng:Number(semente)>>>0,rodada:1,rodadas:rodadas===7?7:10,fase:'ordem',ordem:ids,vez:0,jogadores:{},trofeuCasa:null,movimento:null,decisao:null,proxDecisao:1,resultadoFinal:null }
+  const ids = Array.from({length:Math.max(NUMEROS.minJogadores,jogadores.length)},(_,i)=>jogadores[i]?.id || proximo()); if(new Set(ids).size!==ids.length || ids.some(id => typeof id !== 'string' || !id || id.includes(':') || id === '__proto__' || id === 'constructor' || id === 'prototype')) throw new Error('id inválido ou repetido')
+  const e={ versao:1,tabuleiroId,semente:Number(semente)>>>0,rng:Number(semente)>>>0,rodada:1,rodadas:rodadas===7?7:10,fase:'ordem',ordem:ids,vez:0,jogadores:{},trofeuCasa:null,movimento:null,decisao:null,proxDecisao:1,resultadoFinal:null,saco:[] }
   ids.forEach((id,i)=> e.jogadores[id]={ id,nome:jogadores[i]?.nome || id,controle:jogadores[i]?.controle==='humano'?'humano':'bot',casa:b.casas.find(c=>c.tipo==='largada').id,moedas:NUMEROS.moedasIniciais,trofeus:0,trofeusBonus:0,itens:[],guardaSol:false,stats:Object.fromEntries(CATEGORIAS_BONUS.map(c=>[c,0])) })
   const op=b.casas.filter(c=>c.podeTrofeu); e.trofeuCasa=op[aleatorio(e,0,op.length-1)].id; abrirOrdem(e); return e
 }

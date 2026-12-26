@@ -115,10 +115,11 @@ test('sorteio ponderado aceita fração e recusa pesos inválidos', () => {
   assert.throws(() => sortearPonderado(e, [NaN, 1]));
 });
 
-test('assentos: ids sem colisão, sempre 4, mais de 4 recusado', () => {
+test('assentos: ids sem colisão, no mínimo 4, até 8', () => {
   assert.equal(new Set(novo(1, [{ id: 'j2' }, {}]).ordem).size, 4);
   assert.equal(novo(1, [{}, {}]).ordem.length, 4);
-  assert.throws(() => novo(1, [{}, {}, {}, {}, {}]));
+  assert.equal(novo(1, Array.from({ length: 8 }, () => ({}))).ordem.length, 8);
+  assert.throws(() => novo(1, Array.from({ length: 9 }, () => ({}))));
 });
 
 test('validador usa os números recebidos', () => {
