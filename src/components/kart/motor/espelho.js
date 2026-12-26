@@ -68,12 +68,15 @@ export class Espelho {
     if (semAck) p = c.passos
     const local = this.poses.get(p)
     const host = alvo && { x: alvo.x, z: alvo.z, ang: alvo.ang, dir: alvo.dir, v: alvo.v, idx: alvo.idx }
-    const salto = !local || !host || Math.hypot(host.x - local.x, host.z - local.z) > 6 || Math.abs(angDif(host.ang - local.ang)) > 1
+    // progresso é acumulado passo a passo: quem recarregou nasce no grid e ficaria uma volta atrás
+    const defasado = !!(eu && alvo) && Math.abs(alvo.prog - eu.prog) > c.pista.L / 2
+    const salto = defasado || !local || !host || Math.hypot(host.x - local.x, host.z - local.z) > 6 || Math.abs(angDif(host.ang - local.ang)) > 1
     aplicar(c, foto, { exceto: this.meuId })
     if (eu && alvo) this.aplicarProprio(eu, alvo, entrada)
     // p e pisoSalto contam passos do relógio local; foto.p é o do anfitrião
     if (eu && host && p >= this.pisoSalto) {
-      if (salto) this.saltar(eu, host, Math.max(0, (c.passos - p) / 60))
+      // sem ack, c.passos - p vira a corrida inteira pra quem recarregou: não adianta nada
+      if (salto) this.saltar(eu, { ...host, s: alvo.s, d: alvo.d, prog: alvo.prog }, semAck ? 0 : Math.max(0, (c.passos - p) / 60))
       else this.erro = { x: host.x - local.x, z: host.z - local.z, ang: angDif(host.ang - local.ang), dir: angDif(host.dir - local.dir), v: host.v - local.v }
     }
     const alvoTempo = semAck ? foto.tempo : foto.tempo + (c.passos - p) / 60
