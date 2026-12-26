@@ -31,7 +31,7 @@ export default function KartEntrada({ onBack }) {
       <div className="mx-auto max-w-md lg:max-w-xl xl:max-w-2xl">
         <button type="button" onClick={onBack} aria-label="Voltar" className="rounded-full bg-white/10 p-2.5"><ArrowLeft className="h-5 w-5" /></button>
         <h1 className="mt-8 text-6xl font-black italic leading-none" style={{ textShadow: '0 5px 0 #ff2f6d' }}>NITRO<br /><span className="text-[#ffd23a]">RUMBLE</span></h1>
-        <p className="mt-4 text-white/70">Corrida de kart com 24 na pista. Na TV: tela dividida com até 4 (o celular é o volante) ou visão geral com até 8 (cada um corre no próprio celular).</p>
+        <p className="mt-4 text-white/70">Corrida de kart com até 24 na pista. Na TV: tela dividida com até 4 (o celular é o volante) ou visão geral com até 8 (cada um corre no próprio celular).</p>
         {escolhaTv ? (
           <div className="mt-8">
             <button type="button" autoFocus onClick={() => montar(false)} className="flex w-full items-center gap-4 rounded-2xl bg-[#ffd23a] p-5 text-left text-black"><Tv className="h-9 w-9 shrink-0" /><span><b className="block text-xl font-black">Tela dividida</b><span className="text-sm">Até 4, o celular é o controle</span></span></button>
