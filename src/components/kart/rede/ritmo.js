@@ -10,7 +10,7 @@ export function ritmo(nReserva = 0, nSala = 0) {
     treme: !oito,
     estadoMs: oito ? 3000 : 900,
     // Uma foto no canal da sala custa 1 + N; no privado custa 2 por celular.
-    privadoFoto: nSala > 0 && 2 * nSala < 1 + nSala,
+    privadoFoto: nSala > 0 && 2 * nReserva < 1 + nSala,
   }
 }
 
@@ -20,10 +20,13 @@ export function piorJanelaReserva(n = 8) {
   const r = ritmo(n, n)
   const fotos = Math.ceil(r.fotoHz) * (r.privadoFoto ? 2 * n : 1 + n)
   const entradas = Math.ceil(1000 / r.entradaMs) * 2 * n
-  const estado = 2 * n // mudança de fase/estado enviado uma vez na janela
+  const estado = 2 * n // atualização coalescida da TV, uma vez na janela
+  const oi = 2 * n // cada celular fala com a TV pelo broadcast
+  const confirmaPrivado = 2 * n // oi privado e privadoOk, já espalhados por jitter
   return {
     corrida: fotos + entradas + estado,
-    entrando: 4 * n, // oi e confirmação individual, nos dois sentidos
-    largada: fotos + entradas + estado,
+    entrando: oi + estado + confirmaPrivado,
+    largada: 2 * n + entradas, // corrida + pronto; foto só começa após todos prontos
+    reconectando: oi + confirmaPrivado + estado,
   }
 }

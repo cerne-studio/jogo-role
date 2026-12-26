@@ -2,8 +2,8 @@ import { memo } from 'react'
 import { corTexto } from '../dados/garagem.js'
 import { Mapa } from './Hud.jsx'
 
-function HudGeral({ hud, corridaRef }) {
-  const lider = hud.topo[0]
+function HudGeral({ hud, corridaRef, liderId }) {
+  const lider = hud.topo.find((k) => k.id === liderId) ?? hud.topo[0]
   return <div className="pointer-events-none absolute inset-0 select-none p-4 text-white" style={{ textShadow: '0 3px 0 rgba(0,0,0,.45), 0 0 12px rgba(0,0,0,.65)' }}>
     <div className="flex items-start justify-between gap-4">
       <div className="rounded-2xl bg-black/45 px-5 py-3 backdrop-blur-sm">

@@ -50,7 +50,8 @@ export default function CorridaConvidado({ args, k, meuId, rede, som, estado, en
       const dt = Math.min(.1, (t - antes) / 1000); antes = t
       const entrada = entradaRef.current ?? { v: 0, b: 0, n: 0 }
       espelho.anotarEntrada(entrada.n)
-      if (primeiro && !espelho.segurando && c.fase !== 'fim' && t - R.ultimaFoto < 3000) relogio.avancar(c, palco, dt, { [meuId]: lerEntrada(entrada.v, entrada.b) }, evento, espelho.rapido ? 6 : 1)
+      const pausaAte = estado.visao === 'geral' ? 3000 : 1000
+      if (primeiro && !espelho.segurando && c.fase !== 'fim' && t - R.ultimaFoto < pausaAte) relogio.avancar(c, palco, dt, { [meuId]: lerEntrada(entrada.v, entrada.b) }, evento, espelho.rapido ? 6 : 1)
       palco.desenhar(dt, 1)
       const eu = c.porId[meuId]
       if (primeiro && eu && vivo.current.tela === 'corrida') {
@@ -65,11 +66,13 @@ export default function CorridaConvidado({ args, k, meuId, rede, som, estado, en
       if (primeiro && t - tHud > 80) { tHud = t; setHud(lerHud(c, R.avisos, meuId)) }
       if (primeiro && vivo.current.tela === 'corrida' && c.fase !== 'fim') {
         const semFoto = t - R.ultimaFoto
-        if (semFoto > 3000) setPausou(true)
-        if (semFoto > 3000 && !document.hidden && (!R.reconecta || t >= R.reconecta)) {
-          const espera = (R.recuo ?? 1000) * (.75 + Math.random() * .5)
-          R.reconecta = t + espera; R.recuo = Math.min(10000, (R.recuo ?? 1000) * 2)
-          rede.current?.reconectar()
+        if (semFoto > pausaAte) setPausou(true)
+        if (semFoto > 3000 && !document.hidden && !rede.current?.direto()) {
+          R.reconecta ??= t + (R.recuo ?? 1000) * (.75 + Math.random() * .5)
+          if (t >= R.reconecta) {
+            R.reconecta = null; R.recuo = Math.min(10000, (R.recuo ?? 1000) * 2)
+            rede.current?.reconectar()
+          }
         }
       }
     }

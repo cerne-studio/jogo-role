@@ -10,5 +10,5 @@ test('líder só troca após 1,5 s, salvo chegada ou eliminação', () => {
   s = liderComHisterese(s, [k('b'), k('a')], 900)
   assert.equal(liderComHisterese(s, [k('b'), k('a')], 2300).id, 'a')
   assert.equal(liderComHisterese(s, [k('b'), k('a')], 2400).id, 'b')
-  assert.equal(liderComHisterese(s, [k('b'), k('a', { chegou: 1 })], 1000).id, 'b')
+  assert.equal(liderComHisterese({ id: 'b' }, [k('b', { chegou: 1 }), k('a')], 2500).id, 'a')
 })
