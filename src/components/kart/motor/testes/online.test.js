@@ -10,7 +10,8 @@ import { grid } from './comum.js'
 // Fila determinística usada pela rede simulada: atraso, jitter e perda sem
 // relaxar os limites de convergência abaixo.
 function simular({ hz, atraso, perda }) {
-  const participantes = grid(2, true)
+  // A TV geral sustenta 8 humanos e completa o grid de 12 com bots.
+  const participantes = grid(12).map((k, i) => ({ ...k, humano: i < 8 }))
   const args = { pista: montarPista(PISTAS[0]), participantes, semente: 8, comItens: false }
   const host = new Corrida(args), cliente = new Corrida({ ...args, espelho: 'k0' })
   const espelho = new Espelho({ corrida: cliente, meuId: 'k0' })
@@ -29,9 +30,9 @@ function simular({ hz, atraso, perda }) {
   return erros[Math.floor(erros.length * 0.95)]
 }
 
-test('espelho mantém p95 direto e reserva dentro dos limites', () => {
+test('espelho com 8 humanos mantém p95 direto e reserva dentro dos limites', () => {
   assert.ok(simular({ hz: 15, atraso: 4, perda: 0.05 }) < 1.5)
-  assert.ok(simular({ hz: 4, atraso: 15, perda: 0.10 }) < 4)
+  assert.ok(simular({ hz: 3, atraso: 15, perda: 0.10 }) < 4)
 })
 
 test('espelho entrega cada evento numerado uma vez, inclusive dois no mesmo passo', () => {

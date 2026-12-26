@@ -1,10 +1,11 @@
 import { retratoPiloto } from './imagens.js'
+import { corTexto } from '../dados/garagem.js'
 
 function Coluna({ itens, mostraGanho }) {
   return (
     <ol className="flex min-w-0 flex-1 flex-col gap-1">
       {itens.map((k) => (
-        <li key={k.id} className={`flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-bold ${k.humano ? 'text-black' : 'bg-white/10 text-white'}`} style={k.humano ? { background: k.cor, color: k.cor === '#ffc21a' || k.cor === '#27c96b' ? '#000' : '#fff' } : undefined}>
+        <li key={k.id} className={`flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-bold ${k.humano ? 'text-black' : 'bg-white/10 text-white'}`} style={k.humano ? { background: k.cor, color: corTexto(k.cor) } : undefined}>
           <span className="w-7 text-right text-base font-black italic tabular-nums">{k.pos}</span>
           <img src={retratoPiloto(k.piloto)} alt="" className="h-8 w-8 object-contain" />
           <span className="min-w-0 flex-1 truncate">{k.nome}</span>

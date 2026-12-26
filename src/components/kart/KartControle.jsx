@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Gamepad2, RotateCcw, Settings2, Smartphone, X } from 'lucide-react'
 import { temSupabase } from '../../lib/supabase.js'
-import { KARTS, PILOTOS } from './dados/garagem.js'
+import { corTexto, KARTS, PILOTOS } from './dados/garagem.js'
 import { ITENS } from './motor/itens.js'
 import { BOTOES, RedeControle } from './rede/rede.js'
 import { curvaVolante, detectorSacudida, ladoDeitado, pedirPermissao, pontoNoControle, rolagem } from './rede/inclinacao.js'
@@ -65,8 +65,9 @@ export default function KartControle({ codigo, onSair }) {
       aoDireto: setDireto,
       aoMensagem: (m) => {
         if (m.t === 'estado' || m.t === 'corrida') r.online = m.t === 'corrida' || !!m.online
+        if (m.visao === 'geral') r.configurarRitmo(8, 8)
         if (m.t === 'estado') { setEstado((anterior) => ({ ...(anterior ?? {}), ...m })); if (m.online) import('./tela/CorridaConvidado.jsx') }
-        else if (m.t === 'corrida') setEstado((anterior) => ({ ...(anterior ?? {}), online: true, tela: 'carregando', k: m.k, args: m.args, argsK: m.k }))
+        else if (m.t === 'corrida') setEstado((anterior) => ({ ...(anterior ?? {}), online: true, tela: 'carregando', k: m.k, args: m.args, argsK: m.k, visao: m.visao }))
         else if (m.t === 'f') receptorRef.current?.(m)
         else if (m.t === 'cheio') { setErro(m.motivo); setDentro(false) }
         else if (m.t === 'fim') { setErro('A sala foi encerrada.'); setEstado(null); setDentro(false) }
@@ -302,7 +303,7 @@ export function Garagem({ estado, rede, onAjustes, onSair }) {
   return (
     <div className="min-h-[100dvh] bg-[#0d0f18] px-5 pb-28 pt-5 text-white">
       <div className="flex items-center justify-between">
-        <span className="rounded-full px-4 py-1.5 font-black" style={{ background: eu.cor, color: eu.cor === '#ffc21a' ? '#000' : '#fff' }}>{eu.nome}</span>
+        <span className="rounded-full px-4 py-1.5 font-black" style={{ background: eu.cor, color: corTexto(eu.cor) }}>{eu.nome}</span>
         <div className="flex gap-2">
           <button type="button" onClick={onAjustes} className="flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2.5 text-sm font-bold"><Settings2 className="h-4 w-4" /> Controle</button>
           <button type="button" onClick={onSair} aria-label="Sair da sala" className="rounded-full bg-white/10 p-2.5"><X className="h-5 w-5" /></button>
@@ -317,7 +318,7 @@ export function Garagem({ estado, rede, onAjustes, onSair }) {
         </div>
       )}
       {tela === 'podio' && (
-        <div className="mt-24 text-center"><p className="text-3xl font-black italic">{estado.online ? 'Corrida encerrada!' : 'Olha o pódio na TV!'}</p>{lider && <button type="button" onClick={() => enviar({ t: 'avancar' })} className={`mt-10 ${principal}`}>Jogar de novo</button>}</div>
+        <div className="mt-24 text-center"><p className="text-3xl font-black italic">{estado.visao === 'geral' ? 'Olha o pódio na TV!' : estado.online ? 'Corrida encerrada!' : 'Olha o pódio na TV!'}</p>{lider && <button type="button" onClick={() => enviar({ t: 'avancar' })} className={`mt-10 ${principal}`}>Jogar de novo</button>}</div>
       )}
 
       {tela === 'sala' && (

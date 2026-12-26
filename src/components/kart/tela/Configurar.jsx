@@ -20,7 +20,7 @@ function Op({ ativo, onClick, children, className = '' }) {
 }
 
 // Usado na TV e no celular do líder da sala: os dois mexem na mesma configuração.
-export default function Configurar({ config: c, onMudar, online = false }) {
+export default function Configurar({ config: c, onMudar, online = false, tvGeral = false }) {
   const muda = (x) => onMudar({ ...c, ...x })
   const elim = c.modo === 'eliminacao'
   return (
@@ -40,7 +40,7 @@ export default function Configurar({ config: c, onMudar, online = false }) {
         <Linha titulo="Bots">{OPCOES.dificuldade.map((v) => <Op key={v} ativo={c.dificuldade === v} onClick={() => muda({ dificuldade: v })}>{DIFICULDADES[v].nome}</Op>)}</Linha>
         {c.modo === 'copa' && <Linha titulo="Corridas">{OPCOES.corridas.map((v) => <Op key={v} ativo={c.corridas === v} onClick={() => muda({ corridas: v })}>{v}</Op>)}</Linha>}
         {!elim && <Linha titulo="Voltas">{OPCOES.voltas.map((v) => <Op key={v} ativo={c.voltas === v} onClick={() => muda({ voltas: v })}>{v}</Op>)}</Linha>}
-        {!elim && <Linha titulo="Karts na pista">{OPCOES.grid.map((v) => <Op key={v} ativo={c.grid === v} onClick={() => muda({ grid: v })}>{v}</Op>)}</Linha>}
+        {!elim && <Linha titulo="Karts na pista">{OPCOES.grid.filter((v) => !tvGeral || [8, 12, 16].includes(v)).map((v) => <Op key={v} ativo={c.grid === v} onClick={() => muda({ grid: v })}>{v}</Op>)}</Linha>}
         <Linha titulo="Itens"><Op ativo={c.itens} onClick={() => muda({ itens: true })}>Com</Op><Op ativo={!c.itens} onClick={() => muda({ itens: false })}>Sem</Op></Linha>
       </div>
     </div>

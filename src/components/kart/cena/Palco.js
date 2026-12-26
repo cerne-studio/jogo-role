@@ -4,6 +4,7 @@ import { PASSO } from '../motor/corrida.js'
 import { ceu, montarMundo } from './mundo.js'
 import { Frota } from './frota.js'
 import { Efeitos } from './efeitos.js'
+import { liderComHisterese } from '../motor/lider.js'
 
 // Retângulos da tela dividida: 1 cheia, 2 lado a lado, 3 e 4 em quadrantes (com 3, o último vira o painel da corrida)
 export const QUADROS = { 1: [[0, 0, 1, 1]], 2: [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1]], 3: [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5]], 4: [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]] }
@@ -83,6 +84,7 @@ export class Palco {
   definirFocos(focos) {
     this.travado = false // outra divisão de tela, outro custo: mede de novo
     this.prova = null
+    this.lider = { id: null, candidato: null, desde: 0 }
     this.cams = focos.map((id) => ({ id, cam: new THREE.PerspectiveCamera(64, 1, 0.3, 1700), ang: null, turbo: 0, treme: 0, y: null }))
     this.sombrear(!this.leve && focos.length <= 2)
   }
@@ -101,9 +103,10 @@ export class Palco {
 
   evento(e) {
     this.efeitos.evento(e)
-    const c = this.cams.find((q) => q.id === e.id)
+    const c = this.cams.find((q) => q.id === e.id || (q.id === '@lider' && q.filmado === e.id))
     if (c && (e.tipo === 'golpe' || e.tipo === 'batida' || e.tipo === 'choque' || e.tipo === 'congelou')) c.treme = e.tipo === 'golpe' ? 0.6 : 0.25
   }
+  cameraId(id) { return this.cams.find((c) => c.id === id)?.filmado ?? this.cams.find((c) => c.id === id)?.id }
 
   pose = (k) => {
     const a = k.antes, f = this.fracao, p = k.pose ?? (k.pose = {})
@@ -153,6 +156,11 @@ export class Palco {
 
   moverCamera(c, dt, aspecto) {
     let k = this.corrida.porId[c.id]
+    if (c.id === '@lider') {
+      this.lider = liderComHisterese(this.lider, this.corrida.ordem, performance.now())
+      k = this.corrida.porId[this.lider.id] ?? this.corrida.ordem[0]
+      if (c.filmado !== k.id) { c.filmado = k.id; c.ang = null; c.volta = 0 }
+    }
     if (k.eliminado && !this.podio) {
       // eliminado vira espectador: depois da explosão, a câmera passa a seguir quem está liderando
       c.fora = (c.fora ?? 0) + dt

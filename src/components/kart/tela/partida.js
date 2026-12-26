@@ -12,11 +12,12 @@ export const CONFIG_PADRAO = { modo: 'copa', pista: 'costa', corridas: 4, voltas
 export const OPCOES = { corridas: [3, 4, 6], voltas: [2, 3, 5], cc: [50, 100, 150, 200], dificuldade: ['facil', 'medio', 'dificil'], grid: [8, 12, 16, 20, 24] }
 
 // Só aceita valor conhecido: a configuração pode vir do celular.
-export function limparConfig(c, online = false) {
+export function limparConfig(c, online = false, tvGeral = false) {
   const r = { ...CONFIG_PADRAO, ...c }
   for (const [k, v] of Object.entries(OPCOES)) if (!v.includes(r[k])) r[k] = CONFIG_PADRAO[k]
   if (!MODOS[r.modo]) r.modo = 'copa'
   if (online && r.modo === 'eliminacao') r.modo = 'corrida'
+  if (tvGeral && ![8, 12, 16].includes(r.grid)) r.grid = 12
   if (!PISTAS.some((p) => p.id === r.pista)) r.pista = 'costa'
   r.itens = !!r.itens
   return r
@@ -38,7 +39,7 @@ export function criarPartida(config, jogadores, semente = Date.now(), sessao = s
   const total = config.modo === 'eliminacao' ? 24 : config.grid
   const usados = new Set(jogadores.map((j) => j.piloto))
   const livres = PILOTOS.filter((p) => !usados.has(p.id))
-  const cores = CORES.filter((c) => !CORES_JOGADOR.slice(0, jogadores.length).includes(c))
+  const cores = CORES.filter((c) => !jogadores.some((j) => j.cor === c))
   // bot com o mesmo piloto de um jogador troca de personagem; as forças viram uma escada regular, do pior (0) ao melhor (1)
   const bots = elenco(sessao).slice(0, Math.max(0, total - jogadores.length)).map((b, i) => ({ ...b, piloto: usados.has(b.piloto) ? livres[i % livres.length].id : b.piloto, cor: cores[i % cores.length] }))
   ;[...bots].sort((a, b) => a.forca - b.forca).forEach((b, i, l) => { b.habilidade = l.length > 1 ? i / (l.length - 1) : 1 })

@@ -25,7 +25,9 @@ export const KARTS = [
   { id: 'comet', nome: 'Comet', desc: 'Rei do drift', vel: 3, acel: 3, curva: 4, peso: 2, terra: 1 },
 ]
 export const CORES = ['#ff3b4e', '#2f8bff', '#ffc21a', '#27c96b', '#a855f7', '#ff7ab8', '#17c3c9', '#ff8a1f', '#e8edf5', '#2b2f3a']
-export const CORES_JOGADOR = ['#ff3b4e', '#2f8bff', '#ffc21a', '#27c96b']
+export const CORES_JOGADOR = ['#ff3b4e', '#2f8bff', '#ffc21a', '#27c96b', '#a855f7', '#ff7ab8', '#17c3c9', '#ff8a1f']
+// Amarelo e verde claros pedem texto escuro; o resto continua legível em branco.
+export const corTexto = (cor) => ['#ffc21a', '#27c96b', '#17c3c9', '#ff8a1f'].includes(cor) ? '#000' : '#fff'
 export const NOMES_BOT = ['Ace', 'Bolt', 'Cruz', 'Daisy', 'Echo', 'Flint', 'Gigi', 'Hawk', 'Iris', 'Jett', 'Kit', 'Lola', 'Maverick', 'Nash', 'Olive', 'Pepper', 'Quinn', 'Rusty', 'Skye', 'Tank', 'Uma', 'Vince', 'Willow', 'Zane']
 export const CILINDRADAS = { 50: { v: 26, desc: 'Tranquilo' }, 100: { v: 31, desc: 'Clássico' }, 150: { v: 36, desc: 'Rápido' }, 200: { v: 42, desc: 'Insano' } }
 // base/spread: ritmo do bot do meio e distância até o melhor e o pior. garra: força que devolve cada um ao seu lugar na hierarquia.

@@ -2,6 +2,7 @@ import { memo, useEffect, useRef } from 'react'
 import { ITENS } from '../motor/itens.js'
 import { voltaIdx } from '../motor/pista.js'
 import { QUADROS } from '../cena/Palco.js'
+import { corTexto } from '../dados/garagem.js'
 import IconeItem, { corItem } from './IconeItem.jsx'
 
 const sombra = { textShadow: '0 3px 0 rgba(0,0,0,.35), 0 0 14px rgba(0,0,0,.55)' }
@@ -16,7 +17,7 @@ function Quadro({ h, caixa, pequeno, tempo }) {
         <div className="absolute left-0 top-0 h-full w-1.5" style={{ background: h.cor }} />
         <div className="absolute bottom-3 left-5 leading-none" style={{ fontSize: 92 * e }}>{h.pos}<span style={{ fontSize: 40 * e }}>º</span></div>
         <div className="absolute left-5 not-italic" style={{ fontSize: 15 * e, bottom: 104 * e }}>
-          <span className="rounded-md px-2 py-0.5" style={{ background: h.cor, textShadow: 'none', color: h.cor === '#ffc21a' ? '#000' : '#fff' }}>{h.nome}</span>
+          <span className="rounded-md px-2 py-0.5" style={{ background: h.cor, textShadow: 'none', color: corTexto(h.cor) }}>{h.nome}</span>
         </div>
         <div className="absolute bottom-5 right-5 text-right leading-none">
           <div style={{ fontSize: 34 * e }}>VOLTA {h.volta}<span style={{ fontSize: 22 * e, opacity: 0.8 }}>/{h.voltas}</span></div>
@@ -40,7 +41,7 @@ function Quadro({ h, caixa, pequeno, tempo }) {
   )
 }
 
-function Mapa({ corridaRef, tam }) {
+export function Mapa({ corridaRef, tam }) {
   const ref = useRef(null)
   useEffect(() => {
     const c = ref.current.getContext('2d'), dpr = 2
@@ -119,7 +120,7 @@ export function lerHud(c, avisos, soId) {
   return {
     tempo: c.tempo,
     contagem: c.tempo < -3 ? null : c.tempo < 0 ? String(Math.ceil(-c.tempo)) : c.tempo < 0.9 ? 'JÁ!' : null,
-    topo: c.ordem.slice(0, 8).map((k) => ({ id: k.id, pos: k.pos, nome: k.nome, cor: k.cor, humano: k.humano })),
+    topo: c.ordem.slice(0, 12).map((k) => ({ id: k.id, pos: k.pos, nome: k.nome, cor: k.cor, humano: k.humano, volta: Math.max(1, Math.min(c.voltas, Math.floor(k.prog / c.pista.L) + 1)), voltas: c.voltas })),
     jogadores: c.humanos.filter((k) => !soId || k.id === soId).map((k) => ({
       id: k.id, nome: k.nome, cor: k.cor, pos: k.pos, volta: Math.max(1, Math.min(c.voltas, Math.floor(k.prog / c.pista.L) + 1)), voltas: c.voltas,
       item: k.item, nomeItem: ITENS[k.item]?.nome, usos: k.usos, roleta: k.roleta > 0, corte: k.eliminado || k.chegou || c.tempo < 8 ? null : corte,

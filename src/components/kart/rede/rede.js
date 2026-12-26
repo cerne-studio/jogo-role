@@ -1,5 +1,6 @@
 import { supabase } from '../../../lib/supabase.js'
 import { BOTOES, ENTRADA_RESERVA_MIN_MS, ENTRADA_RESERVA_MS, FOTO_HZ, FOTO_RESERVA_HZ } from '../motor/entrada.js'
+import { ritmo } from './ritmo.js'
 
 // Celular <-> TV. O Supabase Realtime (só broadcast, sem tabela) apresenta os dois; depois o comando vai direto
 // pelo Wi-Fi via WebRTC. Se a rede bloquear a conexão direta, tudo segue pelo próprio broadcast (um pouco mais lento).
@@ -8,38 +9,46 @@ const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 export const novoCodigo = () => Array.from({ length: 4 }, () => LETRAS[Math.floor(Math.random() * LETRAS.length)]).join('')
 export { BOTOES } from '../motor/entrada.js'
 
-function abrirCanal(codigo, aoReceber, aoLigar, prefixo = 'kart') {
+function abrirCanal(codigo, aoReceber, aoLigar, prefixo = 'kart', sufixo = '') {
   if (!supabase) return { enviar() {}, fechar() {} }
-  const canal = supabase.channel(`${prefixo}:${codigo}`, { config: { broadcast: { self: false, ack: false } } })
+  const canal = supabase.channel(`${prefixo}:${codigo}${sufixo}`, { config: { broadcast: { self: false, ack: false } } })
   let ligado = false
   canal.on('broadcast', { event: 'm' }, ({ payload }) => aoReceber(payload)).subscribe((estado) => {
     ligado = estado === 'SUBSCRIBED'
     aoLigar(ligado, estado)
   })
-  return { enviar: (payload) => { if (ligado) canal.send({ type: 'broadcast', event: 'm', payload }) }, fechar: () => supabase.removeChannel(canal) }
+  return { enviar: (payload) => { if (ligado) canal.send({ type: 'broadcast', event: 'm', payload }) }, ligado: () => ligado, fechar: () => supabase.removeChannel(canal) }
 }
 
 // Lado da TV. eventos: aoEntrar(id, dados), aoSair(id), aoMensagem(id, msg), aoEntrada(id, volante, botoes, n), aoLigar(bool)
 export class RedeTv {
-  constructor(codigo, eventos, { prefixo = 'kart', webrtc = true } = {}) {
+  constructor(codigo, eventos, { prefixo = 'kart', webrtc = true, privado = false } = {}) {
     this.ev = eventos
     this.webrtc = webrtc
+    this.privado = privado
     this.party = prefixo !== 'kart'
     this.c = new Map()
-    this.canal = abrirCanal(codigo, (m) => this.sinal(m), eventos.aoLigar, prefixo)
+    this.codigo = codigo; this.prefixo = prefixo
+    this.canal = abrirCanal(codigo, (m) => this.sinal(m, false), eventos.aoLigar, prefixo)
     this.ronda = setInterval(() => this.vigiar(), 1000)
     this.visibilidade = () => { if (!document.hidden) this.acordar() }
     document.addEventListener('visibilitychange', this.visibilidade)
   }
-  sinal(m) {
+  canalPrivado(c) {
+    if (!this.privado || c.privadoCanal) return
+    c.privadoCanal = abrirCanal(this.codigo, (m) => this.sinal(m, true), () => {}, this.prefixo, `:${c.id}`)
+  }
+  sinal(m, privado) {
     if (!m?.de || m.de === 'tv' || m.de === 'teclado') return // ids reservados: a tela e o anfitrião
     let c = this.c.get(m.de)
     if (m.t === 'oi') {
       if (!c) { c = { id: m.de }; this.c.set(m.de, c) }
+      if (privado) c.privado = true
       c.n = undefined
       c.visto = performance.now()
       c.saiu = false
       this.ev.aoEntrar(m.de, m)
+      this.canalPrivado(c)
       return
     }
     if (!c) { this.canal.enviar({ de: 'tv', para: m.de, t: 'reentrar' }); return }
@@ -53,7 +62,7 @@ export class RedeTv {
     const pc = (c.pc = new RTCPeerConnection(ICE))
     c.fila = []
     c.pronto = false
-    pc.onicecandidate = (e) => e.candidate && this.canal.enviar({ de: 'tv', para: c.id, t: 'gelo', gelo: e.candidate.toJSON() })
+    pc.onicecandidate = (e) => e.candidate && this.enviar(c.id, { t: 'gelo', gelo: e.candidate.toJSON() })
     pc.ondatachannel = ({ channel }) => {
       if (channel.label === 'cmd') {
         channel.onmessage = (e) => { c.visto = performance.now(); this.receber(c, JSON.parse(e.data)) }
@@ -68,7 +77,7 @@ export class RedeTv {
       if (c.pc !== pc) return
       c.pronto = true
       c.fila.splice(0).forEach((g) => pc.addIceCandidate(g).catch(() => {}))
-      this.canal.enviar({ de: 'tv', para: c.id, t: 'resposta', sdp: pc.localDescription.toJSON() })
+      this.enviar(c.id, { t: 'resposta', sdp: pc.localDescription.toJSON() })
     } catch { /* sem conexão direta: segue pelo broadcast */ }
   }
   gelo(c, g) { if (c.pronto) c.pc.addIceCandidate(g).catch(() => {}); else c.fila?.push(g) }
@@ -80,42 +89,53 @@ export class RedeTv {
   enviar(id, m) {
     const c = this.c.get(id)
     if (!c) return
+    if (this.privado && m.t === 'treme' && !c.cmd) return
     if (c.msg?.readyState === 'open') c.msg.send(JSON.stringify(m))
-    else this.canal.enviar({ ...m, de: 'tv', para: id })
+    else (c.privado ? c.privadoCanal : this.canal).enviar({ ...m, de: 'tv', para: id })
   }
   direto(id) { return this.c.get(id)?.msg?.readyState === 'open' }
   foto(foto) {
     const agora = performance.now()
     let reserva = false
+    const texto = JSON.stringify(foto)
     for (const c of this.c.values()) {
       if (c.cmd?.readyState === 'open') {
-        if (agora - (c.ultimaFoto ?? -Infinity) >= 1000 / FOTO_HZ) { c.ultimaFoto = agora; c.cmd.send(JSON.stringify(foto)) }
+        if (agora - (c.ultimaFoto ?? -Infinity) >= 1000 / FOTO_HZ) { c.ultimaFoto = agora; c.cmd.send(texto) }
       } else reserva = true
     }
-    if (reserva && agora - (this.ultimaFotoReserva ?? -Infinity) >= 1000 / FOTO_RESERVA_HZ) { this.ultimaFotoReserva = agora; this.canal.enviar({ ...foto, de: 'tv', para: '*' }) }
+    const r = ritmo(this.c.size, this.c.size)
+    if (reserva && agora - (this.ultimaFotoReserva ?? -Infinity) >= 1000 / (this.privado ? r.fotoHz : FOTO_RESERVA_HZ)) {
+      this.ultimaFotoReserva = agora
+      if (this.privado && !r.privadoFoto) this.canal.enviar({ ...foto, de: 'tv', para: '*' })
+      else for (const c of this.c.values()) if (!c.cmd && (!this.privado || c.privado)) (c.privado ? c.privadoCanal : this.canal).enviar({ ...foto, de: 'tv', para: c.privado ? c.id : '*' })
+    }
+  }
+  precisaFoto() {
+    const agora = performance.now(), r = ritmo(this.c.size, this.c.size)
+    return [...this.c.values()].some((c) => c.cmd?.readyState === 'open' ? agora - (c.ultimaFoto ?? -Infinity) >= 1000 / FOTO_HZ : agora - (this.ultimaFotoReserva ?? -Infinity) >= 1000 / (this.privado ? r.fotoHz : FOTO_RESERVA_HZ))
   }
   acordar() { for (const c of this.c.values()) c.visto = performance.now() }
   vigiar() {
     for (const c of this.c.values()) { const s = performance.now() - c.visto > 5000; if (s !== !!c.saiu) { c.saiu = s; this.ev.aoSumir(c.id, s) } }
   }
-  remover(id) { const c = this.c.get(id); if (c) { c.pc?.close(); this.c.delete(id); this.ev.aoSair(id) } }
-  fechar() { clearInterval(this.ronda); document.removeEventListener('visibilitychange', this.visibilidade); for (const id of this.c.keys()) this.enviar(id, { t: 'fim' }); for (const c of this.c.values()) c.pc?.close(); this.canal.fechar() }
+  remover(id) { const c = this.c.get(id); if (c) { c.pc?.close(); c.privadoCanal?.fechar(); this.c.delete(id); this.ev.aoSair(id) } }
+  fechar() { clearInterval(this.ronda); document.removeEventListener('visibilitychange', this.visibilidade); for (const id of this.c.keys()) this.enviar(id, { t: 'fim' }); for (const c of this.c.values()) { c.pc?.close(); c.privadoCanal?.fechar() } this.canal.fechar() }
 }
 
 // Lado do celular
 export class RedeControle {
   constructor(codigo, id, dados, eventos, { prefixo = 'kart', webrtc = true, online = false } = {}) {
-    Object.assign(this, { id, dados, ev: eventos, n: 0, ultimaB: 0, webrtc, online, party: prefixo !== 'kart' })
+    Object.assign(this, { codigo, id, dados, ev: eventos, n: 0, ultimaB: 0, webrtc, online, party: prefixo !== 'kart', prefixo })
     this.canal = abrirCanal(codigo, (m) => (m.para === id || m.para === '*') && this.receber(m), (ok) => { if (ok) this.entrar() }, prefixo)
     // O heartbeat também mantém a cadeira party viva e faz um celular já conectado
     // reapresentar-se depois que a TV é recarregada (ela responde com `reentrar`).
-    this.vivo = setInterval(() => this.enviar({ t: 'vivo' }), 1500)
+    this.vivo = setInterval(() => { if (this.ritmoAtual?.vivo !== false || performance.now() - (this.ultimaEntrada ?? -Infinity) > 700) this.enviar({ t: 'vivo' }) }, 1500)
     this.tenta = setInterval(() => { if (!this.recebeu) this.entrar() }, 3000)
     this.visibilidade = () => { if (!document.hidden) this.acordar() }
     document.addEventListener('visibilitychange', this.visibilidade)
   }
   entrar() {
-    this.canal.enviar({ ...this.dados, de: this.id, t: 'oi' })
+    ;(this.privadoCanal ?? this.canal).enviar({ ...this.dados, de: this.id, t: 'oi' })
     if (this.webrtc && !this.direto()) this.oferecer()
   }
   async oferecer() {
@@ -131,11 +151,11 @@ export class RedeControle {
     this.msg.onmessage = (e) => this.receber(JSON.parse(e.data))
     this.msg.onopen = () => this.ev.aoDireto?.(true)
     this.msg.onclose = () => this.ev.aoDireto?.(false)
-    pc.onicecandidate = (e) => e.candidate && this.canal.enviar({ de: this.id, t: 'gelo', gelo: e.candidate.toJSON() })
+    pc.onicecandidate = (e) => e.candidate && (this.privadoCanal ?? this.canal).enviar({ de: this.id, t: 'gelo', gelo: e.candidate.toJSON() })
     pc.onconnectionstatechange = () => { if (pc === this.pc && pc.connectionState === 'failed') setTimeout(() => this.oferecer(), 4000) }
     try {
       await pc.setLocalDescription(await pc.createOffer())
-      this.canal.enviar({ de: this.id, t: 'oferta', sdp: pc.localDescription.toJSON() })
+      ;(this.privadoCanal ?? this.canal).enviar({ de: this.id, t: 'oferta', sdp: pc.localDescription.toJSON() })
     } catch { /* segue pelo broadcast */ }
   }
   async receber(m) {
@@ -150,6 +170,7 @@ export class RedeControle {
     else {
       // Sala cheia (só a party manda `cheia`): segue pedindo entrada até a TV liberar um assento.
       this.recebeu = !(m.t === 'recusado' && m.cheia)
+      if (m.t === 'estado' && m.privado && !this.privadoCanal) this.abrirPrivado()
       this.ev.aoMensagem(m)
     }
   }
@@ -158,8 +179,15 @@ export class RedeControle {
   acordar() { this.entrar() }
   enviar(m) {
     if (this.direto()) this.msg.send(JSON.stringify(m))
-    else this.canal.enviar({ ...m, de: this.id })
+    else (this.privadoCanal ?? this.canal).enviar({ ...m, de: this.id })
   }
+  abrirPrivado() {
+    const canal = abrirCanal(this.codigo, (m) => (m.para === this.id || m.para === '*') && this.receber(m), (ok) => { if (ok) this.entrar() }, this.prefixo, `:${this.id}`)
+    this.privadoCanal = canal
+    // Se a TV não inscrever o canal individual, a sinalização volta à sala.
+    setTimeout(() => { if (this.privadoCanal === canal && !canal.ligado()) { this.privadoCanal = null; canal.fechar(); this.entrar() } }, 5000)
+  }
+  configurarRitmo(nReserva, nSala) { this.ritmoAtual = ritmo(nReserva, nSala) }
   // volante -1..1; vai a cada quadro no direto e com a taxa de reserva do modo online.
   entrada(volante, botoes) {
     const v = Math.max(-100, Math.min(100, Math.round(volante * 100)))
@@ -168,14 +196,17 @@ export class RedeControle {
     if (this.online) this.preso = (this.preso ?? 0) | (botoes & (BOTOES.pulo | BOTOES.item | BOTOES.sacode))
     const b = this.online ? botoes | this.preso : botoes
     const agora = performance.now()
-    const passou = agora - this.ultimaB
-    if (b === this.ultB ? passou < (this.online ? ENTRADA_RESERVA_MS : 70) : this.online && passou < ENTRADA_RESERVA_MIN_MS) return this.n
+    this.ultimaEntrada = agora
+    const passou = agora - this.ultimaB, r = this.ritmoAtual ?? (this.privadoCanal ? ritmo(8, 8) : null)
+    const intervalo = r?.entradaMs ?? (this.online ? ENTRADA_RESERVA_MS : 70)
+    const mudou = r?.entradaMudouMs ?? ENTRADA_RESERVA_MIN_MS
+    if (b === this.ultB ? passou < intervalo : this.online && passou < mudou) return this.n
     const m = { t: 'e', n: ++this.n, v, b }
     this.ultB = b
     this.ultimaB = agora
     this.preso = 0
-    this.canal.enviar({ ...m, de: this.id })
+    ;(this.privadoCanal ?? this.canal).enviar({ ...m, de: this.id })
     return m.n
   }
-  fechar() { if (!this.party) this.enviar({ t: 'tchau' }); clearInterval(this.vivo); clearInterval(this.tenta); document.removeEventListener('visibilitychange', this.visibilidade); setTimeout(() => { this.pc?.close(); this.canal.fechar() }, 250) }
+  fechar() { if (!this.party) this.enviar({ t: 'tchau' }); clearInterval(this.vivo); clearInterval(this.tenta); document.removeEventListener('visibilitychange', this.visibilidade); setTimeout(() => { this.pc?.close(); this.privadoCanal?.fechar(); this.canal.fechar() }, 250) }
 }
