@@ -6,6 +6,7 @@ import { timeline } from './ritmo.js'
 import { criarMinigame, escolherJogo } from '../minigames/catalogo.js'
 import { PADRAO, tabuleiros } from '../dados/tabuleiros.js'
 import { NUMEROS } from '../dados/numeros.js'
+import { distribuir } from '../cena/personagens/escolha.js'
 
 export const ASSENTOS = Array.from({ length: NUMEROS.maxJogadores }, (_, i) => `j${i + 1}`)
 const copiar = valor => JSON.parse(JSON.stringify(valor))
@@ -118,7 +119,8 @@ export class Anfitriao {
   }
 
   assentosPublicos() {
-    return Object.fromEntries(ASSENTOS.filter(id => this.estado.jogadores[id]).map(id => [id, { nome: this.seats[id].nome, presente: !!this.seats[id].presente, controle: this.estado.jogadores[id].controle }]))
+    const ids = ASSENTOS.filter(id => this.estado.jogadores[id]), elenco = distribuir(ids, Object.fromEntries(ids.map(id => [id, this.seats[id].personagem])))
+    return Object.fromEntries(ids.map(id => [id, { personagem: elenco[id], nome: this.seats[id].nome, presente: !!this.seats[id].presente, controle: this.estado.jogadores[id].controle }]))
   }
 
   pacote(id) {
@@ -180,12 +182,24 @@ export class Anfitriao {
     const seat = this.assentoDo(phoneId)
     if (!seat) { this.transport.enviar(phoneId, { t: 'recusado', motivo: 'Entre na sala primeiro.' }); return }
     this.aoSumir(phoneId, false)
+    if (mensagem.t === 'personagem') { this.escolherPersonagem(seat, mensagem.id); return }
     if (mensagem.t === 'toque') { this.aoToque(seat, mensagem); return }
     if (mensagem.t !== 'intencao') return
     if (mensagem.partida !== this.partida || this.pausada || this.ocupado()) return
     const d = this.estado.decisao
     if (!d || d.tipo === 'minigame' || d.id !== mensagem.decisaoId || d.jogador !== seat) return
     this.aplicarAcao({ tipo: 'escolher', jogador: seat, decisaoId: d.id, opcao: mensagem.opcao }, `${this.seats[seat].nome} fez uma escolha.`)
+  }
+
+  // Só no lobby, e sem tomar o de outra pessoa; bot cede o lugar.
+  escolherPersonagem(seat, personagem) {
+    if (this.fase !== 'lobby' || typeof personagem !== 'string') return
+    const outro = ASSENTOS.some(id => id !== seat && this.seats[id].owner && this.assentosPublicos()[id]?.personagem === personagem)
+    if (outro || distribuir([seat], { [seat]: personagem })[seat] !== personagem) return
+    for (const id of ASSENTOS) if (id !== seat && this.seats[id].personagem === personagem) delete this.seats[id].personagem
+    // quem já está na sala mantém o que via, mesmo sem ter escolhido
+    for (const [id, s] of Object.entries(this.assentosPublicos())) if (this.seats[id].owner && id !== seat) this.seats[id].personagem ??= s.personagem
+    this.seats[seat].personagem = personagem; this.mudar(`${this.seats[seat].nome} escolheu o personagem.`)
   }
 
   aoToque(seat, mensagem) {
@@ -197,7 +211,7 @@ export class Anfitriao {
 
   liberar(seat) {
     if (!ASSENTOS.includes(seat) || !this.estado.jogadores[seat]) return
-    const s = this.seats[seat]; if (s.owner) this.transport.enviar(s.owner, { t: 'recusado', motivo: 'Seu assento foi liberado pela TV.' }); s.owner = null; s.presente = false; s.liberado = true; s.gracaAte = null
+    const s = this.seats[seat]; if (s.owner) this.transport.enviar(s.owner, { t: 'recusado', motivo: 'Seu assento foi liberado pela TV.' }); s.owner = null; s.presente = false; s.liberado = true; delete s.personagem; s.gracaAte = null
     this.estado = aplicarMotor(this.estado, { tipo: 'controle', jogador: seat, controle: 'bot' }).estado; this.corrida?.assumirBot(seat)
     if (this.fase === 'lobby') { s.nome = seat; this.estado = this.criarPartida() }
     this.mudar(`${seat} foi liberado.`)

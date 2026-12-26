@@ -1,6 +1,6 @@
 // Textos em português da TV e do celular. JS puro (roda no node --test).
 import { NUMEROS } from './dados/numeros.js'
-import { casaDe } from './dados/tabuleiros.js'
+import { casaDe, tabuleiros } from './dados/tabuleiros.js'
 import { classificar } from './motor/ranking.js'
 
 export const ITENS = {
@@ -23,6 +23,7 @@ export const BONUS = {
 
 export const nomeItem = id => ITENS[id]?.nome || 'Item'
 export const nomeCasa = id => casaDe(id)?.nome || 'outra casa'
+export const nomeRota = id => Object.values(tabuleiros).map(t => t.rotas?.[id]?.nome).find(Boolean) ?? nomeCasa(id)
 export const moedas = n => `${n} ${n === 1 ? 'moeda' : 'moedas'}`
 export const trofeus = n => `${n} ${n === 1 ? 'troféu' : 'troféus'}`
 
@@ -37,12 +38,18 @@ export function nomeDe(id, assentos = {}) {
 const lista = nomes => nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : nomes[0] || ''
 export const listaNomes = (ids = [], assentos) => lista(ids.map(id => nomeDe(id, assentos)))
 
+// "14 casas, cerca de 4 rodadas": o mesmo texto na TV e no celular.
+export const casasAte = n => `${n} ${n === 1 ? 'casa' : 'casas'}`
+export const rodadasAteTrofeu = ({ falta, casas, rodadas }) => `${casasAte(falta ?? casas)}, cerca de ${rodadas} ${rodadas === 1 ? 'rodada' : 'rodadas'}`
+const NO_CAMINHO = { moeda: ['moeda', 'moedas'], item: ['item', 'itens'], loja: ['loja', 'lojas'], evento: ['surpresa', 'surpresas'], duelo: ['duelo', 'duelos'], perde: ['armadilha', 'armadilhas'] }
+export const resumoDaRota = r => `${r.dica ? `${r.dica[0].toUpperCase()}${r.dica.slice(1)}: ` : ''}${lista(Object.keys(NO_CAMINHO).filter(t => r.tipos[t]).map(t => `${r.tipos[t]} ${NO_CAMINHO[t][r.tipos[t] === 1 ? 0 : 1]}`))}`
+
 export function tituloDecisao(decisao) {
   switch (decisao?.tipo) {
     case 'turno': return 'Sua vez'
     case 'caminho': return 'Para que lado você vai?'
     case 'trofeu': return 'O troféu está aqui!'
-    case 'loja': return 'Loja do Cais'
+    case 'loja': return 'Lojinha'
     case 'duelo': return 'Quer desafiar alguém?'
     case 'minigame': return nomeMinigame(decisao.dados)
     default: return 'Olhe para a TV'
@@ -105,7 +112,7 @@ export function rotuloOpcao(decisao, opcao, { assentos = {}, jogadores = {} } = 
         return `Mão leve: tirar ${valor} de ${nomeDe(alvo, assentos)}`
       }
       break
-    case 'caminho': return `Ir por ${nomeCasa(id)}`
+    case 'caminho': return `Ir por ${nomeRota(id)}`
     case 'trofeu': return id === 'comprar' ? `Comprar troféu (${moedas(opcao.preco ?? NUMEROS.custoTrofeu)})` : 'Seguir andando'
     case 'loja': return id === 'sair' ? 'Sair da loja' : `${nomeItem(id)} (${moedas(opcao.preco ?? NUMEROS.precos[id])})`
     case 'duelo': return id === 'sair' ? 'Não desafiar' : `Desafiar ${nomeDe(opcao.rival, assentos)} apostando ${moedas(opcao.aposta)}`

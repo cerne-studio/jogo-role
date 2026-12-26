@@ -9,21 +9,30 @@ import Final from './tela/Final.jsx'
 import Ganhos from './tela/Ganhos.jsx'
 import { momentoDe, restantes, saldos } from './tela/ganhos.js'
 import Resultado from './tela/Resultado.jsx'
+import Caminhos from './tela/Caminhos.jsx'
+import { tabuleiros } from './dados/tabuleiros.js'
+import { NUMEROS } from './dados/numeros.js'
 import Rosto, { pedirRetratos } from './tela/Rosto.jsx'
 import { legendaEvento, nomeDe, JOGOS, nomeMinigame, REGRAS } from './textos.js'
+import { definirElenco } from './cena/personagens/escolha.js'
+import BotaoSom from './som/BotaoSom.jsx'
+import { useSom } from './som/useSom.js'
 import PlacarMinigame from './minigames/PlacarMinigame.jsx'
 import { dadoParou } from './cena/fisica.js'
 
 const PartyCena = lazy(() => import('./PartyCena.jsx'))
 const sair = () => window.location.assign(import.meta.env.BASE_URL)
 const painel = 'rounded-2xl bg-[#0d2a3a] p-4 text-[#fff4dc]'
+const Escolha = ({ rotulo, children }) => <div className="flex items-center gap-2"><span className="font-bold">{rotulo}</span>{children}</div>
+const Opcao = ({ ligada, desligada, aoTocar, nome, children }) => <button type="button" aria-label={nome} aria-pressed={ligada} disabled={desligada} className={`min-w-10 rounded-lg px-4 py-2 font-bold disabled:opacity-30 ${ligada ? 'bg-[#ffc928] text-black' : 'bg-white/10'}`} onClick={aoTocar}>{children}</button>
 export default function PartyTv() {
   const codigo = useRef((() => {
     try { const salvo = JSON.parse(window.localStorage.getItem('jogo-role:party:tv') || 'null'); if (estadoSalvavel(salvo)) return salvo.code } catch { /* nova sala */ }
     return novoCodigo()
   })()).current
-  const anfitriao = useRef(null), rede = useRef(null), ultimaCorrida = useRef(null), aoQuadro = useRef(null)
+  const anfitriao = useRef(null), rede = useRef(null), ultimaCorrida = useRef(null), aoQuadro = useRef(null), aoQuadroMapa = useRef(null)
   const [, atualizar] = useState(0), [aviso, setAviso] = useState('')
+  const som = useSom(anfitriao)
   useEffect(pedirRetratos, [])
   useEffect(() => {
     let cancelar = false, liberar
@@ -38,7 +47,7 @@ export default function PartyTv() {
         })
         rede.current = new RedeTv(codigo, {
           aoEntrar: (id, dados) => host.aoEntrar(id, dados), aoSair: id => host.aoSair(id), aoSumir: (id, sumiu) => host.aoSumir(id, sumiu), aoMensagem: (id, m) => host.aoMensagem(id, m), aoLigar: () => {}, aoEntrada: () => {},
-        }, { prefixo: 'party', webrtc: false })
+        }, { prefixo: 'party', webrtc: true }) // direto pelo Wi-Fi; sem isso, 8 celulares passam do limite de mensagens do Supabase
         atualizar(x => x + 1)
         return new Promise(resolve => { liberar = resolve })
       }
@@ -71,6 +80,7 @@ export default function PartyTv() {
   // Enquanto a apresentação roda, mostra o estado anterior para não estragar a surpresa.
   const estado = host.estadoExibido()
   const assentos = host.assentosPublicos()
+  definirElenco(Object.fromEntries(Object.entries(assentos).map(([id, s]) => [id, s.personagem])))
   const { decorrido, quadro, passados } = momentoDe(host)
   const dado = quadro && ['dado', 'passo'].includes(quadro.tipo) ? [...passados].reverse().find(q => q.tipo === 'dado') : null // cópia invertida: TVs antigas não têm findLast
   const rolando = !!dado && !dadoParou(dado, decorrido) // o número só aparece quando o dado 3D para
@@ -79,6 +89,7 @@ export default function PartyTv() {
   const arena = !!corrida && corrida.jogo !== 'caranguejo' // minigame com personagem: a tela é dele
   const ultima = ultimaCorrida.current
   const resultado = !lobby && !corrida && ultima && host.clock() < ultima.ate ? ultima : null
+  const caminhos = decisao?.tipo === 'caminho'
   const vez = decisao?.jogador || quadro?.jogador || null
   const revelando = passados.some(q => q.tipo === 'bonus' || q.tipo === 'fim')
   const acabou = !lobby && estado.fase === 'fim'
@@ -87,14 +98,17 @@ export default function PartyTv() {
     ultimaCorrida.current = null
     host.novoJogo(rodadas); atualizar(x => x + 1)
   }
-  const escolherRodadas = n => { host.rodadas = n; atualizar(x => x + 1) }
+  const configurar = ajuste => { host.configurar(ajuste); atualizar(x => x + 1) }
+  const donos = Object.values(host.seats).filter(s => s.owner).length, gente = estado.ordem.length
 
   return <main className="fixed inset-0 overflow-hidden bg-[#101014] text-white">
-    {!acabou && <div className="absolute inset-0"><Suspense fallback={<p className="p-8">Montando o tabuleiro…</p>}><PartyCena anfitriaoRef={anfitriao} aoQuadro={aoQuadro} /></Suspense></div>}
+    {!acabou && <div className="absolute inset-0"><Suspense fallback={<p className="p-8">Montando o tabuleiro…</p>}><PartyCena anfitriaoRef={anfitriao} aoQuadro={aoQuadro} aoQuadroMapa={aoQuadroMapa} /></Suspense></div>}
 
     {!lobby && !acabou && !revelando && !arena && <div className="absolute left-3 top-3 z-10"><Placar estado={estado} assentos={assentos} vez={vez} saldos={saldos(estado, passados, decorrido)} /></div>}
+    {caminhos && <Caminhos key={decisao.id} estado={estado} decisao={decisao} assentos={assentos} aoQuadro={aoQuadroMapa} />}
     {!lobby && !acabou && !revelando && <Ganhos aoQuadro={aoQuadro} quadro={quadro} restam={restantes(estado, passados, quadro, decorrido)} assentos={assentos} />}
 
+    <BotaoSom {...som} className="absolute right-3 top-14 z-20" />
     <details className="absolute right-3 top-3 z-30 text-right text-sm">
       <summary className="cursor-pointer rounded-lg bg-[#0d2a3a] px-3 py-2 text-[#fff4dc]">Menu da sala {codigo}</summary>
       <div className={`${painel} mt-2 max-h-[80dvh] overflow-auto text-left`}>
@@ -106,7 +120,7 @@ export default function PartyTv() {
 
     {aviso && <p className="absolute left-1/2 top-2 z-30 -translate-x-1/2 rounded bg-[#0d2a3a] text-[#fff4dc] px-3 py-1 text-[#ffc928]">{aviso}</p>}
 
-    {lobby && <div className="absolute inset-0 z-10 flex items-center justify-center overflow-auto p-4"><section className={`${painel} max-w-3xl text-center`}>
+    {lobby && <div className="absolute inset-0 z-10 flex items-center justify-center overflow-auto p-4"><section className={`${painel} max-w-5xl text-center`}>
       <h1 className="text-4xl font-black">Brasil Party</h1>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-6">
         <QrCode texto={url} tamanho={220} />
@@ -115,15 +129,24 @@ export default function PartyTv() {
           <p className="mt-1 break-all text-sm text-white/70">{url}</p>
           {endereco.aviso && <p className="mt-2 max-w-sm text-sm text-[#ffc928]">{endereco.aviso}</p>}
           <p className="mt-1">Código: <b className="text-4xl tracking-widest">{codigo}</b></p>
-          <ul className="mt-3 grid grid-cols-2 gap-x-5 gap-y-3">{Object.keys(assentos).map(id => <li key={id} className="flex items-center gap-2">
+          <ul className={`mt-3 grid gap-x-5 gap-y-3 ${gente > 4 ? 'grid-cols-4' : 'grid-cols-2'}`}>{Object.keys(assentos).map(id => <li key={id} className="flex items-center gap-2">
             <Rosto id={id} nome={nomeDe(id, assentos)} />
             <span className="leading-tight"><b className="block">{nomeDe(id, assentos)}</b><span className={`text-sm ${assentos[id].presente ? 'text-[#ffc928]' : 'opacity-70'}`}>{assentos[id].presente ? 'na sala' : 'esperando'}</span></span>
           </li>)}</ul>
         </div>
       </div>
       <ul className="mt-4 space-y-1 text-white/80">{REGRAS.map(r => <li key={r}>{r}</li>)}</ul>
-      <div className="mt-4 flex items-center justify-center gap-3">
-        {[7, 10].map(n => <button key={n} type="button" aria-pressed={host.rodadas === n} className={`rounded-lg px-4 py-2 ${host.rodadas === n ? 'bg-white text-black' : 'bg-white/10'}`} onClick={() => escolherRodadas(n)}>{n} rodadas</button>)}
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+        <Escolha rotulo="Mapa">{Object.values(tabuleiros).map(t => <Opcao key={t.id} ligada={host.tabuleiroId === t.id} aoTocar={() => configurar({ tabuleiroId: t.id })}>{t.nome}</Opcao>)}</Escolha>
+        <Escolha rotulo="Jogadores">
+          <Opcao desligada={gente <= Math.max(NUMEROS.minJogadores, donos)} aoTocar={() => configurar({ vagas: gente - 1 })} nome="Menos jogadores">−</Opcao>
+          <b className="w-8 text-center text-2xl tabular-nums">{gente}</b>
+          <Opcao desligada={gente >= NUMEROS.maxJogadores} aoTocar={() => configurar({ vagas: gente + 1 })} nome="Mais jogadores">+</Opcao>
+        </Escolha>
+        <Escolha rotulo="Rodadas">{[7, 10].map(n => <Opcao key={n} ligada={host.rodadas === n} aoTocar={() => configurar({ rodadas: n })}>{n}</Opcao>)}</Escolha>
+      </div>
+      <p className="mt-2 text-sm text-white/70">Quem não entrar pelo celular vira bot. Dá para jogar com até {NUMEROS.maxJogadores} pessoas.</p>
+      <div className="mt-3 flex justify-center">
         <button type="button" className="rounded-lg bg-[#ffc928] px-8 py-3 text-xl font-black text-black" onClick={() => { host.iniciar(host.rodadas); atualizar(x => x + 1) }}>Iniciar</button>
       </div>
     </section></div>}
@@ -142,7 +165,7 @@ export default function PartyTv() {
         </div>)}
       </section>}
       {quadro && <p role="status" className={`rounded-2xl bg-[#0d2a3a] text-[#fff4dc] font-bold ${['moedas', 'trofeuComprado'].includes(quadro.tipo) ? 'px-4 py-2 text-xl' : 'px-6 py-3 text-3xl'}`}>{rolando ? `${nomeDe(quadro.jogador, assentos)} jogou o dado…` : legendaEvento(quadro, assentos)}</p>}
-      {decisao && !corrida && decisao.jogador && <p className="rounded-2xl bg-[#0d2a3a] text-[#fff4dc] px-6 py-3 text-2xl font-bold">Vez de <span style={{ color: CORES[decisao.jogador] }}>{nomeDe(decisao.jogador, assentos)}</span></p>}
+      {decisao && !corrida && !caminhos && decisao.jogador && <p className="rounded-2xl bg-[#0d2a3a] text-[#fff4dc] px-6 py-3 text-2xl font-bold">Vez de <span style={{ color: CORES[decisao.jogador] }}>{nomeDe(decisao.jogador, assentos)}</span></p>}
     </div>}
 
     {!lobby && (revelando || acabou) && <Final estado={host.estado} assentos={assentos} completo={acabou}

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { criarChao } from './chao.js'
+import { criarChaoBrasil } from './chaoBrasil.js'
 
 const CHAVE_MATS = Symbol('materiais-cenario')
 const HORIZONTE = '#bfe6f7' // céu, fundo e neblina usam a mesma cor, senão aparece emenda
@@ -42,7 +43,7 @@ function abobada() {
 }
 
 // Meio da manhã na orla: sol alto pela frente e à esquerda, sombra curta para trás, cor limpa.
-export function montarBase(cena) {
+export function montarBase(cena, mapa = 'santos') {
   cena.background = new THREE.Color(HORIZONTE)
   cena.fog = new THREE.Fog(HORIZONTE, 75, 170)
   cena.environmentIntensity = .55
@@ -62,7 +63,19 @@ export function montarBase(cena) {
   contra.position.set(18, 16, -26)
   cena.add(hemi, sol, sol.target, contra)
 
-  const chao = criarChao()
+  const grande = mapa === 'brasil', chao = grande ? criarChaoBrasil() : criarChao()
   cena.add(chao.malha)
-  return { sol, atualizar: chao.atualizar }
+  if (grande) { cena.fog.near = 95; cena.fog.far = 230 }
+  let quadroAtual = 28
+  return {
+    sol, atualizar: chao.atualizar, dispose: () => chao.dispose?.(),
+    // Mapa grande: a sombra acompanha o que a câmera mostra (perto, nítida; de longe, o mapa todo).
+    seguir(foco, longe) {
+      if (!grande) return
+      const alcance = longe ? 46 : 26, k = longe ? 1.7 : 1
+      sol.target.position.set(longe ? 11 : foco.x, 0, longe ? 0 : foco.z); sol.position.set(sol.target.position.x - 24 * k, 36 * k, sol.target.position.z + 24 * k); sol.target.updateMatrixWorld()
+      if (alcance === quadroAtual) return
+      quadroAtual = alcance; Object.assign(sol.shadow.camera, { left: -alcance, right: alcance, top: alcance, bottom: -alcance, far: longe ? 160 : 92 }); sol.shadow.camera.updateProjectionMatrix()
+    },
+  }
 }

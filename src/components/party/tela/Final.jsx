@@ -33,7 +33,7 @@ function Revelacao({ categorias, bonus, assentos }) {
 export default function Final({ estado, assentos, revelados, completo, aoJogarDeNovo }) {
   const legenda = useRef(null), vaga = useRef(0)
   const aoVaga = useCallback(px => { vaga.current = px; legenda.current?.style.setProperty('--vaga', `${px}px`) }, [])
-  const ranking = rankingDe(estado), bonus = bonusDe(estado)
+  const ranking = rankingDe(estado), bonus = bonusDe(estado), cheia = ranking.length > 4
   const campeoes = ranking.filter(l => l.posicao === 1).map(l => l.jogador)
   return <div className="absolute inset-0 z-20 overflow-hidden text-[#fff4dc]">
     <style>{'@media (prefers-reduced-motion: no-preference){.podio-entra{animation:podio-entra .45s cubic-bezier(.2,1.3,.4,1)}@keyframes podio-entra{from{transform:translateY(60%);opacity:0}}}'}</style>
@@ -45,13 +45,13 @@ export default function Final({ estado, assentos, revelados, completo, aoJogarDe
         <ol className="flex">{lugares(ranking).map(({ jogador, posicao }) => {
           const l = ranking.find(r => r.jogador === jogador), extras = bonus.filter(b => b.vencedores.includes(jogador)).length
           return <li key={jogador} className="px-[.4vw] text-center" style={{ width: 'var(--vaga)' }}>
-            <div className="h-full rounded-[1.2rem] bg-[#0d2a3a] px-3 py-[1.1vh] leading-tight">
-              <b className={`block truncate ${nomeDe(jogador, assentos).length > 13 ? 'text-[clamp(.85rem,2vh,1.35rem)] leading-[1.625]' : 'text-[clamp(1rem,2.6vh,1.7rem)]'}`}><span className="sr-only">{posicao}º lugar: </span>{nomeDe(jogador, assentos)}</b>
-              <p className="flex items-center justify-center gap-[.6em] text-[clamp(1.1rem,2.6vh,1.7rem)] font-bold tabular-nums">
+            <div className={`h-full rounded-[1.2rem] bg-[#0d2a3a] py-[1.1vh] leading-tight ${cheia ? 'px-1.5' : 'px-3'}`}>
+              <b className={`block truncate ${cheia ? 'text-[clamp(.75rem,1.9vh,1.2rem)]' : nomeDe(jogador, assentos).length > 13 ? 'text-[clamp(.85rem,2vh,1.35rem)] leading-[1.625]' : 'text-[clamp(1rem,2.6vh,1.7rem)]'}`}><span className="sr-only">{posicao}º lugar: </span>{nomeDe(jogador, assentos)}</b>
+              <p className={`flex items-center justify-center ${cheia ? 'gap-[.35em] text-[clamp(.85rem,2vh,1.3rem)]' : 'gap-[.6em] text-[clamp(1.1rem,2.6vh,1.7rem)]'} font-bold tabular-nums`}>
                 <span className="inline-flex items-center gap-[.15em] text-[1.7em] font-black"><Trofeu titulo="Troféus" />{l.trofeus}</span>
                 <span className="inline-flex items-center gap-[.25em]"><Moeda titulo="Moedas" />{l.moedas}</span>
               </p>
-              {bonus.length > 0 && <p className="text-[clamp(.85rem,1.9vh,1.2rem)] opacity-80">{extras ? `${extras} ${extras > 1 ? 'vieram' : 'veio'} de bônus` : 'sem bônus'}</p>}
+              {bonus.length > 0 && !cheia && <p className="text-[clamp(.85rem,1.9vh,1.2rem)] opacity-80">{extras ? `${extras} ${extras > 1 ? 'vieram' : 'veio'} de bônus` : 'sem bônus'}</p>}
             </div>
           </li>
         })}</ol>

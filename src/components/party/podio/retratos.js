@@ -1,5 +1,4 @@
 import * as THREE from 'three'
-import { CORES } from '../cena/layout.js'
 import { criarBoneco } from '../cena/personagens/boneco.js'
 import { ELENCO } from '../cena/personagens/elenco.js'
 
@@ -7,7 +6,7 @@ const LADO = 224
 const respiro = () => new Promise(ok => setTimeout(ok, 30))
 let pedido = null
 
-// Fotografa o busto de cada assento uma vez por página. Depois disso o placar só usa <img>,
+// Fotografa o busto de cada personagem uma vez por página. Depois disso o placar só usa <img>,
 // sem manter outro contexto WebGL vivo ao lado do tabuleiro.
 export function retratos(aoSair) {
   return pedido ??= fotografar(aoSair).catch(() => ({}))
@@ -21,9 +20,9 @@ async function fotografar(aoSair) {
     const sol = new THREE.DirectionalLight('#fff1dc', 2.6); sol.position.set(-2, 3, 4)
     cena.add(new THREE.HemisphereLight('#ffffff', '#b9a58c', 2.1), sol)
     const caixa = new THREE.Box3()
-    for (const [i, id] of Object.keys(CORES).entries()) {
+    for (const { id } of ELENCO) {
       await respiro()
-      const boneco = criarBoneco(ELENCO[i].id, { cor: CORES[id], escala: 1 })
+      const boneco = criarBoneco(id, { cor: '#fff4dc', escala: 1 })
       cena.add(boneco.grupo)
       boneco.atualizar({ x: 0, y: 0, z: 0, acao: 'parado', k: 0, rumo: .22, altura: 0 }, 16)
       cena.updateMatrixWorld(true)

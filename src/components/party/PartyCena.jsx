@@ -2,7 +2,7 @@ import { memo, useEffect, useRef, useState } from 'react'
 import { PalcoMinigames } from './minigames/PalcoMinigames.js'
 
 // aoQuadro: ref com função chamada depois de cada desenho, para o que é HTML mas segue a cena
-function PartyCena({ anfitriaoRef, aoQuadro }) {
+function PartyCena({ anfitriaoRef, aoQuadro, aoQuadroMapa }) {
   const caixa = useRef(null)
   const [semWebGL, setSemWebGL] = useState(false)
 
@@ -28,10 +28,10 @@ function PartyCena({ anfitriaoRef, aoQuadro }) {
       pedido = requestAnimationFrame(quadro)
       const dt = Math.min(100, Math.max(0, agora - antes)); antes = agora
       palco.quadro(anfitriaoRef.current, dt)
-      aoQuadro?.current?.(palco)
+      aoQuadro?.current?.(palco); aoQuadroMapa?.current?.(palco)
     })
     return () => { cancelAnimationFrame(pedido); olheiro?.disconnect(); window.removeEventListener('resize', ajustar); palco.dispose(); canvas.remove() }
-  }, [anfitriaoRef, aoQuadro])
+  }, [anfitriaoRef, aoQuadro, aoQuadroMapa])
 
   return (
     <div ref={caixa} style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>

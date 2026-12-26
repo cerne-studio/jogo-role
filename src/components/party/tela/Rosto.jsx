@@ -1,5 +1,6 @@
 import { memo, useSyncExternalStore } from 'react'
 import { CORES } from '../cena/layout.js'
+import { ouvirElenco, personagemDe } from '../cena/personagens/escolha.js'
 
 let fotos = {}, pediu = false
 const ouvintes = new Set()
@@ -10,11 +11,11 @@ export function pedirRetratos() {
   pediu = true
   import('../podio/retratos.js').then(m => m.retratos(guardar)).catch(() => {})
 }
-const assinar = f => { pedirRetratos(); ouvintes.add(f); return () => ouvintes.delete(f) }
+const assinar = f => { pedirRetratos(); ouvintes.add(f); const parar = ouvirElenco(f); return () => { ouvintes.delete(f); parar() } }
 
 // O busto sai por cima do disco colorido do jogador. Sem foto, fica a inicial.
 export default memo(function Rosto({ id, nome = '', tamanho = '3rem' }) {
-  const foto = useSyncExternalStore(assinar, () => fotos[id])
+  const foto = useSyncExternalStore(assinar, () => fotos[personagemDe(id)])
   return <span aria-hidden="true" className="relative inline-block shrink-0" style={{ width: tamanho, height: tamanho }}>
     <span className="absolute inset-0 rounded-full" style={{ background: CORES[id], boxShadow: 'inset 0 0 0 .14em #fff4dc' }} />
     {foto

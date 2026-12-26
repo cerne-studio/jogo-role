@@ -1,15 +1,18 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { santos } from '../dados/santos.js'
+import { casaDe, tabuleiros } from '../dados/tabuleiros.js'
 import { ALTO, CASAS, CORES, ESCALA, RAIO_CASA } from './layout.js'
 import { montarBase } from './cenario/base.js'
 import { materialContato } from './cenario/chao.js'
 import { montarSantos } from './cenario/santos.js'
-import { atras, LADO_DADO, ladoDoDado, naVez, olharDaVez, rumoDaCasa } from './camera.js'
+import { montarBrasil } from './cenario/brasil.js'
+import { criarCaminhos } from './caminhos3d.js'
+import { criarClima } from './clima3d.js'
+import { areaDoEvento, atras, LADO_DADO, ladoDoDado, naVez, olharDaVez, rumoDaCasa } from './camera.js'
 import { criarDados } from './dado3d.js'
 import { moeda } from './fisica.js'
 import { criarBoneco } from './personagens/boneco.js'
-import { ELENCO } from './personagens/elenco.js'
+import { personagemDe } from './personagens/escolha.js'
 import { alturaSalto, avancoSalto, rumoDe } from './personagens/poses.js'
 
 const TIPOS = { largada: '#2b3a5c', moeda: '#ffc21f', item: '#9b4dea', perde: '#ee3a35', evento: '#1f9df0', duelo: '#ff8a1f', loja: '#22b455' }
@@ -40,13 +43,13 @@ function instancias(cena, geo, material, poses, sombra = true) {
 
 // Casas: disco grande de cor chapada com aro branco grosso, tudo de canto arredondado.
 const perfil = pontos => new THREE.LatheGeometry(pontos.map(([x, y]) => new THREE.Vector2(x, y)), 28)
-function percurso(cena) {
-  const aro = RAIO_CASA + .3, onde = santos.map(casa => new THREE.Matrix4().setPosition(CASAS[casa.id].x, 0, CASAS[casa.id].z))
+function percurso(cena, lista) {
+  const aro = RAIO_CASA + .3, onde = lista.map(casa => new THREE.Matrix4().setPosition(CASAS[casa.id].x, 0, CASAS[casa.id].z))
   const fosco = cor => new THREE.MeshStandardMaterial({ color: cor, roughness: .62 })
   instancias(cena, perfil([[aro, -.05], [aro, .2], [aro - .03, .27], [aro - .1, .31], [RAIO_CASA + .02, .31], [RAIO_CASA - .02, .27]]), fosco('#fffdf6'), onde, false)
   const casas = instancias(cena, perfil([[RAIO_CASA, .24], [RAIO_CASA - .02, .33], [RAIO_CASA - .07, .355], [0, .355]]), fosco('#ffffff'), onde, false)
   const cor = new THREE.Color()
-  santos.forEach((casa, i) => casas.setColorAt(i, cor.set(TIPOS[casa.tipo])))
+  lista.forEach((casa, i) => casas.setColorAt(i, cor.set(TIPOS[casa.tipo])))
   casas.instanceColor.needsUpdate = true
   const contato = instancias(cena, new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), materialContato(.55), onde.map(m => m.clone().multiply(new THREE.Matrix4().makeScale(aro + .55, 1, aro + .55)).setPosition(m.elements[12] + .1, .012, m.elements[14] - .1)), false)
   contato.receiveShadow = false; contato.userData.oclusor = false; contato.renderOrder = 1
@@ -63,19 +66,19 @@ const ICONES = {
   loja: [[[-.5, -.62], [.5, -.62], [.42, .24], [-.42, .24]], [[-.28, .3], [-.18, .3], [-.18, .5], [.18, .5], [.18, .3], [.28, .3], [.28, .62], [-.28, .62]]],
   largada: [[[-.5, -.66], [-.36, -.66], [-.36, .7], [-.5, .7]], [[-.3, .66], [0, .66], [0, .36], [-.3, .36]], [[0, .36], [.3, .36], [.3, .06], [0, .06]], [[.3, .66], [.6, .66], [.6, .36], [.3, .36]], [[-.3, .06], [0, .06], [0, -.2], [-.3, -.2]], [[.3, .06], [.6, .06], [.6, -.2], [.3, -.2]]],
 }
-function marcadores(cena) {
+function marcadores(cena, lista) {
   const relevo = { depth: .05, bevelEnabled: false }
   const geos = Object.fromEntries(Object.entries(ICONES).map(([tipo, formas]) => {
     const partes = formas.map(pontos => new THREE.ExtrudeGeometry(new THREE.Shape(pontos.map(p => new THREE.Vector2(...p))), relevo))
     if (tipo === 'moeda') partes.push(new THREE.ExtrudeGeometry(aneis(.74, .56), { ...relevo, curveSegments: 14 }))
     return [tipo, mergeGeometries(partes).rotateX(-Math.PI / 2)]
   }))
-  const icones = new THREE.Mesh(mergeGeometries(santos.map(({ id, tipo }) => geos[tipo].clone().translate(CASAS[id].x, .35, CASAS[id].z))),
+  const icones = new THREE.Mesh(mergeGeometries(lista.map(({ id, tipo }) => geos[tipo].clone().translate(CASAS[id].x, .35, CASAS[id].z))),
     new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .6 }))
   icones.name = 'icones'; icones.receiveShadow = true; icones.userData.oclusor = false; cena.add(icones)
 
   // Moedinhas girando na beira das casas de moeda.
-  const onde = santos.filter(casa => casa.tipo === 'moeda').map(casa => CASAS[casa.id]), m = new THREE.Matrix4()
+  const onde = lista.filter(casa => casa.tipo === 'moeda').map(casa => CASAS[casa.id]), m = new THREE.Matrix4()
   const giram = instancias(cena, new THREE.CylinderGeometry(.26, .26, .08, 16).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#ffc928', roughness: .32, metalness: .35 }), onde.map(() => m), false)
   giram.userData.oclusor = false; giram.frustumCulled = false
   return tempo => {
@@ -110,11 +113,11 @@ const PAUSA_MONTAGEM = 250 // ms entre um personagem e outro: esculpir trava o q
 export function vaga(casa, i, n) {
   const p = CASAS[casa]
   if (n < 2) return { x: p.x - .45, z: p.z }
-  const r = [.9, 1.04, 1.14][n - 2], g = i / n * Math.PI * 2 + [0, Math.PI / 2, Math.atan(.5)][n - 2]
+  const r = [.9, 1.04, 1.14, 1.3, 1.45, 1.6, 1.75][n - 2], g = i / n * Math.PI * 2 + ([0, Math.PI / 2, Math.atan(.5)][n - 2] ?? .3)
   return { x: p.x + Math.cos(g) * r, z: p.z + Math.sin(g) * r }
 }
 
-const DESCANSO = { j1: .3, j2: -.25, j3: .2, j4: -.35 } // rumo de quem espera, um pouco diferente em cada um
+const DESCANSO = { j1: .3, j2: -.25, j3: .2, j4: -.35, j5: .15, j6: -.2, j7: .28, j8: -.15 } // rumo de quem espera, um pouco diferente em cada um
 const PERDAS = ['casa', 'mare', 'maoLeve'] // gastar em loja, troféu ou aposta não entristece
 export function reacao(id, { evento: ev, vencedores }) {
   if (vencedores?.includes(id)) return 'comemorar'
@@ -150,12 +153,14 @@ function criarMoedas() {
   }
 }
 
-export function montarTabuleiro() {
+export function montarTabuleiro(mapa = 'santos') {
   const cena = new THREE.Scene(), f = ferramentas()
-  const baseCenario = montarBase(cena)
-  const santosCenario = montarSantos(cena)
-  percurso(cena)
-  const girarMoedas = marcadores(cena)
+  const lista = tabuleiros[mapa].casas, brasil = mapa === 'brasil'
+  const baseCenario = montarBase(cena, mapa)
+  const cenario = brasil ? montarBrasil(cena) : montarSantos(cena)
+  percurso(cena, lista)
+  const girarMoedas = marcadores(cena, lista), caminhos = criarCaminhos(), clima = criarClima()
+  cena.add(caminhos.grupo, clima.malha)
 
   const taca = criarTaca(); cena.add(taca)
   const feixe = new THREE.Mesh(new THREE.CylinderGeometry(.5, 1.05, 3.4, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide }))
@@ -167,7 +172,7 @@ export function montarTabuleiro() {
     f.cil(provisorio, cor, .22, .6, 1.3, 0, .65, 0); f.bola(provisorio, cor, .46, 0, 1.6, 0)
     const disco = new THREE.Mesh(contatoGeo, contatoMat); disco.renderOrder = 2; disco.userData.oclusor = false; cena.add(disco)
     cena.add(provisorio)
-    return [id, { cor, quem: ELENCO[i].id, provisorio, disco, boneco: null, falhou: false, pos: new THREE.Vector3(), posto: false, salto: null, humor: null, resta: 0 }]
+    return [id, { cor, quem: personagemDe(id), provisorio, disco, boneco: null, falhou: false, pos: new THREE.Vector3(), posto: false, salto: null, humor: null, resta: 0 }]
   }))
   // gota apontando para quem joga
   const seta = new THREE.Mesh(new THREE.LatheGeometry([[0, -.5], [.1, -.4], [.36, .06], [.4, .22], [.34, .4], [.18, .5], [0, .53]].map(p => new THREE.Vector2(...p)), 20),
@@ -251,7 +256,7 @@ export function montarTabuleiro() {
             const u = avancoSalto(s.k)
             mover(peao, de.x + (p.x - de.x) * u, de.z + (p.z - de.z) * u, dt, { direto: de.direto, acao: 'saltar', k: s.k, rumo: rumoDe(p.x - de.x, p.z - de.z) })
             de.direto = false
-            if (s.k >= .8 && !de.caiu) { de.caiu = true; santosCenario.empurrar(p.x, p.z) }
+            if (s.k >= .8 && !de.caiu) { de.caiu = true; cenario.empurrar(p.x, p.z) }
           }
           continue
         }
@@ -270,7 +275,11 @@ export function montarTabuleiro() {
       taca.visible = feixe.visible = !!t
       if (t) { taca.position.set(t.x, 4.6 + Math.sin(tempo * 2) * .2, t.z); taca.rotation.y = tempo * 1.8; feixe.position.set(t.x, 2.6, t.z) }
       baseCenario.atualizar(tempo)
-      santosCenario.atualizar(tempo, dt)
+      const sorteio = vista.evento?.tipo === 'sorteio' ? vista.evento : null, regiao = casaDe(sorteio?.casa)?.regiao, passou = sorteio ? vista.agora - sorteio.inicio : 0
+      cenario.atualizar(tempo, dt, brasil && sorteio?.evento === 'bonde' ? { regiao, k: Math.min(1, passou / 1400) } : null)
+      const area = brasil && sorteio?.evento === 'mare' ? areaDoEvento(regiao) : null, sortudo = brasil && sorteio?.evento === 'turistas' && peoes[sorteio.jogador]?.posto ? peoes[sorteio.jogador].pos : null
+      clima.atualizar(area ? (regiao === 'sul' ? 'neve' : 'chuva') : sortudo ? 'confete' : null, area ? { x: area[0], z: area[2], raio: 9 } : sortudo ? { x: sortudo.x, z: sortudo.z, raio: 3.2 } : null, passou)
+      caminhos.atualizar(vista.casas[vista.ativo], vista.caminho, tempo)
       girarMoedas(tempo)
       const ev = vista.evento, dono = CASAS[vista.casas[ev?.jogador]]
       if (ev?.tipo === 'dado' && dono) {
@@ -294,7 +303,8 @@ export function montarTabuleiro() {
       }
       taca.scale.setScalar(k); feixe.scale.set(fio, 1, fio)
     },
+    seguir: baseCenario.seguir,
     posicao: id => (peoes[id]?.posto ? peoes[id].pos : undefined),
-    dispose() { for (const peao of Object.values(peoes)) { peao.boneco?.dispose(); peao.boneco = null } },
+    dispose() { baseCenario.dispose?.(); for (const peao of Object.values(peoes)) { peao.boneco?.dispose(); peao.boneco = null } },
   }
 }

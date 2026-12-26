@@ -4,7 +4,9 @@ import * as THREE from 'three'
 import { santos } from '../dados/santos.js'
 import { ABERTURA, criarCamera, FOV, plano } from './camera.js'
 import { DADO_PARA } from './fisica.js'
-import { ALTO, CASAS, ESCALA } from './layout.js'
+import { ALTO, ESCALA, MAPAS } from './layout.js'
+
+const CASAS = MAPAS.santos
 import { montarTabuleiro } from './tabuleiro3d.js'
 
 const ASPECTOS = [16 / 9, 4 / 3]
@@ -47,7 +49,8 @@ test('bifurcação mostra os dois ramos', () => {
 test('planos: vez por trás, geral sem ninguém, cortes curtos para troféu e evento', () => {
   const pede = extra => plano({ vista: { ...base, ...extra }, posicao: parado('0'), aspecto: 16 / 9 })
   assert.equal(pede({}).tipo, 'geral')
-  assert.equal(pede({ ativo: 'j1', decisao: 'turno' }).tipo, 'atras')
+  assert.equal(pede({ ativo: 'j1', decisao: 'turno' }).tipo, 'visao', 'escolhendo: mapa aberto')
+  assert.equal(pede({ ativo: 'j1', evento: { tipo: 'dado', jogador: 'j1', valor: 3, inicio: 0, fim: 3000 } }).tipo, 'atras', 'jogou: fecha em quem joga')
   assert.equal(pede({ ativo: 'j1', decisao: 'loja' }).tipo, 'frente')
   const troca = { tipo: 'trofeuMudou', jogador: 'j1', casa: '9', inicio: 0, fim: 3000 }
   assert.equal(pede({ ativo: 'j1', evento: troca, agora: 100 }).tipo, 'trofeu')
@@ -55,7 +58,7 @@ test('planos: vez por trás, geral sem ninguém, cortes curtos para troféu e ev
   for (const evento of ['mare', 'bonde']) assert.equal(pede({ ativo: 'j1', evento: { tipo: 'sorteio', jogador: 'j1', evento, inicio: 0, fim: 3000 }, agora: 100 }).corte, true)
   // atrás mesmo: a câmera fica do lado oposto ao rumo, em toda casa
   for (const { id, saidas } of santos) {
-    const p = parado(id)(), c = assentar({ ...base, casas: { j1: id }, ativo: 'j1', decisao: 'turno' }, parado(id), 16 / 9)
+    const p = parado(id)(), c = assentar({ ...base, casas: { j1: id }, ativo: 'j1', evento: { tipo: 'dado', jogador: 'j1', valor: 3, inicio: 0, fim: 3000 } }, parado(id), 16 / 9)
     const rx = saidas.reduce((s, q) => s + CASAS[q].x, 0) / saidas.length - CASAS[id].x, rz = saidas.reduce((s, q) => s + CASAS[q].z, 0) / saidas.length - CASAS[id].z
     assert.ok((c.olho.x - p.x) * rx + (c.olho.z - p.z) * rz < 0, id)
   }
@@ -70,7 +73,7 @@ test('abertura: sobrevoa sem salto na sala e no começo; partida retomada e joga
   assert.ok(sala.every(q => q.olho.y > 8))
   const vez = { ...base, ativo: 'j1', decisao: 'turno' }
   const inicio = anda(cam, false, 400, vez)
-  assert.equal(inicio[0].tipo, 'abertura'); assert.equal(inicio.at(-1).tipo, 'atras')
+  assert.equal(inicio[0].tipo, 'abertura'); assert.equal(inicio.at(-1).tipo, 'visao')
   const outra = criarCamera(); anda(outra, true, 5)
   assert.equal(anda(outra, false, 1, { ...vez, evento: { tipo: 'dado', jogador: 'j1', valor: 2, inicio: 0, fim: 3000 } })[0].tipo, 'atras')
   assert.equal(anda(criarCamera(), false, 1)[0].tipo, 'geral')
@@ -103,7 +106,7 @@ test('outro jogador, em qualquer casa, não cobre o rosto de quem está na vez',
   // corpo do outro em três bolas: cabeça (com cabelo ou turbante), tronco e pernas
   const BOLAS = [[.8, .4], [.5, .2], [.25, .18]]
   for (const aspecto of ASPECTOS) for (const j1 of Object.keys(CASAS)) for (const j2 of Object.keys(CASAS)) {
-    const vista = { ...base, casas: { j1, j2 }, ativo: 'j1', decisao: 'turno' }
+    const vista = { ...base, casas: { j1, j2 }, ativo: 'j1', evento: { tipo: 'dado', jogador: 'j1', valor: 3, inicio: 0, fim: 3000 } }
     t.atualizar(vista, 0, 1000)
     const a = t.posicao('j1'), b = t.posicao('j2')
     raio.start.copy(assentar(vista, t.posicao, aspecto).olho); raio.end.set(a.x, .36 + ALTO * .8, a.z)
@@ -136,7 +139,7 @@ test('nada do cenário encobre o personagem ativo: parado, andando, no ar e na v
   const BONDE = [Math.PI / 2 / .32, -Math.PI / 2 / .32]
   for (const aspecto of ASPECTOS) for (const tempo of BONDE) for (const { id, saidas } of santos) {
     const casas = { j1: id }
-    for (const extra of [{ decisao: 'turno' }, { decisao: 'loja' }, { evento: { tipo: 'dado', jogador: 'j1', valor: 3, inicio: 0, fim: 3000 }, agora: DADO_PARA }, { evento: { tipo: 'moedas', jogador: 'j1', delta: 3, inicio: 0, fim: 3000 }, agora: 500 }, ...(id === '17' ? [{ decisao: 'caminho', caminho: ['18', '21'] }] : [])]) {
+    for (const extra of [{ decisao: 'loja' }, { evento: { tipo: 'dado', jogador: 'j1', valor: 3, inicio: 0, fim: 3000 }, agora: DADO_PARA }, { evento: { tipo: 'moedas', jogador: 'j1', delta: 3, inicio: 0, fim: 3000 }, agora: 500 }, ...(id === '17' ? [{ decisao: 'caminho', caminho: ['18', '21'] }] : [])]) {
       const vista = { ...base, trofeu: id, casas, ativo: 'j1', ...extra }
       t.atualizar(vista, tempo, 1000); t.cena.updateMatrixWorld(true)
       ver(assentar(vista, t.posicao, aspecto), t.posicao('j1'), 0, `casa ${id} ${extra.decisao || extra.evento.tipo}`)
@@ -170,10 +173,10 @@ test('nada do cenário encobre o personagem ativo: parado, andando, no ar e na v
   for (const ramo of [0, 1]) for (const trofeu of santos.filter(c => c.podeTrofeu).map(c => c.id)) {
     const cam = criarCamera(); let casa = '0', relogio = 0
     cam.atualizar({ vista: base, posicao: t.posicao, aspecto: 16 / 9, dt: 66 })
-    // antes de andar sempre há a vez e os 3 s do dado; aqui só 1,5 s
-    const vez = { ...base, casas: { j1: '0' }, ativo: 'j1', decisao: 'turno' }
+    // antes de andar sempre há os 3 s do dado
+    const vez = { ...base, casas: { j1: '0' }, ativo: 'j1', evento: { tipo: 'dado', jogador: 'j1', valor: 3, inicio: 0, fim: 3000 } }
     t.atualizar(vez, 0, 0)
-    for (let i = 0; i < 23; i++) cam.atualizar({ vista: vez, posicao: t.posicao, aspecto: 16 / 9, dt: 66 })
+    for (let i = 0; i < 45; i++) cam.atualizar({ vista: vez, posicao: t.posicao, aspecto: 16 / 9, dt: 66 })
     for (let n = 0; n < 34; n++) {
       const saidas = santos.find(c => c.id === casa).saidas, para = saidas[ramo] ?? saidas[0]
       for (let k = 0; k < 1; k += .22) {

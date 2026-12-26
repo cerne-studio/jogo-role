@@ -1,3 +1,5 @@
+import { brasil } from '../dados/brasil.js'
+
 // Posições das casas e cores dos jogadores. Puro (sem three) para o placar da TV reaproveitar.
 // Circuito fechado em elipse: 25..31 e 0..17 no anel; o vão da frente leva os dois ramos.
 export const CORES = { j1: '#ef4444', j2: '#3b82f6', j3: '#facc15', j4: '#22c55e', j5: '#a855f7', j6: '#ff7ac0', j7: '#22d3ee', j8: '#ff8a1f' }
@@ -41,4 +43,8 @@ function montar() {
   return casas
 }
 
-export const CASAS = montar()
+// Posição de cada casa por mapa. Os ids não se repetem entre mapas, então CASAS serve para qualquer um.
+export const MAPAS = { santos: montar(), brasil: Object.fromEntries(brasil.map(({ id, x, z }) => [id, { x, z }])) }
+export const CASAS = { ...MAPAS.santos, ...MAPAS.brasil }
+// Bifurcação: a mesma cor e a mesma letra na seta do mapa, na TV e no celular.
+export const CORES_ROTA = ['#ff3f9e', '#00b8a0', '#6a3df0', '#ff8a1f']

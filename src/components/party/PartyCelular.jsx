@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { RedeControle } from '../kart/rede/rede.js'
 import { Celular } from './sessao/celular.js'
-import { CORES } from './cena/layout.js'
+import { CORES, CORES_ROTA } from './cena/layout.js'
+import { tabuleiros } from './dados/tabuleiros.js'
+import { ateTrofeu, rotas } from './motor/rotas.js'
 import {
   BONUS, ITENS, JOGOS, REGRAS, bonusDe, listaNomes, moedas, nomeDe, nomeItem, nomeMinigame,
-  rankingDe, rotuloOpcao, tituloDecisao, trofeus,
+  rankingDe, resumoDaRota, rodadasAteTrofeu, rotuloOpcao, tituloDecisao, trofeus,
 } from './textos.js'
 import { IconeItem, Moeda, Trofeu } from './tela/icones.jsx'
 import Controle from './minigames/Controle.jsx'
+import { ELENCO } from './cena/personagens/elenco.js'
 
 const sair = () => window.location.assign(import.meta.env.BASE_URL)
 const BOTAO = 'block w-full touch-manipulation select-none break-words rounded-2xl px-4 py-5 text-xl font-black disabled:opacity-40'
@@ -21,14 +24,18 @@ export default function PartyCelular({ codigo, identificador }) {
   const phone = celular.current
   const [rascunho, setRascunho] = useState(phone.nome), [conectado, setConectado] = useState(!!phone.nome), [, atualizar] = useState(0)
   useEffect(() => {
-    let cancelar = false
+    let cancelar = false, religou = 0
     const timer = setTimeout(() => {
       if (cancelar || !conectado || !phone.nome) return
-      rede.current = new RedeControle(codigo, phone.id, { nome: phone.nome, sessao: phone.sessao }, { aoMensagem: m => { phone.receber(m); atualizar(x => x + 1) } }, { prefixo: 'party', webrtc: false })
+      rede.current = new RedeControle(codigo, phone.id, { nome: phone.nome, sessao: phone.sessao }, { aoMensagem: m => { phone.receber(m); atualizar(x => x + 1) } }, { prefixo: 'party', webrtc: true })
       phone.transport = { enviar: m => rede.current?.enviar(m) }
       phone.entrar(codigo, phone.nome)
     }, 0)
-    const intervalo = setInterval(() => { phone.tique(); atualizar(x => x + 1) }, 500)
+    const intervalo = setInterval(() => {
+      phone.tique()
+      // conexão direta que morreu calada: refaz (e enquanto isso volta pelo broadcast)
+      if (phone.procurando && rede.current && Date.now() - religou > 6000) { religou = Date.now(); rede.current.reconectar() }
+      atualizar(x => x + 1) }, 500)
     return () => { cancelar = true; clearTimeout(timer); clearInterval(intervalo); rede.current?.fechar() }
   }, [codigo, conectado, phone])
   useTelaAcesa(conectado)
@@ -47,7 +54,8 @@ export default function PartyCelular({ codigo, identificador }) {
   if (estado.fase === 'lobby') return <Tela>
     {procurando}
     <Aviso titulo={`Olá, ${phone.nome}! Você entrou.`} texto="Aguarde a TV começar a partida." cor={CORES[eu]} />
-    <ul className="mt-4 space-y-2 text-white/80">{REGRAS.map(regra => <li key={regra}>{regra}</li>)}</ul>
+    <Personagens assentos={assentos} eu={eu} aoEscolher={id => rede.current?.enviar({ t: 'personagem', id })} />
+    <ul className="mt-6 space-y-2 text-white/80">{REGRAS.map(regra => <li key={regra}>{regra}</li>)}</ul>
   </Tela>
 
   const status = <MeuStatus jogo={jogo} assentos={assentos} eu={eu} />
@@ -75,7 +83,7 @@ export default function PartyCelular({ codigo, identificador }) {
     }
     return <Tela>
       {procurando}{status}
-      <Decisao key={`${estado.partida}:${decisao.id}`} decisao={decisao} assentos={assentos} jogadores={jogo.jogadores} enviando={pendente()} aoEscolher={escolher} />
+      <Decisao key={`${estado.partida}:${decisao.id}`} decisao={decisao} assentos={assentos} jogadores={jogo.jogadores} jogo={jogo} enviando={pendente()} aoEscolher={escolher} />
     </Tela>
   }
 
@@ -131,21 +139,38 @@ function Aviso({ titulo, texto, cor }) {
   </section>
 }
 
+// O retrato aparece na TV assim que a pessoa toca; aqui vão só nome e jeito, para o celular não baixar o 3D.
+function Personagens({ assentos, eu, aoEscolher }) {
+  const dono = Object.fromEntries(Object.entries(assentos).filter(([, s]) => s.presente).map(([id, s]) => [s.personagem, id]))
+  return <section className="mt-6">
+    <h2 className="text-xl font-black text-amber-300">Escolha seu personagem</h2>
+    <p className="text-white/80">Olhe na TV como ele é.</p>
+    <ul className="mt-3 grid grid-cols-2 gap-2">{ELENCO.map(p => {
+      const meu = dono[p.id] === eu, ocupado = dono[p.id] && !meu
+      return <li key={p.id}><button type="button" aria-pressed={meu} disabled={!!ocupado} onClick={() => aoEscolher(p.id)} className="h-full w-full touch-manipulation rounded-2xl bg-white/10 p-3 text-left disabled:opacity-40" style={meu ? { background: CORES[eu], color: '#0d2a3a' } : undefined}>
+        <b className="block text-lg leading-tight">{p.nome}</b><span className="block text-sm">{ocupado ? `Já é de ${nomeDe(dono[p.id], assentos)}` : p.papel}</span>
+      </button></li>
+    })}</ul>
+  </section>
+}
+
 function MeuStatus({ jogo, assentos, eu }) {
   const j = jogo.jogadores[eu]
   if (!j) return null
+  const mapa = tabuleiros[jogo.tabuleiroId], falta = mapa && jogo.trofeuCasa && ateTrofeu(mapa, j.casa, jogo.trofeuCasa)
   return <header className="rounded-2xl bg-white/10 p-4" style={{ borderLeft: `8px solid ${CORES[eu]}` }}>
     <p className="font-bold" style={{ color: CORES[eu] }}>{nomeDe(eu, assentos)}</p>
     <p className="mt-1 flex flex-wrap items-center gap-x-5 text-2xl font-black tabular-nums">
       <span className="inline-flex items-center gap-2"><Trofeu />{trofeus(j.trofeus + j.trofeusBonus)}</span>
       <span className="inline-flex items-center gap-2"><Moeda />{moedas(j.moedas)}</span>
     </p>
+    {falta && <p className="mt-1 font-bold text-amber-200">Troféu a {rodadasAteTrofeu(falta)}</p>}
     <p className="mt-1 text-white/80">Itens: {j.itens.length ? j.itens.map(nomeItem).join(', ') : 'nenhum'}</p>
     {j.guardaSol && <p className="flex items-center gap-2 text-white/80"><IconeItem id="guardaSol" />Guarda-sol aberto</p>}
   </header>
 }
 
-function Decisao({ decisao, assentos, jogadores, enviando, aoEscolher }) {
+function Decisao({ decisao, assentos, jogadores, jogo, enviando, aoEscolher }) {
   const [rival, setRival] = useState(null)
   const rotulo = opcao => rotuloOpcao(decisao, opcao, { assentos, jogadores })
   const botao = (opcao, texto, classe = CLARO, detalhe) => <button type="button" key={opcao.id} className={classe} disabled={enviando} onClick={() => aoEscolher(opcao.id)}>
@@ -165,6 +190,15 @@ function Decisao({ decisao, assentos, jogadores, enviando, aoEscolher }) {
       {rivais.map(id => <button type="button" key={id} className={CLARO} disabled={enviando} onClick={() => setRival(id)}>Desafiar {nomeDe(id, assentos)}</button>)}
       {desistir && botao(desistir, rotulo(desistir), ESCURO)}
     </>
+  } else if (decisao.tipo === 'caminho') {
+    // mesma letra e mesma cor das setas da TV
+    opcoes = rotas(tabuleiros[jogo.tabuleiroId], jogadores[decisao.jogador].casa, jogo.trofeuCasa, decisao.opcoes.map(o => o.id)).map((r, i) => <button type="button" key={r.id} disabled={enviando} onClick={() => aoEscolher(r.id)}
+      className="flex w-full touch-manipulation select-none items-center gap-4 rounded-2xl px-4 py-4 text-left text-white disabled:opacity-40" style={{ background: CORES_ROTA[i] }}>
+      <b aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-3xl font-black" style={{ color: CORES_ROTA[i] }}>{r.letra}</b>
+      <span className="min-w-0"><b className="block text-xl font-black leading-tight">{r.nome}</b>
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 font-bold"><span className="inline-flex items-center gap-1"><Trofeu />{rodadasAteTrofeu(r)}</span>{r.melhor && <span className="rounded-full bg-white px-2 text-sm text-black">mais perto</span>}</span>
+        <span className="block text-sm">{resumoDaRota(r)}</span></span>
+    </button>)
   } else {
     opcoes = decisao.opcoes.map(o => botao(o, rotulo(o), o.id === 'sair' || o.id === 'seguir' ? ESCURO : CLARO, decisao.tipo === 'loja' ? ITENS[o.id]?.descricao : null))
   }

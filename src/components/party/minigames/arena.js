@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { bola, criarObra, pintar } from '../cena/cenario/pecas.js'
 import { criarBoneco } from '../cena/personagens/boneco.js'
-import { ELENCO } from '../cena/personagens/elenco.js'
+import { personagemDe } from '../cena/personagens/escolha.js'
 import { CORES, CORES_TIME } from '../cena/layout.js'
 import { CONTAGEM_MS } from './base.js'
 
@@ -66,7 +66,7 @@ function criarElenco(cena, escala) {
     trocar(jogo) { for (const [id, a] of Object.entries(atores)) { a.posto = false; a.boneco.grupo.visible = jogo.participantes.includes(id); a.boneco.definirCor(corDe(jogo, id)) } },
     atualizar(jogo, dt, onde) {
       const falta = jogo.participantes.find(id => !atores[id])
-      if (falta) atores[falta] = { boneco: criarBoneco(ELENCO[Object.keys(CORES).indexOf(falta)].id, { cor: corDe(jogo, falta), escala }), x: 0, y: 0, z: 0, posto: false }
+      if (falta) atores[falta] = { boneco: criarBoneco(personagemDe(falta), { cor: corDe(jogo, falta), escala }), x: 0, y: 0, z: 0, posto: false }
       const f = 1 - Math.exp(-dt / 40), festa = jogo.fimEm !== null ? naFrente(jogo) : null
       for (const id of jogo.participantes) {
         const a = atores[id]

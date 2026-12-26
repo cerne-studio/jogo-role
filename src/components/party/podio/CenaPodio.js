@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { CORES } from '../cena/layout.js'
 import { caixa, criarObra, geoPalmeira, macia, matriz, repetir } from '../cena/cenario/pecas.js'
 import { criarBoneco } from '../cena/personagens/boneco.js'
-import { ELENCO } from '../cena/personagens/elenco.js'
+import { personagemDe } from '../cena/personagens/escolha.js'
 import { criarAgua, criarArena } from '../minigames/arena.js'
 import { LARGURA, lugares } from './lugares.js'
 
@@ -67,7 +67,7 @@ export class CenaPodio {
     numero.position.set(0, (v.altura - .24) / 2, 1.12); grupo.add(numero)
     this.texturas.push(textura)
     grupo.position.x = v.x
-    const boneco = criarBoneco(ELENCO[Object.keys(CORES).indexOf(v.jogador)].id, { cor, escala: 1 })
+    const boneco = criarBoneco(personagemDe(v.jogador), { cor, escala: 1 })
     cena.add(grupo, boneco.grupo)
     this.degraus.push({ ...v, grupo, boneco })
     // último lugar sobe primeiro; empatados sobem juntos

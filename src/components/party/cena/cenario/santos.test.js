@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as THREE from 'three'
 import { montarTabuleiro } from '../tabuleiro3d.js'
-import { CASAS, ELIPSE } from '../layout.js'
+import { ELIPSE, MAPAS } from '../layout.js'
 import { montarSantos } from './santos.js'
 
 test('cenário não encobre nenhuma das 32 casas nas câmeras geral e de acompanhamento', () => {
@@ -16,7 +16,7 @@ test('cenário não encobre nenhuma das 32 casas nas câmeras geral e de acompan
   const geral = new THREE.Vector3(0, .68, .73).normalize().multiplyScalar(d).add(new THREE.Vector3(0, 0, 1.5))
   const ray = new THREE.Raycaster(), alvo = new THREE.Vector3(), direção = new THREE.Vector3()
 
-  for (const [id, p] of Object.entries(CASAS)) {
+  for (const [id, p] of Object.entries(MAPAS.santos)) {
     alvo.set(p.x, .55, p.z)
     const câmeras = { geral, acompanhamento: new THREE.Vector3(p.x, 10, p.z + 14) }
     for (const [nome, câmera] of Object.entries(câmeras)) {

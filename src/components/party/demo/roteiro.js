@@ -1,6 +1,7 @@
 // Anfitrião de mentira da demonstração: mesma forma que a cena lê do anfitrião real, sem rede e sem motor.
 // Uma linha do tempo fechada em que os quatro jogam o dado, passam pela bifurcação e comemoram.
 export const JOGADORES = ['j1', 'j2', 'j3', 'j4']
+// Percurso de cada um passando pela escolha de três caminhos do mapa Brasil.
 const PASSO = 560, DADO = 3000, EFEITO = 3000
 const GANHOS = {
   j1: [{ tipo: 'moedas', delta: 6, motivo: 'minigame' }],
@@ -10,10 +11,10 @@ const GANHOS = {
 }
 
 const TURNOS = [
-  { quem: 'j1', de: 15, ate: [16, 17], ramo: [21, 22] },
-  { quem: 'j2', de: 14, ate: [15, 16, 17], ramo: [18, 19] },
-  { quem: 'j3', de: 16, ate: [17], ramo: [21, 22, 23] },
-  { quem: 'j4', de: 13, ate: [14, 15, 16, 17], ramo: [18] },
+  { quem: 'j1', de: 111, ate: [112, 113], ramo: [150, 151] },
+  { quem: 'j2', de: 110, ate: [111, 112, 113], ramo: [114, 115] },
+  { quem: 'j3', de: 112, ate: [113], ramo: [120, 121, 122] },
+  { quem: 'j4', de: 109, ate: [110, 111, 112, 113], ramo: [150] },
 ]
 
 const apresentar = (lista) => {
@@ -36,9 +37,9 @@ export function montarRoteiro() {
     trecho('turno', 3200, { quem, decisao: { tipo: 'turno', jogador: quem } })
     mostrar('dado', [{ tipo: 'dado', jogador: quem, valor: total, dura: DADO }])
     mostrar('movimento', passos(quem, de, ate), falta(total))
-    casas[quem] = '17'
-    trecho('bifurcacao', 3600, { quem, decisao: { tipo: 'caminho', jogador: quem, opcoes: [{ casa: '18' }, { casa: '21' }] }, ...falta(ramo.length) })
-    mostrar('movimento', passos(quem, 17, ramo), falta(ramo.length))
+    casas[quem] = '113'
+    trecho('bifurcacao', 3600, { quem, decisao: { tipo: 'caminho', jogador: quem, opcoes: ['114', '120', '150'].map(id => ({ id, casa: id })) }, ...falta(ramo.length) })
+    mostrar('movimento', passos(quem, 113, ramo), falta(ramo.length))
     casas[quem] = String(ramo.at(-1))
     mostrar('ganhos', GANHOS[quem].map(ev => ({ ...ev, jogador: quem, dura: EFEITO })))
     for (const ev of GANHOS[quem]) { if (ev.tipo === 'moedas') saldo[quem].moedas += ev.delta; else saldo[quem].trofeus++ }
@@ -63,7 +64,7 @@ export function criarAnfitriaoDemo() {
     estadoExibido() {
       const s = atual()
       return {
-        jogadores: Object.fromEntries(JOGADORES.map(id => [id, { casa: s.casas[id], ...s.saldo[id], itens: [], guardaSol: false, controle: 'humano' }])), trofeuCasa: '28',
+        jogadores: Object.fromEntries(JOGADORES.map(id => [id, { casa: s.casas[id], ...s.saldo[id], itens: [], guardaSol: false, controle: 'humano' }])), trofeuCasa: '117', tabuleiroId: 'brasil',
         ordem: JOGADORES, rodada: 1, rodadas: 7, movimento: s.movimento ?? null,
         fase: s.vencedores ? 'fim' : 'turno', decisao: s.decisao ?? null, resultadoFinal: s.vencedores ? { vencedores: s.vencedores } : null,
       }

@@ -5,8 +5,8 @@ import { LARGURA, lugares } from './lugares.js'
 const rank = (...posicoes) => posicoes.map((posicao, i) => ({ jogador: `j${i + 1}`, posicao }))
 const altura = (ls, id) => ls.find(l => l.jogador === id).altura
 
-test('todo mundo sobe, sem dividir vaga, de 2 a 4 jogadores', () => {
-  for (const r of [rank(1, 2), rank(1, 2, 3), rank(1, 2, 3, 4)]) {
+test('todo mundo sobe, sem dividir vaga, de 2 a 8 jogadores', () => {
+  for (const r of [rank(1, 2), rank(1, 2, 3), rank(1, 2, 3, 4), rank(1, 2, 3, 4, 5, 6), rank(1, 2, 3, 4, 5, 6, 7, 8)]) {
     const ls = lugares(r), xs = ls.map(l => l.x)
     assert.deepEqual(ls.map(l => l.jogador).sort(), r.map(l => l.jogador))
     for (let i = 1; i < xs.length; i++) assert.equal(xs[i] - xs[i - 1], LARGURA)

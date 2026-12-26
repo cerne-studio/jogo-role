@@ -35,6 +35,7 @@ export class PalcoMinigames extends PalcoParty {
 
   quadro(h, dt) {
     if (CENAS[h?.corrida?.jogo] || CENAS[this.prova?.jogo]) {
+      this.prepararMapa(h.estadoExibido())
       const pres = this.momento(h), vista = this.vista(h, pres)
       const segurar = this.segurar, prova = this.provaVisivel(h, pres, vista.evento, dt)
       if (CENAS[prova?.jogo]) {

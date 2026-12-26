@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { material } from './base.js'
 import { CANAL, ESTADIO, FAIXA, RUA, canalEm, costa, materialContato } from './chao.js'
-import { CASAS, ELIPSE } from '../layout.js'
+import { ELIPSE, MAPAS } from '../layout.js'
 import { LADO_DADO, ladoDoDado } from '../camera.js'
 import { criarBalanco } from '../fisica.js'
 import {
@@ -9,9 +9,10 @@ import {
   geoPalmeira, geoTuristaCabeca, geoTuristaCorpo, macia, matriz, pintar, placaReta, repetir, tubo,
 } from './pecas.js'
 
+const CASAS = MAPAS.santos
 const BONDE = { x: 3.6, z: -4.7, curso: 6.2 }
 // onde o pandeiro do dado aparece em cada casa: poste ou banco ali atravessaria a mesa
-const MESAS = Object.keys(CASAS).map(id => { const l = ladoDoDado(+id); return { x: CASAS[id].x + l.x * LADO_DADO, z: CASAS[id].z + l.z * LADO_DADO } })
+const MESAS = Object.keys(CASAS).map(id => { const l = ladoDoDado(id); return { x: CASAS[id].x + l.x * LADO_DADO, z: CASAS[id].z + l.z * LADO_DADO } })
 const FUNDO = { sombra: false, oclusor: false }
 const DISCRETO = { sombra: false }
 
