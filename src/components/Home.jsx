@@ -42,7 +42,7 @@ const GAMES_BASE = [
     multiDispositivo: true,
     secao: 'celulares',
     cor: '#ff2f6d',
-    tag: '1 a 4 · TV ou celulares',
+    tag: '1 a 8 · TV ou celulares',
   },
   {
     id: 'pdf',
