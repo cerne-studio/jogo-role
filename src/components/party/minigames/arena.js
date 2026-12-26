@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { bola, criarObra, pintar } from '../cena/cenario/pecas.js'
 import { criarBoneco } from '../cena/personagens/boneco.js'
 import { ELENCO } from '../cena/personagens/elenco.js'
-import { CORES } from '../cena/layout.js'
+import { CORES, CORES_TIME } from '../cena/layout.js'
 import { CONTAGEM_MS } from './base.js'
 
 // O que toda arena divide: luz, céu, elenco, partículas, câmera e relógio.
@@ -56,14 +56,17 @@ function criarParticulas(cena, mat, n = 120) {
   }
 }
 
+// Em equipe, todo mundo veste a cor do time; no 1 contra todos cada um mantém a sua.
+export const corDe = (jogo, id) => { const t = jogo.timeDo?.(id); return t == null || t < 0 || jogo.solo ? CORES[id] : CORES_TIME[t] }
+
 // Um personagem por assento, criado em quadros separados para não travar a entrada.
 function criarElenco(cena, escala) {
   const atores = {}
   return {
-    trocar(jogo) { for (const [id, a] of Object.entries(atores)) { a.posto = false; a.boneco.grupo.visible = jogo.participantes.includes(id) } },
+    trocar(jogo) { for (const [id, a] of Object.entries(atores)) { a.posto = false; a.boneco.grupo.visible = jogo.participantes.includes(id); a.boneco.definirCor(corDe(jogo, id)) } },
     atualizar(jogo, dt, onde) {
       const falta = jogo.participantes.find(id => !atores[id])
-      if (falta) atores[falta] = { boneco: criarBoneco(ELENCO[Object.keys(CORES).indexOf(falta)].id, { cor: CORES[falta], escala }), x: 0, y: 0, z: 0, posto: false }
+      if (falta) atores[falta] = { boneco: criarBoneco(ELENCO[Object.keys(CORES).indexOf(falta)].id, { cor: corDe(jogo, falta), escala }), x: 0, y: 0, z: 0, posto: false }
       const f = 1 - Math.exp(-dt / 40), festa = jogo.fimEm !== null ? naFrente(jogo) : null
       for (const id of jogo.participantes) {
         const a = atores[id]

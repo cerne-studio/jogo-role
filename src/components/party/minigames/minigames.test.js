@@ -1,98 +1,31 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { CONTAGEM_MS, DIRECOES, direcaoDe } from './base.js'
-import { criarMinigame, escolherJogo, SORTEAVEIS } from './catalogo.js'
+import { criarMinigame, escolherJogo, JOGOS, servem, SORTEAVEIS, tipoDe } from './catalogo.js'
+import { pedir } from './testes/mesa.js'
 
 const TODOS = ['j1', 'j2', 'j3', 'j4']
 const decisao = (dados = {}) => ({ id: 'd9', tipo: 'minigame', dados: { proposito: 'rodada', formato: 'todos', participantes: TODOS, ...dados } })
 const times = () => decisao({ formato: 'times', times: [['j1', 'j3'], ['j2', 'j4']] })
-const duelo = () => decisao({ proposito: 'duelo', formato: 'duelo', participantes: ['j2', 'j3'], aposta: 3 })
-const bots = Object.fromEntries(TODOS.map(id => [id, { controle: 'bot' }]))
 const humanos = Object.fromEntries(TODOS.map(id => [id, { controle: 'humano' }]))
-const rodar = (p, jogadores = bots, dt = 33, ms = 60000) => { for (let t = 0; t < ms && !p.terminou; t += dt) p.avancar(dt, jogadores); return p }
-const foto = p => JSON.stringify([p.tempo, p.scores, p.bonecos])
-const valida = (d, r) => {
-  assert.equal(r.decisaoId, d.id)
-  if (d.dados.formato === 'times') return assert.ok([0, 1, null].includes(r.timeVencedor))
-  const ids = d.dados.participantes, p = r.posicoes
-  assert.deepEqual(Object.keys(p).sort(), [...ids].sort())
-  for (const id of ids) assert.equal(p[id], 1 + ids.filter(o => p[o] < p[id]).length)
-}
+const rodar = (p, jogadores, dt = 33, ms = 60000) => { for (let t = 0; t < ms && !p.terminou; t += dt) p.avancar(dt, jogadores); return p }
 
 test('direções vão e voltam pelo índice', () => {
   assert.equal(direcaoDe(0, 0), 0)
   for (let i = 1; i <= 8; i++) assert.equal(direcaoDe(...DIRECOES[i]), i)
 })
 
-for (const jogo of SORTEAVEIS) {
-  test(`${jogo}: só com bots termina no tempo e dá resultado válido em todo formato`, () => {
-    const duracoes = [], vitorias = {}
-    let empates = 0
-    for (let i = 0; i < 40; i++) for (const d of [decisao(), decisao({ proposito: 'ordem' }), times(), duelo()]) {
-      const p = rodar(criarMinigame(jogo, d, { chave: `s${i}` }))
-      assert.ok(p.terminou, 'terminou')
-      assert.equal(p.resultado({ id: 'outra' }), null)
-      const r = p.resultado(d); valida(d, r)
-      for (const b of Object.values(p.bonecos)) assert.ok(Number.isFinite(b.x) && Number.isFinite(b.z) && b.y >= 0)
-      if (d.dados.proposito === 'rodada' && d.dados.formato === 'todos') {
-        duracoes.push(p.jogado / 1000)
-        const primeiros = TODOS.filter(id => r.posicoes[id] === 1)
-        if (primeiros.length > 1) empates++
-        else vitorias[primeiros[0]] = (vitorias[primeiros[0]] || 0) + 1
-      }
-    }
-    const media = duracoes.reduce((a, b) => a + b) / duracoes.length
-    assert.ok(media > 18 && Math.max(...duracoes) < 46, `duração média ${media}`)
-    assert.ok(empates <= 14, `empates no primeiro lugar: ${empates}`)
-    assert.ok(Object.keys(vitorias).length === 4 && Math.max(...Object.values(vitorias)) < 24, JSON.stringify(vitorias))
-  })
+const controles = (ids, controle) => Object.fromEntries(ids.map(id => [id, { controle }]))
 
-  test(`${jogo}: o tamanho do passo da TV não muda a partida`, () => {
-    const a = criarMinigame(jogo, decisao(), { chave: 'x' }), b = criarMinigame(jogo, decisao(), { chave: 'x' }), c = criarMinigame(jogo, decisao(), { chave: 'y' })
-    for (let t = 0; t < 15000; t += 300) {
-      a.toque('j1', { dir: 1 + (t / 300) % 8, b: t / 300, s: 1 + t / 300 }); b.toque('j1', { dir: 1 + (t / 300) % 8, b: t / 300, s: 1 + t / 300 })
-      const mesa = { ...bots, j1: { controle: 'humano' } }
-      for (let i = 0; i < 10; i++) a.avancar(30, mesa)
-      b.avancar(250, mesa); b.avancar(50, mesa); c.avancar(300, mesa)
-    }
-    assert.equal(foto(a), foto(b))
-    assert.notEqual(foto(a), foto(c))
-  })
-
-  test(`${jogo}: entrada velha, repetida ou torta é ignorada e o silêncio para o personagem`, () => {
-    const p = criarMinigame(jogo, decisao())
-    p.toque('j1', { dir: 3, b: 4, s: 5 })
-    p.avancar(CONTAGEM_MS, humanos)
-    assert.equal(p.apertou('j1'), false, 'aperto na contagem não vale')
-    p.toque('j1', { dir: 7, b: 9, s: 4 })
-    for (const ruim of [null, 'x', {}, { dir: 9, b: 1, s: 9 }, { dir: 1.5, b: 1, s: 9 }, { dir: 1, b: -1, s: 9 }, { dir: 1, b: 1, s: Infinity }]) assert.equal(p.toque('j1', ruim), false)
-    assert.equal(p.toque('zz', { dir: 1, b: 1, s: 1 }), false)
-    assert.equal(p.entradas.j1.dir, 3)
-    p.toque('j1', { dir: 3, b: 5, s: 6 })
-    assert.equal(p.apertou('j1'), true)
-    p.toque('j1', { dir: 3, b: 5, s: 6 }) // reenvio mantém vivo, sem novo aperto
-    assert.equal(p.entradas.j1.botoes, 5)
-    p.avancar(1600, humanos)
-    assert.equal(p.entradas.j1.dir, 0)
-    p.zerarContagens('j1')
-    assert.equal(p.toque('j1', { dir: 1, b: 1, s: 1 }), true, 'celular recarregado recomeça a contagem')
-  })
-
-  test(`${jogo}: bot assume no meio e humano parado não vence bots`, () => {
-    let ganhou = 0
-    for (let i = 0; i < 12; i++) {
-      const d = decisao(), p = rodar(criarMinigame(jogo, d, { chave: `p${i}` }), { ...bots, j1: { controle: 'humano' } })
-      if (p.resultado(d).posicoes.j1 === 1) ganhou++
-    }
-    assert.ok(ganhou <= 1, `parado venceu ${ganhou}`)
-    const p = criarMinigame(jogo, decisao(), { chave: 'cai' })
-    rodar(p, humanos, 30, 7000); p.assumirBot('j2')
-    const antes = { ...p.bonecos.j2 }
-    let mexeu = false
-    for (let i = 0; i < 200; i++) { p.avancar(30, { ...humanos, j2: { controle: 'bot' } }); mexeu ||= p.bonecos.j2.x !== antes.x || p.bonecos.j2.z !== antes.z || p.bonecos.j2.y > 0 }
-    assert.ok(mexeu)
-  })
-}
+test('caiu no meio: o bot assume e continua jogando', () => {
+  for (const jogo of SORTEAVEIS) {
+    const d = pedir(JOGOS[jogo].tipos[0], 4), p = criarMinigame(jogo, d, { chave: 'cai' }), gente = controles(d.dados.participantes, 'humano')
+    rodar(p, gente, 30, 5000); p.assumirBot('j2')
+    let agiu = false; const pensar = p.pensar.bind(p); p.pensar = (id, s) => { const r = pensar(id, s); agiu ||= id === 'j2' && !!(r?.dir || r?.botao); return r }
+    for (let i = 0; i < 300 && !agiu && !p.terminou; i++) p.avancar(30, { ...gente, j2: { controle: 'bot' } })
+    assert.ok(agiu, jogo)
+  }
+})
 
 // Leva o jogo ao começo valendo, sem ninguém agir.
 const comecar = (jogo, d = decisao()) => { const p = criarMinigame(jogo, d); p.avancar(CONTAGEM_MS, humanos); return p }
@@ -151,12 +84,27 @@ test('paredao: mesmos chutes para todos; bola baixa no chão, alta só pulando, 
   assert.deepEqual(p.chutes[1].destino, { j1: 'defesa', j2: 'gol', j3: 'gol', j4: 'gol' })
 })
 
-test('sorteio: estável, sem caranguejo, alterna nas rodadas e o duelo não repete a rodada', () => {
-  for (let semente = 1; semente < 60; semente++) {
-    const da = rodada => escolherJogo({ semente, rodada }, decisao())
-    assert.equal(new Set([da(1), da(2), da(3)]).size, 3)
-    assert.equal(da(2), da(2))
-    assert.notEqual(escolherJogo({ semente, rodada: 1 }, decisao({ proposito: 'ordem' })), da(1))
-    for (let r = 1; r < 8; r++) assert.notEqual(escolherJogo({ semente, rodada: r }, { ...duelo(), id: `d${r}` }), da(r))
+test('catálogo: 20 jogos ou mais, com fartura em cada formato, inclusive com 8 pessoas', () => {
+  assert.ok(SORTEAVEIS.length >= 20)
+  for (const n of [4, 8]) { assert.ok(servem('todos', n).length >= 10); assert.ok(servem('times', n).length >= 8); assert.ok(servem('solo', n).length >= 4) }
+  assert.ok(servem('duelo', 2).length >= 8)
+})
+test('sorteio: estável, só jogos do formato e sem repetir até acabarem', () => {
+  for (let semente = 1; semente < 40; semente++) for (const [tipo, n] of [['todos', 4], ['times', 8], ['solo', 6], ['duelo', 2]]) {
+    const d = pedir(tipo, n), jogados = [], total = servem(tipo, n).length
+    assert.equal(tipoDe(d), tipo)
+    for (let r = 0; r < total; r++) { const j = escolherJogo({ semente }, d, jogados); assert.equal(j, escolherJogo({ semente }, d, jogados)); assert.ok(JOGOS[j].tipos.includes(tipo)); jogados.push(j) }
+    assert.equal(new Set(jogados).size, total); assert.notEqual(escolherJogo({ semente }, d, jogados), jogados.at(-1))
   }
+  const primeiros = new Set(Array.from({ length: 60 }, (_, s) => escolherJogo({ semente: s + 1 }, pedir('todos', 4)))); assert.ok(primeiros.size >= 8, 'cada partida começa diferente')
+})
+test('1 contra todos: cada lado pode ganhar e o resultado segue o objetivo do jogo', () => {
+  const lado = (jogo, forjar) => { const d = pedir('solo', 4), p = criarMinigame(jogo, d); forjar(p); p.terminou = true; return p.resultado(d).timeVencedor }
+  assert.equal(lado('boi', p => p.grupo.forEach(id => { p.bonecos[id].vidas = 0 })), 0); assert.equal(lado('boi', () => {}), 1)
+  assert.equal(lado('canhao', p => p.grupo.forEach(id => { p.bonecos[id].vidas = 0 })), 0); assert.equal(lado('farol', p => { p.levados = p.meta }), 1); assert.equal(lado('farol', () => {}), 0)
+  assert.equal(lado('estatua', p => p.correm.forEach(id => { p.bonecos[id].chegou = 1 })), 1); assert.equal(lado('estatua', () => {}), 0)
+})
+test('times de tamanhos diferentes valem pela média', () => {
+  const d = pedir('times', 5), p = criarMinigame('mangas', d); p.terminou = true
+  Object.assign(p.scores, { j1: 4, j3: 4, j5: 4, j2: 5, j4: 5 }); assert.equal(p.resultado(d).timeVencedor, 1)
 })

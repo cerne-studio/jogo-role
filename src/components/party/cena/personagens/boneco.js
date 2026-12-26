@@ -29,9 +29,14 @@ function pesar(geo, osso) {
 const SEM_SOMBRA = new Set(['anel', 'olhos', 'pupilas', 'fecha', 'sobrE', 'sobrD', 'sorriso', 'aberta', 'triste'])
 const indices = (g) => (g.index ?? g.attributes.position).count
 
-export function geoBoneco(id) {
-  const antes = economia // global do kart: usa o modelo cheio e devolve como estava
-  definirEconomia(1)
+// Mesa cheia ou mapa grande: malha mais leve. 1 = cheia. Vale para os bonecos criados daí em diante.
+let leveza = 1
+export const definirLeveza = v => { leveza = v }
+export const levezaPara = (jogadores, mapaGrande = false) => Math.max(jogadores > 6 ? 1.75 : jogadores > 4 ? 1.5 : 1, mapaGrande ? 1.4 : 1)
+
+export function geoBoneco(id, leve = 1) {
+  const antes = economia // global do kart: usa o detalhe pedido e devolve como estava
+  definirEconomia(leve)
   try {
     const pecas = pecasDe(id), leve = ([osso]) => SEM_SOMBRA.has(osso)
     const pesadas = (lista) => lista.flatMap(([osso, ...geos]) => geos.flat(Infinity).filter(Boolean).map((g) => pesar(g, osso)))
@@ -43,9 +48,9 @@ export function geoBoneco(id) {
     return geo
   } finally { definirEconomia(antes) }
 }
-function pegarGeo(id) {
-  if (!guardadas.has(id)) guardadas.set(id, { geo: geoBoneco(id), usos: 0 })
-  const g = guardadas.get(id)
+function pegarGeo(chave, id, leve) {
+  if (!guardadas.has(chave)) guardadas.set(chave, { geo: geoBoneco(id, leve), usos: 0 })
+  const g = guardadas.get(chave)
   g.usos++
   return g.geo
 }
@@ -86,14 +91,15 @@ const BRANCO = new THREE.Color('#ffffff')
  * criarBoneco('canela', { cor: '#ef4444' }) → { grupo, malha, atualizar, colocar, definirCor, dispose }
  * O chamador é dono de grupo.scale e de grupo.visible.
  */
-export function criarBoneco(id, { cor = '#ef4444', escala = 1, semente } = {}) {
+export function criarBoneco(id, { cor = '#ef4444', escala = 1, semente, leve = leveza } = {}) {
   const quem = personagemPorId(id), tamanho = quem.escala * escala, seed = semente ?? ELENCO.indexOf(quem) + 1
   const cores = { uCor: { value: new THREE.Color() }, uAcento: { value: new THREE.Color() } }
   const definirCor = (c) => { cores.uCor.value.set(c); cores.uAcento.value.set(c).lerp(BRANCO, 0.62) }
   definirCor(cor)
 
+  const chave = `${quem.id}|${leve}`
   const { ossos, descanso } = montarOssos(quem)
-  const malha = new THREE.SkinnedMesh(pegarGeo(quem.id), materialBoneco(cores)), grupo = new THREE.Group()
+  const malha = new THREE.SkinnedMesh(pegarGeo(chave, quem.id, leve), materialBoneco(cores)), grupo = new THREE.Group()
   malha.add(ossos[J.raiz])
   malha.updateMatrixWorld(true)
   malha.bind(new THREE.Skeleton(ossos))
@@ -185,8 +191,8 @@ export function criarBoneco(id, { cor = '#ef4444', escala = 1, semente } = {}) {
       grupo.remove(malha)
       malha.skeleton.dispose()
       malha.material.dispose()
-      const g = guardadas.get(quem.id)
-      if (--g.usos === 0) { g.geo.dispose(); guardadas.delete(quem.id) }
+      const g = guardadas.get(chave)
+      if (--g.usos === 0) { g.geo.dispose(); guardadas.delete(chave) }
     },
   }
   boneco.atualizar({}, 0)

@@ -1,5 +1,7 @@
+import { casaDe, tabuleiros } from '../dados/tabuleiros.js'
+
 export const CHAVE_TV = 'jogo-role:party:tv'
-export const VERSAO = 1
+export const VERSAO = 2
 
 export function memoria(storage, chave = CHAVE_TV) {
   return {
@@ -14,11 +16,11 @@ export function memoria(storage, chave = CHAVE_TV) {
 }
 
 export function estadoSalvavel(valor) {
-  const ids = ['j1', 'j2', 'j3', 'j4'], estado = valor?.estado
+  const estado = valor?.estado, ids = Object.keys(estado?.jogadores ?? {}), mapa = tabuleiros[estado?.tabuleiroId]
   return !!valor && valor.versao === VERSAO && /^[A-Z]{4}$/.test(valor.code) && Number.isInteger(valor.rev) &&
-    Number.isInteger(valor.partida) && valor.partida >= 1 && valor.seats && ids.every(id => valor.seats[id] && typeof valor.seats[id].nome === 'string') &&
-    estado && ids.every(id => estado.jogadores?.[id]) && Array.isArray(estado.ordem) && estado.ordem.length === 4 &&
-    new Set(estado.ordem).size === 4 && ids.every(id => estado.ordem.includes(id)) &&
+    Number.isInteger(valor.partida) && valor.partida >= 1 && valor.seats && Array.isArray(valor.jogados) && ids.length >= 4 && Object.keys(valor.seats).length >= ids.length && ids.every(id => valor.seats[id] && typeof valor.seats[id].nome === 'string') &&
+    mapa && tabuleiros[valor.tabuleiroId] && ids.every(id => mapa.casas.includes(casaDe(estado.jogadores[id].casa))) && Array.isArray(estado.ordem) && estado.ordem.length === ids.length &&
+    new Set(estado.ordem).size === ids.length && ids.every(id => estado.ordem.includes(id)) &&
     ['ordem', 'turnos', 'fim'].includes(estado.fase) && (estado.decisao === null || (typeof estado.decisao === 'object' && typeof estado.decisao.id === 'string')) &&
     ['lobby', 'partida'].includes(valor.fase || 'partida')
 }

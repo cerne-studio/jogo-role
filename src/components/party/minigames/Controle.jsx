@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { JOGOS, listaNomes, nomeMinigame } from '../textos.js'
+import { jogoPara, listaNomes, nomeDe, nomeMinigame } from '../textos.js'
 import { direcaoDe } from './base.js'
 
 const SEM_GESTOS = { touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }
@@ -11,7 +11,7 @@ const SETAS = [0, 90, 180, 270]
 // Direcional + um botão. A pessoa olha para a TV, então as áreas são grandes e o dedo não precisa acertar nada.
 // O desenho muda direto no DOM: nenhum toque espera o React.
 export default function Controle({ mini, dados, assentos, eu, cor, procurando, aoComandar }) {
-  const jogo = JOGOS[mini.jogo], lateral = mini.jogo === 'paredao'
+  const sozinho = !!dados?.solo && dados.solo === eu, jogo = jogoPara(mini.jogo, sozinho), comando = jogo.comando ?? (mini.jogo === 'paredao' ? 'lateral' : 'livre'), lateral = comando === 'lateral'
   const area = useRef(null), pino = useRef(null), comandar = useRef(aoComandar)
   const dedo = useRef(null), dir = useRef(0)
   comandar.current = aoComandar
@@ -57,18 +57,20 @@ export default function Controle({ mini, dados, assentos, eu, cor, procurando, a
   }
   const largar = e => { if (dedo.current?.id === e.pointerId) soltar() }
   const parceiros = (dados?.times?.[mini.time] || []).filter(id => id !== eu)
+  const papel = sozinho ? 'Você contra todos' : dados?.solo ? `Todos contra ${nomeDe(dados.solo, assentos)}` : parceiros.length ? `Seu time: você e ${listaNomes(parceiros, assentos)}` : null
 
   return <main className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#101014] p-3 text-white" style={SEM_GESTOS} onContextMenu={e => e.preventDefault()}>
     {procurando}
     <header className="flex items-baseline justify-between gap-3 border-l-4 pl-3" style={{ borderColor: cor }}>
       <div className="min-w-0">
         <h1 className="truncate text-xl font-black">{nomeMinigame(dados, mini.jogo)}</h1>
-        <p className="text-sm text-white/75">{parceiros.length ? `Seu time: você e ${listaNomes(parceiros, assentos)}` : jogo.dica}</p>
+        {papel && <p className="text-sm font-bold" style={{ color: cor }}>{papel}</p>}
+        <p className="text-sm text-white/75">{jogo.dica}</p>
       </div>
       <p className="shrink-0 font-bold text-amber-300">{mini.fase === 'contagem' ? 'Prepare-se' : 'Valendo!'}</p>
     </header>
-    <div className="mt-3 grid min-h-0 flex-1 grid-cols-[3fr_2fr] gap-3">
-      <div ref={area} role="application" aria-label={lateral ? 'Direcional: esquerda e direita' : 'Direcional'}
+    <div className={`mt-3 grid min-h-0 flex-1 gap-3 ${comando === 'botao' ? 'grid-cols-1' : 'grid-cols-[3fr_2fr]'}`}>
+      {comando !== 'botao' && <div ref={area} role="application" aria-label={lateral ? 'Direcional: esquerda e direita' : 'Direcional'}
         className="relative touch-none overflow-hidden rounded-3xl bg-white/10"
         onPointerDown={encostar} onPointerMove={mover} onPointerUp={largar} onPointerCancel={largar} onLostPointerCapture={largar}>
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
@@ -79,8 +81,8 @@ export default function Controle({ mini, dados, assentos, eu, cor, procurando, a
             <div ref={pino} className="h-20 w-20 rounded-full shadow-lg" style={{ background: cor }} />
           </div>
         </div>
-      </div>
-      <button type="button" className="min-h-0 touch-none rounded-[2.5rem] bg-amber-300 text-2xl font-black text-black active:bg-white"
+      </div>}
+      <button type="button" className="min-h-0 touch-none rounded-[2.5rem] bg-amber-300 text-3xl font-black text-black active:bg-white"
         onPointerDown={e => { e.preventDefault(); comandar.current(dir.current, true) }}>{jogo.botao}</button>
     </div>
   </main>

@@ -30,10 +30,10 @@ test('restauração JSON conserva exatamente o motor em cada decisão', () => {
   let h = new Anfitriao(op); entrar(h, 'a'); h.iniciar(); h.continuarComBots()
   for (let n = 0; n < 12; n++) { agora += 1300; h.tique(agora); const antes = JSON.stringify(h.estado); h = new Anfitriao(op); assert.equal(JSON.stringify(h.estado), antes); h.continuarComBots() }
 })
-test('mensagens inválidas, antigas e forjadas não mudam o jogo; quinto é recusado', () => {
-  const { h, enviados } = criar(); for (const id of ['a', 'b', 'c', 'd']) entrar(h, id)
+test('mensagens inválidas, antigas e forjadas não mudam o jogo; nono é recusado', () => {
+  const { h, enviados } = criar(); for (const id of 'abcdefgh') entrar(h, id)
   const antes = JSON.stringify(h.estado); h.aoMensagem('a', { t: 'resultado', partida: h.partida, decisaoId: 'd1' }); h.aoMensagem('a', { t: 'intencao', partida: 99, decisaoId: 'd1', opcao: 'x' }); h.aoMensagem('a', { t: 'controle', jogador: 'j1' })
-  assert.equal(JSON.stringify(h.estado), antes); assert.equal(entrar(h, 'e'), false); assert.equal(enviados.at(-1).m.t, 'recusado')
+  assert.equal(JSON.stringify(h.estado), antes); assert.equal(entrar(h, 'z'), false); assert.equal(enviados.at(-1).m.t, 'recusado')
 })
 test('pacotes públicos não expõem ids de telefones nem RNG', () => {
   const { h } = criar(); entrar(h, 'telefone-secreto', 'Ana'); const pacote = h.pacote('telefone-secreto'); const texto = JSON.stringify(pacote)
@@ -90,13 +90,13 @@ test('tique espaçado da TV não adia para sempre a entrada do bot', () => {
   for (; agora < 12000;) { agora += 4000; h.tique(agora) }
   assert.equal(h.estado.jogadores.j2.controle, 'bot')
 })
-test('quinto sabe que a sala está cheia e entra quando a TV libera um assento', () => {
+test('nono sabe que a sala está cheia e entra quando a TV libera um assento', () => {
   const enviados = []
   const h = new Anfitriao({ code: 'TEST', storage: new Storage(), clock: () => 0, transport: { enviar: (id, m) => enviados.push({ id, m }) } })
-  for (const id of ['a', 'b', 'c', 'd']) entrar(h, id)
-  assert.equal(entrar(h, 'e'), false); assert.equal(enviados.at(-1).m.cheia, true)
+  for (const id of 'abcdefgh') entrar(h, id)
+  assert.equal(entrar(h, 'z'), false); assert.equal(enviados.at(-1).m.cheia, true)
   enviados.length = 0; h.liberar('j2')
   const aviso = enviados.find(x => x.id === 'b' && x.m.t === 'recusado')
   assert.ok(aviso); assert.equal(aviso.m.cheia, undefined)
-  assert.equal(entrar(h, 'e'), true); assert.equal(h.assentoDo('e'), 'j2')
+  assert.equal(entrar(h, 'z'), true); assert.equal(h.assentoDo('z'), 'j2')
 })

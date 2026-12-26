@@ -1,6 +1,8 @@
 // Posições das casas e cores dos jogadores. Puro (sem three) para o placar da TV reaproveitar.
 // Circuito fechado em elipse: 25..31 e 0..17 no anel; o vão da frente leva os dois ramos.
-export const CORES = { j1: '#ef4444', j2: '#3b82f6', j3: '#facc15', j4: '#22c55e' }
+export const CORES = { j1: '#ef4444', j2: '#3b82f6', j3: '#facc15', j4: '#22c55e', j5: '#a855f7', j6: '#ff7ac0', j7: '#22d3ee', j8: '#ff8a1f' }
+// Cor de cada equipe nos minigames: laranja e azul-violeta se separam bem, inclusive para quem não distingue verde de vermelho.
+export const CORES_TIME = ['#ff9f1c', '#5b6cff']
 export const RAIO_CASA = 1.15
 export const ESCALA = 1.8 // personagens grandes para o sofá
 export const ALTO = 1.52 * ESCALA // do chão ao topo da cabeça; câmera, seta e números saem daqui

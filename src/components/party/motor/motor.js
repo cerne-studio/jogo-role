@@ -90,7 +90,7 @@ function resolverCasa(e, ev, j, origem, contexto = {}) {
   encerrarTurno(e, ev)
 }
 function eventoSantos(e, ev, j, contexto = {}) {
-  const qual = sortearPonderado(e, NUMEROS.pesosEvento); contar(j, 'eventos'); add(ev, 'sorteio', j.id, { evento: qual })
+  const qual = sortearPonderado(e, NUMEROS.pesosEvento); contar(j, 'eventos'); add(ev, 'sorteio', j.id, { evento: qual, casa: j.casa })
   if (qual === 'mare') e.ordem.forEach(id => perder(e, ev, id, NUMEROS.perdaMare, 'mare'))
   else if (qual === 'turistas') pagar(e, ev, j.id, NUMEROS.ganhoTuristas, 'turistas')
   else { iniciarMovimento(e, ev, j, NUMEROS.bondePassos, 'bonde', contexto); return }

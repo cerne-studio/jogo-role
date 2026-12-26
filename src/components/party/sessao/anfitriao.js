@@ -4,15 +4,17 @@ import { hashSalgado } from '../motor/rng.js'
 import { CHAVE_TV, estadoSalvavel, memoria, VERSAO } from './memoria.js'
 import { timeline } from './ritmo.js'
 import { criarMinigame, escolherJogo } from '../minigames/catalogo.js'
+import { PADRAO, tabuleiros } from '../dados/tabuleiros.js'
+import { NUMEROS } from '../dados/numeros.js'
 
-const ASSENTOS = ['j1', 'j2', 'j3', 'j4']
+export const ASSENTOS = Array.from({ length: NUMEROS.maxJogadores }, (_, i) => `j${i + 1}`)
 const copiar = valor => JSON.parse(JSON.stringify(valor))
 const agoraPadrao = () => Date.now()
 const nomeLimpo = nome => String(nome || '').trim().slice(0, 24) || 'Jogador'
 const sementeNova = aleatorio => Math.floor(aleatorio() * 0x100000000) >>> 0
 
 export class Anfitriao {
-  constructor({ transport, storage, clock = agoraPadrao, randomness = Math.random, code, rodadas = 10, ritmo = false, minigame = false } = {}) {
+  constructor({ transport, storage, clock = agoraPadrao, randomness = Math.random, code, rodadas = 10, ritmo = false, minigame = false, tabuleiroId = PADRAO } = {}) {
     this.transport = transport || { enviar() {} }
     this.clock = clock
     this.randomness = randomness
@@ -48,6 +50,9 @@ export class Anfitriao {
       this.rev = 0
       this.partida = 1
       this.rodadas = rodadas === 7 ? 7 : 10
+      this.tabuleiroId = tabuleiros[tabuleiroId] ? tabuleiroId : PADRAO
+      this.vagas = NUMEROS.minJogadores // tamanho pedido na TV; cresce sozinho se entrar mais gente
+      this.jogados = []
       this.seats = Object.fromEntries(ASSENTOS.map(id => [id, { owner: null, nome: id, presente: false, liberado: false, gracaAte: null }]))
       this.estado = this.criarPartida()
       this.fase = 'lobby'; this.soBots = false; this.pausada = true
@@ -56,13 +61,28 @@ export class Anfitriao {
   }
 
   criarPartida() {
-    return novaPartida({ semente: sementeNova(this.randomness), rodadas: this.rodadas, jogadores: ASSENTOS.map(id => ({
+    this.jogados = []
+    return novaPartida({ semente: sementeNova(this.randomness), rodadas: this.rodadas, tabuleiroId: this.tabuleiroId, jogadores: this.mesa().map(id => ({
       id, nome: this.seats?.[id]?.nome || id, controle: this.seats?.[id]?.owner && this.seats[id].presente ? 'humano' : 'bot',
     })) })
   }
 
+  // Quem joga: todo assento com dono, completado com bots até o tamanho pedido.
+  mesa() {
+    const donos = ASSENTOS.filter(id => this.seats[id].owner), n = Math.max(this.vagas, donos.length)
+    return ASSENTOS.filter(id => donos.includes(id) || (ASSENTOS.filter(o => !donos.includes(o)).indexOf(id) < n - donos.length))
+  }
+  // Ajustes do lobby: tamanho da mesa, mapa e rodadas.
+  configurar({ vagas, tabuleiroId, rodadas } = {}) {
+    if (this.fase !== 'lobby') return
+    if (vagas) this.vagas = Math.max(NUMEROS.minJogadores, Math.min(NUMEROS.maxJogadores, vagas))
+    if (tabuleiros[tabuleiroId]) this.tabuleiroId = tabuleiroId
+    if (rodadas) this.rodadas = rodadas === 7 ? 7 : 10
+    this.estado = this.criarPartida(); this.mudar()
+  }
+
   salvar() {
-    if (!this.encerrado) this.store.salvar({ versao: VERSAO, code: this.code, rev: this.rev, partida: this.partida, rodadas: this.rodadas, seats: this.seats, estado: this.estado, fase: this.fase, soBots: this.soBots, pausada: this.pausada })
+    if (!this.encerrado) this.store.salvar({ versao: VERSAO, code: this.code, rev: this.rev, partida: this.partida, rodadas: this.rodadas, tabuleiroId: this.tabuleiroId, vagas: this.vagas, jogados: this.jogados, seats: this.seats, estado: this.estado, fase: this.fase, soBots: this.soBots, pausada: this.pausada })
   }
 
   ocupado(agora = this.clock()) { return this.ritmo && this.ocupadoAte > agora }
@@ -98,7 +118,7 @@ export class Anfitriao {
   }
 
   assentosPublicos() {
-    return Object.fromEntries(ASSENTOS.map(id => [id, { nome: this.seats[id].nome, presente: !!this.seats[id].presente, controle: this.estado.jogadores[id].controle }]))
+    return Object.fromEntries(ASSENTOS.filter(id => this.estado.jogadores[id]).map(id => [id, { nome: this.seats[id].nome, presente: !!this.seats[id].presente, controle: this.estado.jogadores[id].controle }]))
   }
 
   pacote(id) {
@@ -125,15 +145,16 @@ export class Anfitriao {
 
   aoEntrar(phoneId, dados = {}) {
     let seat = this.assentoDo(phoneId)
-    if (!seat) seat = ASSENTOS.find(id => !this.seats[id].owner || this.seats[id].liberado)
-    if (!seat) { this.transport.enviar(phoneId, { t: 'recusado', cheia: true, motivo: 'A sala já tem quatro jogadores. Se alguém saiu, a TV pode liberar o assento e você entra sozinho.' }); return false }
-    const s = this.seats[seat], voltou = !s.presente || this.estado.jogadores[seat].controle !== 'humano', nome = nomeLimpo(dados.nome)
+    if (!seat) seat = ASSENTOS.find(id => (this.fase === 'lobby' || this.estado.jogadores[id]) && (!this.seats[id].owner || this.seats[id].liberado))
+    if (!seat) { this.transport.enviar(phoneId, { t: 'recusado', cheia: true, motivo: 'A sala está cheia. Se alguém saiu, a TV pode liberar o assento e você entra sozinho.' }); return false }
+    const s = this.seats[seat], voltou = !s.presente || this.estado.jogadores[seat]?.controle !== 'humano', nome = nomeLimpo(dados.nome)
     const sessaoMudou = !!dados.sessao && !!s.sessao && s.sessao !== dados.sessao
     s.owner = phoneId; s.nome = nome; s.presente = true; s.liberado = false; s.gracaAte = null
     // Heartbeats/reentradas do transporte não carregam sessão; não invalide
     // uma sessão de toque boa por causa deles.
     if (dados.sessao) s.sessao = dados.sessao
     if (sessaoMudou) this.corrida?.zerarContagens(seat)
+    if (!this.estado.jogadores[seat]) this.estado = this.criarPartida()
     if (this.estado.jogadores[seat].controle !== 'humano') this.estado = aplicarMotor(this.estado, { tipo: 'controle', jogador: seat, controle: 'humano' }).estado
     if (voltou) { this.soBots = false; this.pausada = this.fase === 'lobby'; this.mudar(`${nome} ${this.fase === 'lobby' ? 'entrou' : 'voltou'} em ${seat}.`) }
     this.enviarEstado(phoneId)
@@ -175,9 +196,10 @@ export class Anfitriao {
   }
 
   liberar(seat) {
-    if (!ASSENTOS.includes(seat)) return
+    if (!ASSENTOS.includes(seat) || !this.estado.jogadores[seat]) return
     const s = this.seats[seat]; if (s.owner) this.transport.enviar(s.owner, { t: 'recusado', motivo: 'Seu assento foi liberado pela TV.' }); s.owner = null; s.presente = false; s.liberado = true; s.gracaAte = null
     this.estado = aplicarMotor(this.estado, { tipo: 'controle', jogador: seat, controle: 'bot' }).estado; this.corrida?.assumirBot(seat)
+    if (this.fase === 'lobby') { s.nome = seat; this.estado = this.criarPartida() }
     this.mudar(`${seat} foi liberado.`)
   }
   iniciar(rodadas = this.rodadas) {
@@ -217,7 +239,7 @@ export class Anfitriao {
     }
     this.ultimoTique = agora
     let mudou = false
-    for (const [seat, s] of Object.entries(this.seats)) if (s.owner && !s.presente && s.gracaAte && agora >= s.gracaAte && this.estado.jogadores[seat].controle !== 'bot') {
+    for (const [seat, s] of Object.entries(this.seats)) if (s.owner && !s.presente && s.gracaAte && agora >= s.gracaAte && this.estado.jogadores[seat] && this.estado.jogadores[seat].controle !== 'bot') {
       this.estado = aplicarMotor(this.estado, { tipo: 'controle', jogador: seat, controle: 'bot' }).estado; this.corrida?.assumirBot(seat); s.gracaAte = null; mudou = true; this.eventos.push(`${s.nome} passou para bot.`)
     }
     if (this.fase === 'partida' && !this.humanosPresentes() && !this.pausada && !this.soBots) { this.pausada = true; mudou = true; this.eventos.push('Sem humanos conectados; continue com bots quando quiser.') }
@@ -233,7 +255,10 @@ export class Anfitriao {
   iniciarMinigame() {
     const d = this.estado.decisao
     if (!this.minigameAtivo || !d || d.tipo !== 'minigame' || this.corrida?.id === d.id) return
-    this.corrida = criarMinigame(this.jogoFixo || escolherJogo(this.estado, d), d, { agora: this.clock(), chave: `${this.partida}:${d.id}`, nonce: `${this.partida}:${d.id}:${Math.random().toString(36).slice(2)}` })
+    // O jogo sorteado fica anotado: recarregar a TV recomeça o mesmo, e a partida não repete.
+    let feito = this.jogados.find(j => j.id === d.id)
+    if (!feito) this.jogados.push(feito = { id: d.id, jogo: this.jogoFixo || escolherJogo(this.estado, d, this.jogados.map(j => j.jogo)) })
+    this.corrida = criarMinigame(feito.jogo, d, { agora: this.clock(), chave: `${this.partida}:${d.id}`, nonce: `${this.partida}:${d.id}:${Math.random().toString(36).slice(2)}` })
     this.mudar('Minigame começou.')
   }
 

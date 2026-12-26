@@ -1,7 +1,7 @@
 // Base dos minigames com personagem. Simulação pura: sem DOM, sem three, sem relógio.
 // A TV avança em passos fixos; o celular só manda direção e contagem de botão.
 export const PASSO = 20
-export const CONTAGEM_MS = 3000
+export const CONTAGEM_MS = 6500 // tempo de ler a regra; o 3, 2, 1 ocupa os 3 s finais
 const EPILOGO_MS = 1400 // tempo para ver o último lance antes do resultado
 const SILENCIO_MS = 1400 // sem notícia do celular, o personagem para de andar
 const BUFFER_BOTAO_MS = 160 // aperto um pouco adiantado ainda vale
@@ -38,6 +38,7 @@ export class Minigame {
     this.nonce = nonce
     this.decisao = decisao
     this.participantes = [...(decisao.dados?.participantes || [])]
+    this.solo = decisao.dados?.solo ?? null // 1 contra todos: quem joga sozinho
     this.duracao = duracao
     this.fase = 'contagem'
     this.tempo = 0
@@ -109,6 +110,49 @@ export class Minigame {
     }
   }
 
+  placarTimes(times) { return times.map(time => time.reduce((n, id) => n + (this.scores[id] || 0), 0) / time.length) }
+
+  // ── peças que os jogos dividem ──
+  // Anda, arranca ou cambaleia. Devolve true se o personagem está sob controle.
+  andar(id, s, { vel = 4.8, arranque = null } = {}) {
+    const b = this.bonecos[id], agora = this.jogado, freio = Math.exp(-s * 5)
+    b.acao = 'parado'
+    if (agora < (b.tontoAte ?? 0)) { b.x += b.vx * s; b.z += b.vz * s; b.vx *= freio; b.vz *= freio; b.acao = 'triste'; return false }
+    const [dx, dz] = DIRECOES[this.entradas[id].dir]
+    if (dx || dz) b.rumo = Math.atan2(dx, dz)
+    if (arranque && this.valendo && agora >= (b.livreEm ?? 0) && this.apertou(id)) {
+      this.gastarAperto(id)
+      b.arrancaAte = agora + arranque.ms; b.livreEm = agora + arranque.recarga
+      b.vx = Math.sin(b.rumo) * arranque.vel; b.vz = Math.cos(b.rumo) * arranque.vel
+    }
+    if (agora < (b.arrancaAte ?? 0)) { b.x += b.vx * s; b.z += b.vz * s; b.acao = 'andar'; return true }
+    b.x += dx * vel * s; b.z += dz * vel * s
+    if (dx || dz) b.acao = 'andar'
+    return true
+  }
+  arrancando(b) { return this.jogado < (b.arrancaAte ?? 0) }
+  tontear(b, ms, vx = 0, vz = 0) { b.tontoAte = this.jogado + ms; b.arrancaAte = 0; b.vx = vx; b.vz = vz }
+
+  // Pulo: k e y saem do relógio; `duracao` ms no ar.
+  pular(id, { duracao = 680, altura = 1.7 } = {}) {
+    const b = this.bonecos[id], agora = this.jogado
+    if (b.puloEm == null && agora >= (b.livreEm ?? 0) && agora >= (b.tontoAte ?? 0) && this.apertou(id)) { this.gastarAperto(id); b.puloEm = agora }
+    b.k = 0; b.y = 0
+    if (b.puloEm == null) return false
+    b.k = (agora - b.puloEm) / duracao
+    if (b.k >= 1) { b.k = 0; b.puloEm = null; b.livreEm = agora + 110; return false }
+    b.y = altura * 4 * b.k * (1 - b.k); b.acao = 'saltar'
+    return true
+  }
+
+  // Vidas: quem cai fora vale o tempo que ficou; quem tem vida vale sempre mais.
+  vivos() { return this.participantes.filter(id => this.bonecos[id].vidas > 0) }
+  tirarVida(id) { const b = this.bonecos[id]; b.vidas--; if (!b.vidas) { b.foraEm = this.jogado; this.scores[id] = Math.max(0, this.jogado + (b.extra ?? 0) / 1000) } }
+  pontuarVidas() { if (this.valendo) for (const id of this.vivos()) this.scores[id] = this.bonecos[id].vidas * 100000 + this.jogado + (this.bonecos[id].extra ?? 0) } // extra: desempate de cada jogo
+  sobrouUm() { const v = this.vivos(); return v.length <= 1 || (this.timeDo(v[0]) !== null && v.every(id => this.parceiros(id, v[0]))) }
+  // Volta fechada de lugares iguais para todos, de frente para o centro.
+  roda(raio, i, n = this.participantes.length) { const a = (i + .5) / n * Math.PI * 2; return { x: Math.cos(a) * raio, z: Math.sin(a) * raio, y: 0, k: 0, rumo: Math.atan2(-Math.cos(a), -Math.sin(a)), acao: 'parado' } }
+
   get valendo() { return this.fase === 'correndo' && this.fimEm === null }
   acabou() { return false }
 
@@ -116,7 +160,10 @@ export class Minigame {
     if (!this.terminou || decisao?.id !== this.id) return null
     const dados = decisao.dados || {}
     if (dados.formato === 'times') {
-      const [a, b] = dados.times.map(time => time.reduce((n, id) => n + (this.scores[id] || 0), 0))
+      const direto = this.timeVencedor?.()
+      if (direto !== undefined) return { tipo: 'resultado', decisaoId: this.id, timeVencedor: direto }
+      // média por pessoa: um time de 3 não ganha de um de 2 só por ser maior
+      const [a, b] = this.placarTimes(dados.times)
       return { tipo: 'resultado', decisaoId: this.id, timeVencedor: a === b ? null : a > b ? 0 : 1 }
     }
     const posicoes = Object.fromEntries(this.participantes.map(id => [id, 1 + this.participantes.filter(o => this.scores[o] > this.scores[id]).length]))

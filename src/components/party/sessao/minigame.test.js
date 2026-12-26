@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Anfitriao } from './anfitriao.js'
+import { CONTAGEM_MS } from '../minigames/base.js'
+import { SORTEAVEIS } from '../minigames/catalogo.js'
 import { Celular } from './celular.js'
 
 class Storage { constructor() { this.d = new Map() } getItem(k) { return this.d.get(k) || null } setItem(k, v) { this.d.set(k, v) } removeItem(k) { this.d.delete(k) } }
@@ -131,10 +133,10 @@ function mesa(jogo) {
 }
 const comandos = s => s.enviados.filter(m => m.t === 'toque')
 
-for (const jogo of ['ressaca', 'coco', 'paredao']) test(`${jogo}: do celular ao prêmio, com a TV decidindo`, () => {
+for (const jogo of ['ressaca', 'coco', 'paredao', 'tinta', 'mangas', 'trapiche']) test(`${jogo}: do celular ao prêmio, com a TV decidindo`, () => {
   const s = mesa(jogo), id = s.h.corrida.id
   assert.equal(s.c.estado.minigame.jogo, jogo)
-  s.passar(3100)
+  s.passar(CONTAGEM_MS + 100)
   const x = s.h.corrida.bonecos.j1.x
   s.c.comandar(3); s.passar(400)
   assert.ok(s.h.corrida.bonecos.j1.x > x)
@@ -143,7 +145,7 @@ for (const jogo of ['ressaca', 'coco', 'paredao']) test(`${jogo}: do celular ao 
 })
 
 test('comando: no máximo dez por segundo, a última direção sempre chega e a perda se corrige sozinha', () => {
-  const s = mesa('coco'); s.passar(3100); s.enviados.length = 0
+  const s = mesa('coco'); s.passar(CONTAGEM_MS + 100); s.enviados.length = 0
   for (let n = 0; n < 100; n++) { s.agora += 10; s.c.comandar(1 + n % 8, n % 10 === 0) }
   assert.ok(comandos(s).length <= 10, `${comandos(s).length} mensagens`)
   s.c.comandar(5); s.passar(150)
@@ -154,7 +156,7 @@ test('comando: no máximo dez por segundo, a última direção sempre chega e a 
 })
 
 test('comando de sessão ou partida errada não mexe no boneco', () => {
-  const s = mesa('ressaca'); s.passar(3100)
+  const s = mesa('ressaca'); s.passar(CONTAGEM_MS + 100)
   const m = { t: 'toque', partida: 1, decisaoId: s.h.corrida.id, nonce: s.h.corrida.nonce, sessao: s.c.sessao, dir: 3, b: 0, s: 1 }
   for (const erro of [{ sessao: 'x' }, { nonce: 'x' }, { partida: 9 }, { decisaoId: 'd0' }]) s.h.aoMensagem('a', { ...m, ...erro })
   assert.equal(s.h.corrida.entradas.j1.dir, 0)
@@ -162,5 +164,5 @@ test('comando de sessão ou partida errada não mexe no boneco', () => {
 })
 
 test('sorteio da sala não usa o caranguejo', () => {
-  assert.ok(['ressaca', 'coco', 'paredao'].includes(mesa(true).h.corrida.jogo))
+  assert.ok(SORTEAVEIS.includes(mesa(true).h.corrida.jogo))
 })
