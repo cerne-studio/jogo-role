@@ -25,7 +25,7 @@ export function Relogio({ fim, offset, total }) {
       <span className={`w-40 text-right text-7xl font-bold tabular-nums ${urgente ? 'text-danger' : 'text-primary'}`}>{segundos}</span>
       {pct !== null && (
         <div className="h-5 flex-1 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full rounded-full transition-all duration-300" style={{ width: `${pct}%`, background: urgente ? '#ff5a5f' : '#ffba38' }} />
+          <div className="h-full rounded-full transition-all duration-300" style={{ width: `${pct}%`, background: urgente ? '#ff5a5f' : '#C9FA30' }} />
         </div>
       )}
     </div>

@@ -4,6 +4,7 @@ import { Check, Minus, Plus, Shuffle, SkipForward, StickyNote, Trophy } from 'lu
 import ExitButton from '../core/ExitButton.jsx'
 import PapelitoCollect from './PapelitoCollect.jsx'
 import { embaralhar, vibrar } from '../../lib/aleatorio.js'
+import Confete from '../core/Confete.jsx'
 
 const ROUND_INFO = [
   {
@@ -419,12 +420,13 @@ export default function PapelitosGame({ players, onBack }) {
       return (
         <div className="flex min-h-[100dvh] flex-col px-6 py-8">
           <ExitButton onExit={onBack} />
+          {vencedor && <Confete quantidade={40} />}
         <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
             <div className="flex flex-col items-center text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-glow">
-                <Trophy className="h-7 w-7 text-accent" />
+              <div className="mt-8 flex h-20 w-20 items-center justify-center rounded-3xl bg-accent-glow">
+                <Trophy className="h-10 w-10 text-accent" />
               </div>
-              <h1 className="mt-4 text-2xl font-bold tracking-tight">
+              <h1 className="mt-4 font-display text-4xl font-extrabold leading-tight">
                 {vencedor ? `Time ${vencedor} venceu!` : 'Empate!'}
               </h1>
             </div>

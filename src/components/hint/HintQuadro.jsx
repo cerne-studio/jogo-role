@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Eraser, Trash2, Undo2 } from 'lucide-react'
 import { supabase } from '../../lib/supabase.js'
+import SegurarBotao from '../core/SegurarBotao.jsx'
 
 // Quadro de desenho compartilhado. O desenhista (responsável) manda lotes de operações pro servidor
 // (hint_desenhar) e todo mundo da sala lê a mesma lista em ordem (tabela hint_tracos): o realtime só avisa
@@ -321,9 +322,9 @@ export default function HintQuadro({ salaId, turno, userId, podeDesenhar, ativo,
               <button aria-label="Desfazer" onClick={desfazer} className="flex h-9 w-12 items-center justify-center rounded-xl border border-border bg-surface text-secondary">
                 <Undo2 className="h-4 w-4" />
               </button>
-              <button aria-label="Limpar tudo" onClick={limpar} className="flex h-9 w-12 items-center justify-center rounded-xl border border-border bg-surface text-danger">
+              <SegurarBotao aria-label="Limpar tudo (segure)" title="Segure para limpar tudo" onConfirm={limpar} className="flex h-9 w-12 items-center justify-center rounded-xl border border-border bg-surface text-danger">
                 <Trash2 className="h-4 w-4" />
-              </button>
+              </SegurarBotao>
             </div>
           </div>
           {erroEnvio && <p className="text-xs text-danger">{erroEnvio}</p>}

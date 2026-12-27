@@ -6,6 +6,9 @@ import { categorias, sortearPalavras } from '../../data/mimicaBank.js'
 import { lerHistorico, salvarHistorico, vibrar } from '../../lib/aleatorio.js'
 import CapaJogo from '../core/CapaJogo.jsx'
 import { CAPAS } from '../../assets/role/index.js'
+import SegurarBotao from '../core/SegurarBotao.jsx'
+import Podio from '../core/Podio.jsx'
+import Confete from '../core/Confete.jsx'
 
 export default function MimicaGame({ players, onBack }) {
   const [phase, setPhase] = useState('setup')
@@ -273,7 +276,10 @@ export default function MimicaGame({ players, onBack }) {
       <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
         <ExitButton onExit={onBack} />
         <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
-          <h1 className="text-2xl font-bold tracking-tight">Fim da rodada</h1>
+          {roundAcertos > 0 && <Confete />}
+          <h1 className="font-display text-2xl font-bold">Fim da rodada</h1>
+          <p className="mt-4 font-display text-8xl font-extrabold tabular-nums leading-none">{roundAcertos}</p>
+          <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-muted">{roundAcertos === 1 ? 'acerto' : 'acertos'}</p>
           <p className="mt-2 text-sm text-secondary">
             {mimicoNome} acertou {roundAcertos} {roundAcertos === 1 ? 'palavra' : 'palavras'}.
           </p>
@@ -297,37 +303,18 @@ export default function MimicaGame({ players, onBack }) {
   if (phase === 'placar') {
     const ordenado = [...players].sort((a, b) => (scores[b] || 0) - (scores[a] || 0))
     return (
-      <div className="flex min-h-[100dvh] flex-col px-6 py-8">
-        <ExitButton onExit={onBack} />
-        <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
-          <h1 className="text-2xl font-bold tracking-tight">Placar</h1>
-          <ul className="mt-6 flex flex-col gap-2">
-            {ordenado.map((name) => (
-              <li
-                key={name}
-                className="flex items-center justify-between rounded-xl border border-border bg-surface px-4 py-3"
-              >
-                <span className="text-sm font-medium">{name}</span>
-                <span className="text-sm font-bold tabular-nums text-accent">
-                  {scores[name] || 0}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="mx-auto flex w-full max-w-sm flex-col gap-2 pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
-          <motion.button
-            whileTap={{ scale: 0.97 }}
-            onClick={proximoMimico}
-            className="w-full rounded-xl bg-accent px-6 py-4 text-base font-semibold text-black"
-          >
-            Continuar jogando
-          </motion.button>
-          <button onClick={onBack} className="w-full rounded-xl px-6 py-3 text-sm text-secondary">
-            Encerrar jogo
-          </button>
-        </div>
-      </div>
+      <Podio ranking={ordenado.map((nome) => ({ nome, pontos: scores[nome] || 0 }))} onExit={onBack}>
+        <motion.button
+          whileTap={{ scale: 0.97 }}
+          onClick={proximoMimico}
+          className="w-full rounded-xl bg-accent px-6 py-4 text-base font-semibold text-black"
+        >
+          Continuar jogando
+        </motion.button>
+        <SegurarBotao onConfirm={onBack} className="w-full rounded-xl px-6 py-3 text-sm text-secondary">
+          Segure para encerrar
+        </SegurarBotao>
+      </Podio>
     )
   }
 

@@ -193,7 +193,9 @@ export default function App() {
     )
   }
 
-  if (screen === 'home') return <Home modo={modo} onModo={setModo} onSelectGame={abrir} onAccount={abrirConta} onTv={() => window.location.assign(`${import.meta.env.BASE_URL}?tv`)} />
+  const abrirTv = () => window.location.assign(`${import.meta.env.BASE_URL}?tv`)
+
+  if (screen === 'home') return <Home modo={modo} onModo={setModo} onSelectGame={abrir} onAccount={abrirConta} onTv={abrirTv} />
   if (screen === 'conta') return <ContaTela onBack={voltarDaConta} onHistorico={abrirHistorico} />
   if (screen === 'historico') return <HistoricoTela onBack={voltarDoHistorico} />
 
@@ -212,6 +214,8 @@ export default function App() {
           minPlayers={selectedGame.minPlayers}
           maxPlayers={selectedGame.id === 'resistencia' ? 10 : undefined}
           onBack={goHome}
+          onAccount={abrirConta}
+          onTv={abrirTv}
           onStart={(names) => {
             setPlayers(names)
             setScreen('game')

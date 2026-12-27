@@ -276,7 +276,7 @@ function BtItem({ ativos, item, hud, tam }) {
 export function Ajustes({ modo, setModo, auto, setAuto, sens, setSens, direto, onFechar }) {
   const op = (ativo) => `flex-1 rounded-xl px-3 py-3 text-sm font-bold ${ativo ? 'bg-[#ffd23a] text-black' : 'bg-white/10 text-white'}`
   return (
-    <div data-livre className="fixed inset-0 z-50 flex items-center justify-center overflow-auto bg-black/75 p-4 text-white" style={{ position: 'absolute' }} onPointerDown={(e) => e.stopPropagation()}>
+    <div data-livre className="fixed inset-0 z-50 flex items-center justify-center overflow-auto bg-black/80 p-4 text-white" style={{ position: 'absolute' }} onPointerDown={(e) => e.stopPropagation()}>
       <div className="w-full max-w-md rounded-3xl bg-[#1a1e30] p-5">
         <div className="flex items-center justify-between"><h2 className="text-xl font-black">Controle</h2><button type="button" onClick={onFechar} aria-label="Fechar" className="rounded-full bg-white/10 p-2.5"><X className="h-5 w-5" /></button></div>
         <p className="mb-1.5 mt-3 text-sm text-white/65">Como você vira</p>

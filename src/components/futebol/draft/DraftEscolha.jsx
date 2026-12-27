@@ -118,7 +118,7 @@ export default function DraftEscolha({ salaId, userId, est, jogadores, agora, ti
               ))}
             </div>
           </div>
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[3px] border-accent bg-canvas text-3xl font-black text-accent shadow-[0_0_22px_rgba(245,158,11,.45)]">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[3px] border-accent bg-canvas text-3xl font-black text-accent shadow-[0_0_22px_rgba(201,250,48,.45)]">
             {est.letra === '*' ? '?' : est.letra}
           </div>
           <Cronometro restante={restante} total={Math.max(30, restante)} tam={64} />
@@ -204,7 +204,7 @@ export default function DraftEscolha({ salaId, userId, est, jogadores, agora, ti
                       onClick={() => tocarJogador(o)}
                       className="flex min-w-0 flex-1 items-center gap-3 text-left disabled:cursor-default"
                     >
-                      <Bolinha nome={o.nome} cor={bloqueado ? '#5a5a6a' : '#f59e0b'} tam={40} />
+                      <Bolinha nome={o.nome} cor={bloqueado ? '#5a5a6a' : '#C9FA30'} tam={40} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[15px] font-bold leading-tight"><NomeComLetra nome={temLetra(o.nome, est.letra) ? o.nome : o.nome_completo} letra={est.letra} /></span>
                         <span className="block truncate text-[11px] text-secondary">
@@ -238,14 +238,14 @@ export default function DraftEscolha({ salaId, userId, est, jogadores, agora, ti
 
       <AnimatePresence>
         {ficha && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center" onClick={() => setFicha(null)}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-4 sm:items-center" onClick={() => setFicha(null)}>
             <motion.div
               initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-sm rounded-3xl border border-border-strong bg-elevated p-5"
             >
               <div className="flex items-start gap-3">
-                <Bolinha nome={ficha.nome} cor="#f59e0b" tam={52} />
+                <Bolinha nome={ficha.nome} cor="#C9FA30" tam={52} />
                 <div className="min-w-0 flex-1">
                   <h2 className="truncate text-lg font-bold leading-tight">{ficha.nome_completo}</h2>
                   <p className="text-xs text-secondary">{posPrincipal(ficha.posicoes)} · {ficha.pais}</p>

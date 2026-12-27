@@ -191,7 +191,7 @@ export default function TvView({ codigo }) {
     <TvPalco emJogo={dados?.status === 'em_andamento'} onSair={() => window.location.assign(import.meta.env.BASE_URL)}>
     <div className="flex h-full min-h-0 w-full flex-col">
       <header className="flex items-center justify-between px-12 py-5">
-        <img src={LOGO} alt="rolê" className="h-14" />
+        <img src={LOGO} alt="rolê" className="h-20" />
         <div className="flex items-center gap-6 text-3xl text-secondary">
           {dados && <span className="font-semibold">{NOMES_JOGO[dados.jogo] ?? dados.jogo}</span>}
           <span className="rounded-2xl border border-border-strong px-5 py-2 tabular-nums text-accent">sala {codigo}</span>

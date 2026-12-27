@@ -100,7 +100,7 @@ export default function SalaLobby({ salaId, userId, capa, codigo, jogadores, sou
                 Aponte a câmera na TV (ou abra o link no navegador dela, ou espelhe a tela do celular). A TV só mostra o jogo, ninguém joga por ela.
               </p>
               <p className="break-all text-[11px] text-muted">{linkTv}</p>
-              <button onClick={compartilharTv} className="flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-black">
+              <button onClick={compartilharTv} className="flex min-h-[44px] items-center gap-2 rounded-xl border border-border-strong bg-surface px-5 py-2.5 text-sm font-bold text-primary">
                 <Copy className="h-4 w-4" /> {copiado ? 'Copiado!' : 'Copiar / enviar link'}
               </button>
             </div>

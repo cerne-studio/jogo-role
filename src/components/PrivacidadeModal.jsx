@@ -18,12 +18,15 @@ export default function PrivacidadeModal({ onClose }) {
   useEffect(() => {
     const dialogo = ref.current
     if (!dialogo.open) dialogo.showModal()
+    // foco no título: sem isso o foco cai no link do fim e o modal abre rolado
+    dialogo.querySelector('h2').focus()
+    dialogo.scrollTop = 0
     return () => dialogo.close()
   }, [])
 
   return (
-    <dialog ref={ref} onCancel={(e) => { e.preventDefault(); onClose() }} aria-labelledby="privacidade-titulo" className="m-auto w-[calc(100%-2.5rem)] max-w-md rounded-2xl border border-border-strong bg-surface p-5 text-left text-primary backdrop:bg-black/70">
-      <h2 id="privacidade-titulo" className="text-lg font-bold tracking-tight">Privacidade</h2>
+    <dialog ref={ref} onCancel={(e) => { e.preventDefault(); onClose() }} aria-labelledby="privacidade-titulo" className="m-auto w-[calc(100%-2.5rem)] max-w-md rounded-2xl border border-border-strong bg-surface p-5 text-left text-primary backdrop:bg-black/80">
+      <h2 id="privacidade-titulo" tabIndex={-1} className="outline-none text-lg font-bold tracking-tight">Privacidade</h2>
       <dl className="mt-4 space-y-3">
         {ITENS.map(([titulo, texto]) => (
           <div key={titulo}>

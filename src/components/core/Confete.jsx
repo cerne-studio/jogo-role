@@ -1,10 +1,11 @@
 import { useMemo } from 'react'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 
-const CORES = ['#f59e0b', '#fbbf24', '#f0f0f2', '#10b981', '#ef4444', '#8b5cf6']
+const CORES = ['#C9FA30', '#A740F5', '#FAF3DE', '#10b981', '#ef4444', '#8b5cf6']
 
 // Chuva de confete leve (só CSS/motion, sem imagem) pra comemorar uma vitória. Não bloqueia toque.
 export default function Confete({ quantidade = 28 }) {
+  const semMovimento = useReducedMotion()
   const pecas = useMemo(
     () =>
       Array.from({ length: quantidade }, (_, i) => ({
@@ -20,6 +21,7 @@ export default function Confete({ quantidade = 28 }) {
       })),
     [quantidade],
   )
+  if (semMovimento) return null
   return (
     <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden" aria-hidden>
       {pecas.map((p) => (

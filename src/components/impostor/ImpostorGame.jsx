@@ -7,6 +7,9 @@ import { sortearPalavra } from '../../data/wordBank.js'
 import { lerHistorico, salvarHistorico, sortearJusto, vibrar } from '../../lib/aleatorio.js'
 import { PERSONAGENS } from '../../assets/role/index.js'
 import { MODOS, maxImpostores, pontuar } from './regras.js'
+import SegurarBotao from '../core/SegurarBotao.jsx'
+import Podio from '../core/Podio.jsx'
+import Confete from '../core/Confete.jsx'
 
 const MODOS_TEXTO = { palpite: 'Com palpite', sem_palpite: 'Sem palpite', secreto: 'Secreto' }
 
@@ -226,12 +229,17 @@ export default function ImpostorGame({ players, onBack }) {
     return (
       <div className="flex min-h-[100dvh] flex-col px-6 py-8">
         <ExitButton onExit={onBack} />
-        <div className="mx-auto w-full max-w-sm flex-1 text-center lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
-          <h1 className={`mt-8 text-3xl font-bold ${resultado.vencedor === 'grupo' ? 'text-success' : 'text-danger'}`}>{resultado.vencedor === 'grupo' ? 'O grupo venceu!' : 'Os impostores venceram!'}</h1>
+        <Confete quantidade={40} />
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-8 text-center lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
+          <motion.div initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 20 }}>
+            <h1 className={`font-display text-5xl font-extrabold leading-tight ${resultado.vencedor === 'grupo' ? 'text-success' : 'text-danger'}`}>{resultado.vencedor === 'grupo' ? 'O grupo venceu!' : 'Os impostores venceram!'}</h1>
+          </motion.div>
           <p className="mt-4 text-sm text-secondary">{acusados.length ? `Pegos: ${acusados.join(', ')}.` : 'Ninguém foi pego.'}</p>
-          <p className="mt-6 text-xs uppercase text-muted">A palavra era</p>
-          <h2 className="text-3xl font-bold">{palavra.base}</h2>
-          <p className="mt-3 text-sm text-secondary">{impostores.length > 1 ? 'Os impostores eram' : 'O impostor era'}: {impostores.join(', ')}</p>
+          <div className="mt-8 rounded-2xl border border-border-strong bg-surface p-5">
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted">A palavra era</p>
+            <h2 className="mt-1 break-words font-display text-4xl font-extrabold">{palavra.base}</h2>
+            <p className="mt-3 text-sm text-secondary">{impostores.length > 1 ? 'Os impostores eram' : 'O impostor era'}: <strong className="text-primary">{impostores.join(', ')}</strong></p>
+          </div>
         </div>
         <div className="mx-auto w-full max-w-sm lg:max-w-xl xl:max-w-2xl"><Botao onClick={() => setPhase('placar')}>Ver placar</Botao></div>
       </div>
@@ -240,10 +248,9 @@ export default function ImpostorGame({ players, onBack }) {
 
   const ranking = [...players].sort((a, b) => (scores[b] ?? 0) - (scores[a] ?? 0))
   return (
-    <div className="flex min-h-[100dvh] flex-col px-6 py-8">
-      <ExitButton onExit={onBack} />
-      <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]"><h1 className="text-2xl font-bold">Placar</h1><ul className="mt-6 space-y-2">{ranking.map((p) => <li key={p} className="flex justify-between rounded-xl border border-border px-4 py-3"><span>{p}</span><b className="text-accent">{scores[p] ?? 0}</b></li>)}</ul></div>
-      <div className="mx-auto flex w-full max-w-sm flex-col gap-2 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]"><Botao onClick={() => setPhase('config')}>Nova rodada</Botao><button onClick={onBack} className="py-3 text-sm text-secondary">Encerrar jogo</button></div>
-    </div>
+    <Podio ranking={ranking.map((nome) => ({ nome, pontos: scores[nome] ?? 0 }))} onExit={onBack}>
+      <Botao onClick={() => setPhase('config')}>Nova rodada</Botao>
+      <SegurarBotao onConfirm={onBack} className="py-3 text-sm text-secondary">Segure para encerrar</SegurarBotao>
+    </Podio>
   )
 }

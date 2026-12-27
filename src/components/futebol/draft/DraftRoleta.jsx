@@ -53,9 +53,9 @@ export default function DraftRoleta({ letra, ate, agora, rodada, total }) {
       </p>
 
       <div className="relative mt-8 h-[290px] w-[290px]">
-        <div className="absolute left-1/2 top-[-6px] z-10 h-0 w-0 -translate-x-1/2 border-x-[11px] border-t-[18px] border-x-transparent border-t-accent drop-shadow-[0_0_8px_rgba(245,158,11,.9)]" />
+        <div className="absolute left-1/2 top-[-6px] z-10 h-0 w-0 -translate-x-1/2 border-x-[11px] border-t-[18px] border-x-transparent border-t-accent drop-shadow-[0_0_8px_rgba(201,250,48,.9)]" />
         <div
-          className="absolute inset-0 rounded-full border-2 border-accent/60 bg-surface shadow-[0_0_60px_-10px_rgba(245,158,11,.55)]"
+          className="absolute inset-0 rounded-full border-2 border-accent/60 bg-surface shadow-[0_0_60px_-10px_rgba(201,250,48,.55)]"
           style={{ transform: `rotate(${-indiceAbs * PASSO}deg)`, transition: parou ? 'transform .25s ease-out' : 'transform 90ms linear' }}
         >
           {[...ALFABETO].map((l, i) => (
@@ -68,7 +68,7 @@ export default function DraftRoleta({ letra, ate, agora, rodada, total }) {
             </span>
           ))}
         </div>
-        <div className="absolute inset-[72px] flex items-center justify-center rounded-full border-2 border-accent bg-canvas shadow-[inset_0_0_30px_rgba(245,158,11,.25)]">
+        <div className="absolute inset-[72px] flex items-center justify-center rounded-full border-2 border-accent bg-canvas shadow-[inset_0_0_30px_rgba(201,250,48,.25)]">
           <span className={`text-[92px] font-black leading-none text-accent ${parou ? 'animate-[popLetra_.35s_ease-out]' : ''}`}>{mostrada}</span>
         </div>
       </div>

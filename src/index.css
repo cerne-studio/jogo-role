@@ -1,19 +1,22 @@
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #0a0a0b;
-  --bg-surface: #1b1d22;
-  --bg-elevated: #24262d;
+  --bg-canvas: #0A0A0D;
+  --bg-surface: #181322;
+  --bg-elevated: #211629;
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.15);
-  --text-primary: #f4f2ed;
-  --text-secondary: #8b8b9a;
-  --text-muted: #5a5a6a;
-  --accent: #ffba38;
-  --accent-glow: rgba(255, 186, 56, 0.22);
+  --text-primary: #FAF3DE;
+  --text-secondary: #B3A9BD;
+  --text-muted: #85798F;
+  --lime: #C9FA30;
+  --purple: #A740F5;
+  --accent: #C9FA30;
+  --accent-glow: rgba(201, 250, 48, .22);
   --color-success: #10b981;
   --color-danger: #ef4444;
   --color-traitor: #ef4444;
@@ -67,7 +70,7 @@ body {
 }
 
 ::selection {
-  background: rgba(245, 158, 11, 0.35);
+  background: rgba(167, 64, 245, .45);
 }
 
 /* Nitro Rumble: avisos grandes sobre a corrida */
@@ -87,3 +90,11 @@ body {
   .tela-foco { zoom: 1.4; }
   .tela-foco-alta { zoom: 1.25; }
 }
+
+/* quebra de linha equilibrada */
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* resposta ao toque (filter pra não brigar com o transform do motion) */
+button, a { transition: filter 0.1s ease; }
+button:not(:disabled):active, a:active { filter: brightness(0.82); }

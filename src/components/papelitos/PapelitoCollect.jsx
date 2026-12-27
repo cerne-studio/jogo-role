@@ -105,7 +105,7 @@ export default function PapelitoCollect({ playerName, index, total, quantidade, 
                   whileTap={{ scale: 0.95 }}
                   type="submit"
                   disabled={palavras.length >= quantidade}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-black disabled:opacity-30"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-strong bg-surface text-accent disabled:opacity-30"
                 >
                   <Plus className="h-5 w-5" />
                 </motion.button>

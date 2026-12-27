@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import { HelpCircle, Target } from 'lucide-react'
+import { HelpCircle } from 'lucide-react'
 import ExitButton from '../core/ExitButton.jsx'
 import GuessInput from './GuessInput.jsx'
 import { formatNumero, sortearPergunta } from '../../data/palpiteBank.js'
+import SegurarBotao from '../core/SegurarBotao.jsx'
+import Podio from '../core/Podio.jsx'
 
 export default function PalpiteGame({ players, onBack }) {
   const [usedPerguntas, setUsedPerguntas] = useState([])
@@ -185,42 +187,18 @@ export default function PalpiteGame({ players, onBack }) {
   if (phase === 'placar') {
     const ordenado = [...players].sort((a, b) => (scores[b] || 0) - (scores[a] || 0))
     return (
-      <div className="flex min-h-[100dvh] flex-col px-6 py-8">
-        <ExitButton onExit={onBack} />
-        <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
-          <div className="flex flex-col items-center text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-glow">
-              <Target className="h-6 w-6 text-accent" />
-            </div>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight">Placar</h1>
-          </div>
-          <ul className="mt-6 flex flex-col gap-2">
-            {ordenado.map((name) => (
-              <li
-                key={name}
-                className="flex items-center justify-between rounded-xl border border-border bg-surface px-4 py-3"
-              >
-                <span className="text-sm font-medium">{name}</span>
-                <span className="text-sm font-bold tabular-nums text-accent">
-                  {scores[name] || 0}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="mx-auto flex w-full max-w-sm flex-col gap-2 pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
-          <motion.button
-            whileTap={{ scale: 0.97 }}
-            onClick={proximaPergunta}
-            className="w-full rounded-xl bg-accent px-6 py-4 text-base font-semibold text-black"
-          >
-            Próxima pergunta
-          </motion.button>
-          <button onClick={onBack} className="w-full rounded-xl px-6 py-3 text-sm text-secondary">
-            Encerrar jogo
-          </button>
-        </div>
-      </div>
+      <Podio ranking={ordenado.map((nome) => ({ nome, pontos: scores[nome] || 0 }))} onExit={onBack}>
+        <motion.button
+          whileTap={{ scale: 0.97 }}
+          onClick={proximaPergunta}
+          className="w-full rounded-xl bg-accent px-6 py-4 text-base font-semibold text-black"
+        >
+          Próxima pergunta
+        </motion.button>
+        <SegurarBotao onConfirm={onBack} className="w-full rounded-xl px-6 py-3 text-sm text-secondary">
+          Segure para encerrar
+        </SegurarBotao>
+      </Podio>
     )
   }
 

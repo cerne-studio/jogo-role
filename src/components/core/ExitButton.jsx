@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { X } from 'lucide-react'
+import SegurarBotao from './SegurarBotao.jsx'
 
 /**
  * Botão de saída fixo, presente em qualquer fase de qualquer jogo.
@@ -26,7 +27,7 @@ export default function ExitButton({ onExit, mensagem = 'O progresso dessa parti
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-6"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-6"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
@@ -40,13 +41,9 @@ export default function ExitButton({ onExit, mensagem = 'O progresso dessa parti
                 {mensagem}
               </p>
               <div className="mt-6 flex flex-col gap-2">
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
-                  onClick={onExit}
-                  className="w-full rounded-xl bg-danger px-6 py-3 text-sm font-semibold text-white"
-                >
-                  Sair
-                </motion.button>
+                <SegurarBotao onConfirm={onExit} className="w-full rounded-xl bg-danger px-6 py-3 text-sm font-semibold text-white">
+                  Segure para sair
+                </SegurarBotao>
                 <button
                   onClick={() => setConfirming(false)}
                   className="w-full rounded-xl px-6 py-3 text-sm text-secondary"

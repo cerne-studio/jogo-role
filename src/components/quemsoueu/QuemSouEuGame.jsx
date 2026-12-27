@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, EyeOff, Lock } from 'lucide-react'
+import { EyeOff, Lock } from 'lucide-react'
 import ExitButton from '../core/ExitButton.jsx'
 import { sortearPersonagens } from '../../data/personagensBank.js'
+import SegurarBotao from '../core/SegurarBotao.jsx'
+import Podio from '../core/Podio.jsx'
+import Confete from '../core/Confete.jsx'
 
 export default function QuemSouEuGame({ players, onBack }) {
   const [personagens, setPersonagens] = useState(() => sortearPersonagens(players.length))
@@ -80,7 +83,7 @@ export default function QuemSouEuGame({ players, onBack }) {
               transition={{ type: 'spring', stiffness: 300, damping: 26 }}
         className="w-full max-w-sm text-center lg:max-w-xl xl:max-w-2xl tela-foco"
             >
-              <div className="rounded-2xl border border-border-strong bg-elevated px-8 py-12 shadow-[0_20px_60px_-20px_rgba(245,158,11,0.2)]">
+              <div className="rounded-2xl border border-border-strong bg-elevated px-8 py-12 shadow-[0_20px_60px_-20px_rgba(167,64,245,0.25)]">
                 <p className="text-xs font-medium uppercase tracking-widest text-danger">
                   Não mostrem pra {jogadorAtual}
                 </p>
@@ -161,11 +164,12 @@ export default function QuemSouEuGame({ players, onBack }) {
       <div className="flex min-h-[100dvh] flex-col items-center justify-center px-6 py-10 text-center">
         <ExitButton onExit={onBack} />
         <div className="w-full max-w-sm lg:max-w-xl xl:max-w-2xl tela-foco">
-          <h1 className={`text-2xl font-bold tracking-tight ${ultimoResultado ? 'text-success' : 'text-danger'}`}>
+          {ultimoResultado && <Confete />}
+          <h1 className={`font-display text-5xl font-extrabold leading-tight ${ultimoResultado ? 'text-success' : 'text-danger'}`}>
             {ultimoResultado ? 'Acertou!' : 'Não era dessa vez'}
           </h1>
           <p className="mt-2 text-sm text-secondary">
-            {jogadorAtual} era <span className="font-semibold text-primary">{personagemAtual}</span>
+            {jogadorAtual} era <span className="mt-2 block break-words font-display text-3xl font-extrabold text-primary">{personagemAtual}</span>
           </p>
           <div className="mt-8 flex flex-col gap-2">
             <motion.button
@@ -187,40 +191,18 @@ export default function QuemSouEuGame({ players, onBack }) {
   if (phase === 'placar') {
     const ordenado = [...players].sort((a, b) => (scores[b] || 0) - (scores[a] || 0))
     return (
-      <div className="flex min-h-[100dvh] flex-col px-6 py-8">
-        <ExitButton onExit={onBack} />
-        <div className="mx-auto w-full max-w-sm flex-1 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
-          <button onClick={onBack} className="flex items-center gap-1 text-sm text-secondary">
-            <ArrowLeft className="h-4 w-4" /> Sair
-          </button>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight">Placar</h1>
-          <ul className="mt-6 flex flex-col gap-2">
-            {ordenado.map((name) => (
-              <li
-                key={name}
-                className="flex items-center justify-between rounded-xl border border-border bg-surface px-4 py-3"
-              >
-                <span className="text-sm font-medium">{name}</span>
-                <span className="text-sm font-bold tabular-nums text-accent">
-                  {scores[name] || 0}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="mx-auto flex w-full max-w-sm flex-col gap-2 pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)]">
-          <motion.button
-            whileTap={{ scale: 0.97 }}
-            onClick={proximoJogador}
-            className="w-full rounded-xl bg-accent px-6 py-4 text-base font-semibold text-black"
-          >
-            Continuar jogando
-          </motion.button>
-          <button onClick={onBack} className="w-full rounded-xl px-6 py-3 text-sm text-secondary">
-            Encerrar jogo
-          </button>
-        </div>
-      </div>
+      <Podio ranking={ordenado.map((nome) => ({ nome, pontos: scores[nome] || 0 }))} onExit={onBack}>
+        <motion.button
+          whileTap={{ scale: 0.97 }}
+          onClick={proximoJogador}
+          className="w-full rounded-xl bg-accent px-6 py-4 text-base font-semibold text-black"
+        >
+          Continuar jogando
+        </motion.button>
+        <SegurarBotao onConfirm={onBack} className="w-full rounded-xl px-6 py-3 text-sm text-secondary">
+          Segure para encerrar
+        </SegurarBotao>
+      </Podio>
     )
   }
 

@@ -82,7 +82,7 @@ export default function PassDevice({ playerName, index, total, children, onDone,
             exit={{ opacity: 0, y: -8, transition: { duration: 0.12 } }}
             className="w-full max-w-sm text-center lg:max-w-xl xl:max-w-2xl tela-foco"
           >
-            <div className="rounded-2xl border border-border-strong bg-elevated px-8 py-12 shadow-[0_20px_60px_-20px_rgba(245,158,11,0.2)] lg:py-20">
+            <div className="rounded-2xl border border-border-strong bg-elevated px-8 py-12 shadow-[0_20px_60px_-20px_rgba(167,64,245,0.2)] lg:py-20">
               {children}
             </div>
             <motion.button

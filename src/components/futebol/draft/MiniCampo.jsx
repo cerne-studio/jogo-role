@@ -59,7 +59,7 @@ export default function MiniCampo({ formacao, picks = [], destaque = null, compa
               <span
                 className={`flex items-center justify-center rounded-full border-2 border-dashed text-[10px] font-extrabold ${
                   ativo || filtrado
-                    ? 'border-accent bg-accent/30 text-accent shadow-[0_0_14px_rgba(245,158,11,.7)]'
+                    ? 'border-accent bg-accent/30 text-accent shadow-[0_0_14px_rgba(201,250,48,.7)]'
                     : compat
                       ? 'animate-pulse border-accent/80 bg-black/30 text-accent'
                       : 'border-white/30 bg-black/30 text-white/60'

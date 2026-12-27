@@ -46,7 +46,7 @@ function TrilhaMissoes({ resultados, atual, composicao }) {
                   : r === 'falha'
                     ? 'border-danger bg-danger/20 text-danger'
                     : ehAtual
-                      ? 'border-accent bg-accent-glow text-accent shadow-[0_0_16px_rgba(245,158,11,.45)]'
+                      ? 'border-accent bg-accent-glow text-accent shadow-[0_0_16px_rgba(201,250,48,.45)]'
                       : 'border-border-strong text-muted'
               }`}
             >

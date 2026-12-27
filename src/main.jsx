@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import { MotionConfig } from 'motion/react'
 import App from './App.jsx'
 
 const PartyEntrada = lazy(() => import('./components/party/PartyEntrada.jsx'))
@@ -20,7 +21,9 @@ function RotaParty() {
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Suspense fallback={<main className="min-h-[100dvh] bg-[#101014] p-6 text-white">Abrindo…</main>}>
-      <RotaParty />
+      <MotionConfig reducedMotion="user">
+        <RotaParty />
+      </MotionConfig>
     </Suspense>
   </StrictMode>,
 )
