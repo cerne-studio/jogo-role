@@ -1,30 +1,47 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Lock, Pencil } from 'lucide-react'
+import { GRUPOS, TODOS, lerSalvo, salvarAvatar } from '../../lib/avatares.js'
+import { definirAvatar, migracaoHistoricoAusente } from '../../lib/conta.js'
 
 const imagens = import.meta.glob('../../assets/avatares/*.webp', { eager: true, import: 'default' })
-const img = (id) => imagens[`../../assets/avatares/${id}.webp`]
+export const img = (id) => imagens[`../../assets/avatares/${id}.webp`]
 
-const GRUPOS = [
-  { nome: 'Iniciais', cor: '#C9FA30', itens: [['gamer', 'Gamer', 0], ['black', 'Black power', 0], ['mecha', 'Mecha rosa', 0], ['bone', 'Boné', 0]] },
-  { nome: 'Raros', cor: '#2FC6F6', itens: [['espiao', 'Espião', 15], ['ovelha', 'Ovelha', 25], ['mimico', 'Mímico', 40], ['astronauta', 'Astronauta', 60]] },
-  { nome: 'Épicos', cor: '#A740F5', itens: [['ninja', 'Ninja', 80], ['bruxa', 'Bruxa', 100], ['robo', 'Robô', 150], ['raposa', 'Raposa', 200]] },
-  { nome: 'Lendários', cor: '#FFC531', itens: [['dragao', 'Dragão', 250], ['rainha', 'Rainha', 350], ['fenix', 'Fênix', 500], ['lenda', 'Lenda do Rolê', 750]] },
-]
-const TODOS = GRUPOS.flatMap(({ cor, itens }) => itens.map(([id, nome, pts]) => ({ id, nome, pts, cor })))
-
-const CHAVE = 'role:avatar'
-const lerSalvo = () => { try { return localStorage.getItem(CHAVE) } catch { return null } }
-
-// pontos undefined = ranking ainda não carregou: mostra o salvo, sem destravar nada novo
-export function useAvatar(pontos) {
-  const [salvo, setSalvo] = useState(lerSalvo)
-  const escolhido = TODOS.find((a) => a.id === salvo)
+// pontos undefined = ranking ainda não carregou: mostra o salvo, sem destravar nada novo.
+// servidor = avatar gravado na conta (o que aparece no ranking); vale mais que o do aparelho.
+export function useAvatar(pontos, servidor, userId) {
+  const [local, setLocal] = useState(() => lerSalvo(userId))
+  const [escolha, setEscolha] = useState(null)
+  const [erro, setErro] = useState('')
+  const fila = useRef(Promise.resolve())
+  const ultima = useRef(null)
+  const confirmada = useRef(null)
+  useEffect(() => {
+    const salvo = lerSalvo(userId)
+    setLocal(salvo)
+    setEscolha(null)
+    confirmada.current = TODOS.find((avatar) => avatar.id === servidor)?.id ?? salvo ?? TODOS[0].id
+  }, [servidor, userId])
+  const id = escolha ?? servidor ?? local
+  const escolhido = TODOS.find((a) => a.id === id)
   const avatar = escolhido && (pontos === undefined || escolhido.pts <= pontos) ? escolhido : TODOS[0]
-  const escolher = (id) => {
-    setSalvo(id)
-    try { localStorage.setItem(CHAVE, id) } catch { /* sem armazenamento: vale até sair da tela */ }
+  if (!confirmada.current) confirmada.current = avatar.id
+  const guardar = (valor) => salvarAvatar(userId, valor)
+  const escolher = (novo) => {
+    ultima.current = novo
+    setErro('')
+    setEscolha(novo)
+    guardar(novo)
+    fila.current = fila.current.then(() => definirAvatar(novo, pontos, userId)).then(() => {
+      confirmada.current = novo
+    }).catch((e) => {
+      // banco sem a função: a escolha fica só no aparelho
+      if (ultima.current !== novo || migracaoHistoricoAusente(e)) return
+      setEscolha(confirmada.current)
+      guardar(confirmada.current)
+      setErro('Não deu para salvar o avatar no ranking.')
+    })
   }
-  return [avatar, escolher]
+  return [avatar, escolher, erro]
 }
 
 export function BotaoAvatar({ avatar, aberto, onClick }) {
@@ -36,7 +53,7 @@ export function BotaoAvatar({ avatar, aberto, onClick }) {
   )
 }
 
-export function GradeAvatares({ atual, pontos, onEscolher }) {
+export function GradeAvatares({ atual, pontos, erro, onEscolher }) {
   const liberado = (a) => a.pts <= (pontos ?? 0)
   const total = TODOS.filter(liberado).length
   const proximo = TODOS.find((a) => !liberado(a))
@@ -50,6 +67,7 @@ export function GradeAvatares({ atual, pontos, onEscolher }) {
             ? `${total} de ${TODOS.length} liberados. Faltam ${proximo.pts - pontos} pts para ${proximo.nome}.`
             : 'Todos os avatares liberados.'}
       </p>
+      {erro && <p className="mt-2 text-sm text-danger" role="alert">{erro}</p>}
       {GRUPOS.map((grupo) => (
         <fieldset key={grupo.nome} className="mt-4">
           <legend className="font-display text-lg font-extrabold uppercase" style={{ color: grupo.cor }}>{grupo.nome}</legend>

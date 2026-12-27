@@ -3,7 +3,7 @@ import { ArrowLeft, LogOut, Trash2, Trophy, Gamepad2, Star, ChevronRight } from 
 import {
   confirmarEmailCriacao, confirmarRecuperacao, concluirRecuperacao, definirSenha, entrarConta,
   estadoCriacaoPendente, excluirConta, iniciarCriacaoConta, iniciarRecuperacao, mensagemErroConta,
-  limparPendenciasConta, migracaoHistoricoAusente, recuperacaoPendente, reenviarCodigoCriacao, sairDaConta, carregarRanking,
+  limparPendenciasConta, migracaoHistoricoAusente, recuperacaoPendente, reenviarCodigoCriacao, sairDaConta, carregarRankingComAvatar,
 } from '../../lib/conta.js'
 import { LOGO } from '../../assets/role/index.js'
 import { temSupabase, usuarioAtual } from '../../lib/supabase.js'
@@ -40,10 +40,12 @@ function mascararEmail(email) {
 function Perfil({ email }) {
   // undefined = carregando ou falhou (sem números); null = sem partidas no ranking
   const [eu, setEu] = useState()
+  const [userId, setUserId] = useState(null)
 
   useEffect(() => {
     let ativo = true
-    carregarRanking()
+    usuarioAtual().then((user) => { if (ativo) setUserId(user?.id ?? null) })
+    carregarRankingComAvatar()
       .then((linhas) => { if (ativo) setEu((linhas ?? []).find((linha) => linha.eu) ?? null) })
       .catch(() => {})
     return () => { ativo = false }
@@ -51,7 +53,7 @@ function Perfil({ email }) {
 
   const nome = eu?.nome || email.split('@')[0]
   const pontos = eu === undefined ? undefined : eu?.pontos ?? 0
-  const [avatar, escolherAvatar] = useAvatar(pontos)
+  const [avatar, escolherAvatar, erroAvatar] = useAvatar(pontos, eu?.avatar, userId)
   const [trocando, setTrocando] = useState(false)
   const numeros = [
     { Icone: Gamepad2, valor: eu?.partidas ?? 0, rotulo: 'Partidas', cor: 'text-lime' },
@@ -67,7 +69,7 @@ function Perfil({ email }) {
       <div className="flex items-center gap-4">
         <BotaoAvatar avatar={avatar} aberto={trocando} onClick={() => setTrocando((v) => !v)} />
         <div className="min-w-0">
-          <p className="truncate font-display text-3xl font-extrabold leading-tight text-primary">{nome}</p>
+          <p className="break-words font-display text-3xl font-extrabold leading-tight text-primary">{nome}</p>
           <p className="truncate text-sm text-secondary">{mascararEmail(email)}</p>
         </div>
       </div>
@@ -82,7 +84,7 @@ function Perfil({ email }) {
           ))}
         </dl>
       )}
-      {trocando && <GradeAvatares atual={avatar.id} pontos={pontos} onEscolher={escolherAvatar} />}
+      {trocando && <GradeAvatares atual={avatar.id} pontos={pontos} erro={erroAvatar} onEscolher={escolherAvatar} />}
     </section>
   )
 }

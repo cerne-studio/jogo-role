@@ -1,4 +1,6 @@
 import { ensureAnonSession, limparSessaoPendente, supabase, temSupabase, usuarioAtual } from './supabase.js'
+import { TODOS, lerSalvo, limparAvatarLegado, limparAvatarSalvo } from './avatares.js'
+import { lerTudo } from './jogosHistorico.js'
 
 const CHAVE_CRIAR = 'jogo-role:conta:criar'
 const CHAVE_RECUPERAR = 'jogo-role:conta:recuperar'
@@ -100,8 +102,10 @@ export async function estadoCriacaoPendente() {
 
 export async function entrarConta(email, senha) {
   exigirSupabase()
+  const anterior = await usuarioAtual()
   const { data, error } = await supabase.auth.signInWithPassword({ email: emailLimpo(email), password: senha })
   if (error) throw error
+  if (anterior?.id !== data.user?.id) limparAvatarLegado()
   limparPendenciasConta()
   return data.user
 }
@@ -132,6 +136,7 @@ export async function concluirRecuperacao(senha) {
 
 export async function sairDaConta() {
   if (!supabase) {
+    limparAvatarLegado()
     limparSessaoPendente()
     limparPendenciasConta()
     return
@@ -140,6 +145,7 @@ export async function sairDaConta() {
   try {
     ({ error } = await supabase.auth.signOut({ scope: 'local' }))
   } finally {
+    limparAvatarLegado()
     limparSessaoPendente()
     limparPendenciasConta()
   }
@@ -155,7 +161,23 @@ export async function carregarHistorico(pagina) {
     .order('terminou_em', { ascending: false })
     .range(inicio, inicio + 19)
   if (error) throw error
-  return { partidas: data ?? [], total: count ?? 0 }
+  if (count == null) throw new Error('Contagem exata do histórico indisponível')
+  return { partidas: data ?? [], total: count }
+}
+
+export async function carregarResumoPorJogo() {
+  exigirSupabase()
+  return lerTudo(async (de, ate) => {
+    const { data, error, count } = await supabase
+      .from('historico_partidas')
+      .select('jogo, resultado', { count: 'exact' })
+      .order('terminou_em', { ascending: true })
+      .order('id', { ascending: true })
+      .range(de, ate)
+    if (error) throw error
+    if (count == null) throw new Error('Contagem exata do histórico indisponível')
+    return { linhas: data ?? [], total: count }
+  })
 }
 
 export async function carregarEstatisticas() {
@@ -174,13 +196,42 @@ export async function carregarRanking() {
 
 export async function excluirConta() {
   exigirSupabase()
+  const user = await usuarioAtual()
   const { error } = await supabase.rpc('excluir_minha_conta')
   if (error) throw error
+  limparAvatarSalvo(user?.id)
   limparPendenciasConta()
   try {
     await sairDaConta()
   } catch {
     // A conta já foi apagada; uma falha local ao limpar a sessão não muda isso.
+  }
+}
+
+export async function definirAvatar(id, pontos, userId) {
+  exigirSupabase()
+  const avatar = TODOS.find((item) => item.id === id)
+  if (!avatar || (pontos != null && avatar.pts > pontos)) throw new Error('Avatar indisponível')
+  const atual = await usuarioAtual()
+  if (!userId || atual?.id !== userId) throw new Error('A conta mudou antes de salvar o avatar')
+  const { error } = await supabase.rpc('definir_avatar', { p_avatar: id })
+  if (error) throw error
+}
+
+// Quem escolheu avatar antes de o ranking guardá-lo: manda a escolha deste aparelho uma vez.
+export async function carregarRankingComAvatar() {
+  const linhas = await carregarRanking()
+  const eu = linhas.find((linha) => linha.eu)
+  const user = await usuarioAtual()
+  const local = lerSalvo(user?.id)
+  if (!eu || eu.avatar || !local) return linhas
+  const avatar = TODOS.find((item) => item.id === local)
+  if (!avatar || avatar.pts > eu.pontos) return linhas
+  try {
+    await definirAvatar(local, eu.pontos, user.id)
+    return await carregarRanking()
+  } catch {
+    return linhas
   }
 }
 
