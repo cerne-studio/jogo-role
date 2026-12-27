@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, LogOut, History, Trash2 } from 'lucide-react'
+import { ArrowLeft, LogOut, Trash2, Trophy, Gamepad2, Star, ChevronRight } from 'lucide-react'
 import {
   confirmarEmailCriacao, confirmarRecuperacao, concluirRecuperacao, definirSenha, entrarConta,
   estadoCriacaoPendente, excluirConta, iniciarCriacaoConta, iniciarRecuperacao, mensagemErroConta,
-  limparPendenciasConta, migracaoHistoricoAusente, recuperacaoPendente, reenviarCodigoCriacao, sairDaConta,
+  limparPendenciasConta, migracaoHistoricoAusente, recuperacaoPendente, reenviarCodigoCriacao, sairDaConta, carregarRanking,
 } from '../../lib/conta.js'
+import { LOGO } from '../../assets/role/index.js'
 import { temSupabase, usuarioAtual } from '../../lib/supabase.js'
 import PrivacidadeModal from '../PrivacidadeModal.jsx'
+import { BotaoAvatar, GradeAvatares, useAvatar } from './Avatares.jsx'
 
 const CAMPO = 'mt-1 w-full rounded-xl border border-border bg-surface px-4 py-3 text-base outline-none focus:border-accent'
 const BOTAO = 'w-full rounded-xl bg-accent px-5 py-3.5 text-base font-semibold text-black disabled:opacity-30'
@@ -30,6 +32,61 @@ function Campo({ id, label, erro, inputRef, ...props }) {
   )
 }
 
+function mascararEmail(email) {
+  const [usuario, dominio] = email.split('@')
+  return dominio ? `${usuario.slice(0, 6)}•••@${dominio}` : email
+}
+
+function Perfil({ email }) {
+  // undefined = carregando ou falhou (sem números); null = sem partidas no ranking
+  const [eu, setEu] = useState()
+
+  useEffect(() => {
+    let ativo = true
+    carregarRanking()
+      .then((linhas) => { if (ativo) setEu((linhas ?? []).find((linha) => linha.eu) ?? null) })
+      .catch(() => {})
+    return () => { ativo = false }
+  }, [])
+
+  const nome = eu?.nome || email.split('@')[0]
+  const pontos = eu === undefined ? undefined : eu?.pontos ?? 0
+  const [avatar, escolherAvatar] = useAvatar(pontos)
+  const [trocando, setTrocando] = useState(false)
+  const numeros = [
+    { Icone: Gamepad2, valor: eu?.partidas ?? 0, rotulo: 'Partidas', cor: 'text-lime' },
+    { Icone: Trophy, valor: eu?.vitorias ?? 0, rotulo: 'Vitórias', cor: 'text-lime' },
+    { Icone: Star, valor: eu?.pontos ?? 0, rotulo: 'Pts', cor: 'text-lime' },
+  ]
+
+  return (
+    <section
+      className="overflow-hidden rounded-3xl border border-purple p-5 lg:col-span-2"
+      style={{ background: 'linear-gradient(135deg, transparent 40%, rgba(167,64,245,.28) 40% 62%, transparent 62%), linear-gradient(25deg, rgba(167,64,245,.35) 30%, transparent 30%), linear-gradient(160deg, #2a1250, #140a26)' }}
+    >
+      <div className="flex items-center gap-4">
+        <BotaoAvatar avatar={avatar} aberto={trocando} onClick={() => setTrocando((v) => !v)} />
+        <div className="min-w-0">
+          <p className="truncate font-display text-3xl font-extrabold leading-tight text-primary">{nome}</p>
+          <p className="truncate text-sm text-secondary">{mascararEmail(email)}</p>
+        </div>
+      </div>
+      {eu !== undefined && (
+        <dl className="mt-5 grid grid-cols-3 divide-x divide-white/15 border-t border-white/15 pt-4">
+          {numeros.map(({ Icone, valor, rotulo, cor }) => (
+            <div key={rotulo} className="grid grid-cols-[auto_auto] items-center justify-center gap-x-2 px-1">
+              <Icone size={22} className={`row-span-2 ${cor}`} aria-hidden="true" />
+              <dd className="font-display text-2xl font-extrabold leading-none text-primary">{valor}</dd>
+              <dt className="mt-1 text-xs text-secondary">{rotulo}</dt>
+            </div>
+          ))}
+        </dl>
+      )}
+      {trocando && <GradeAvatares atual={avatar.id} pontos={pontos} onEscolher={escolherAvatar} />}
+    </section>
+  )
+}
+
 export default function ContaTela({ onBack, onHistorico }) {
   const [fase, setFase] = useState('carregando')
   const [email, setEmail] = useState('')
@@ -41,6 +98,7 @@ export default function ContaTela({ onBack, onHistorico }) {
   const [aviso, setAviso] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [privacidade, setPrivacidade] = useState(false)
+  const [mostrarExcluir, setMostrarExcluir] = useState(false)
   const primeiroCampo = useRef(null)
 
   useEffect(() => {
@@ -107,7 +165,15 @@ export default function ContaTela({ onBack, onHistorico }) {
   return (
     <main className="min-h-[100dvh] px-5 py-8">
       <div className="mx-auto w-full max-w-md lg:max-w-xl">
-        <Cabecalho onBack={onBack} titulo={fase === 'conta' ? 'Minha conta' : 'Conta'} />
+        {fase === 'conta' ? (
+          <div>
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center">
+              <button onClick={onBack} className="flex items-center gap-1 justify-self-start py-2 text-sm text-secondary"><ArrowLeft className="h-4 w-4" /> Voltar</button>
+              <img src={LOGO} alt="Jogo do Rolê" className="h-16 w-auto" />
+            </div>
+            <h1 className="mt-5 font-display text-3xl font-extrabold text-primary">Minha conta</h1>
+          </div>
+        ) : <Cabecalho onBack={onBack} titulo="Conta" />}
 
         {fase === 'carregando' && <p className="mt-6 text-sm text-secondary">Carregando...</p>}
         {fase === 'indisponivel' && <p className="mt-6 rounded-xl border border-border bg-surface p-4 text-sm text-secondary">A conta não está disponível neste momento.</p>}
@@ -187,19 +253,26 @@ export default function ContaTela({ onBack, onHistorico }) {
         )}
 
         {fase === 'conta' && (
-          <div className="mt-7 lg:grid lg:grid-cols-2 lg:gap-6">
-            <p className="text-sm text-secondary lg:col-span-2">{email}</p>
-            <button onClick={onHistorico} className="mt-6 flex w-full items-center gap-3 rounded-xl border border-border bg-surface px-4 py-4 text-left text-sm font-medium lg:col-start-1"><History className="h-5 w-5 text-accent" /> Histórico e ranking</button>
-            <button onClick={() => executar(async () => { await sairDaConta(); setSenha(''); mudarFase('escolha') })} disabled={enviando} className="mt-3 flex w-full items-center gap-3 rounded-xl border border-border px-4 py-4 text-left text-sm text-secondary lg:col-start-2 lg:mt-6"><LogOut className="h-5 w-5" /> Sair</button>
-            <div className="mt-8 border-t border-border pt-6 lg:col-span-2">
-              <p className="text-sm text-secondary">Para excluir sua conta, digite <span className="font-medium text-primary">EXCLUIR MINHA CONTA</span>.</p>
-              <Campo id="excluir-conta" label="Confirmação" type="text" autoComplete="off" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} erro={campoErro === 'confirmacao' ? erro : ''} />
-              <button onClick={() => executar(async () => { await excluirConta(); setConfirmacao(''); setSenha(''); mudarFase('escolha') }, 'confirmacao', (erroExcluir) => { if (migracaoHistoricoAusente(erroExcluir)) { setErro('A exclusão automática ainda não está disponível. Escreva para contato@cerne.dev.br.'); setCampoErro('confirmacao'); return true } return false })} disabled={enviando || confirmacao !== 'EXCLUIR MINHA CONTA'} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-danger px-5 py-3.5 text-base font-semibold text-danger disabled:opacity-30"><Trash2 className="h-5 w-5" /> Excluir conta</button>
+          <div className="mt-6 lg:grid lg:grid-cols-2 lg:gap-x-4">
+            <Perfil email={email} />
+            <button onClick={onHistorico} className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-purple/60 bg-surface px-4 py-4 text-left text-base font-semibold text-primary lg:col-start-1"><Trophy className="h-5 w-5 text-lime" /> <span className="flex-1">Histórico e ranking</span> <ChevronRight className="h-5 w-5 text-secondary" /></button>
+            <button onClick={() => executar(async () => { await sairDaConta(); setSenha(''); mudarFase('escolha') })} disabled={enviando} className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-border px-4 py-4 text-base font-medium text-primary lg:col-start-2 lg:mt-4"><LogOut className="h-5 w-5" /> Sair</button>
+            <div className="lg:col-span-2">
+              <button type="button" onClick={() => setPrivacidade(true)} className="mx-auto mt-5 block py-2 text-sm text-purple underline underline-offset-4 brightness-150">Privacidade</button>
+              <button type="button" aria-expanded={mostrarExcluir} onClick={() => { setMostrarExcluir((v) => !v); setConfirmacao('') }} className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl border border-danger px-5 py-3.5 text-base font-semibold text-danger"><Trash2 className="h-5 w-5" /> Excluir conta</button>
+              <p className="mt-2 text-center text-xs text-muted">A exclusão é permanente.</p>
+              {mostrarExcluir && (
+                <div className="mt-4">
+                  <p className="text-sm text-secondary">Para excluir sua conta, digite <span className="font-medium text-primary">EXCLUIR MINHA CONTA</span>.</p>
+                  <Campo id="excluir-conta" label="Confirmação" type="text" autoComplete="off" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} erro={campoErro === 'confirmacao' ? erro : ''} />
+                  <button onClick={() => executar(async () => { await excluirConta(); setConfirmacao(''); setSenha(''); mudarFase('escolha') }, 'confirmacao', (erroExcluir) => { if (migracaoHistoricoAusente(erroExcluir)) { setErro('A exclusão automática ainda não está disponível. Escreva para contato@cerne.dev.br.'); setCampoErro('confirmacao'); return true } return false })} disabled={enviando || confirmacao !== 'EXCLUIR MINHA CONTA'} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-danger px-5 py-3.5 text-base font-semibold text-danger disabled:opacity-30">Confirmar exclusão</button>
+                </div>
+              )}
             </div>
           </div>
         )}
 
-        <button type="button" onClick={() => setPrivacidade(true)} className="mx-auto mt-10 block py-2 text-xs text-muted underline underline-offset-4">Privacidade</button>
+        {fase !== 'conta' && <button type="button" onClick={() => setPrivacidade(true)} className="mx-auto mt-10 block py-2 text-xs text-muted underline underline-offset-4">Privacidade</button>}
         {privacidade && <PrivacidadeModal onClose={() => setPrivacidade(false)} />}
       </div>
     </main>
