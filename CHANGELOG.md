@@ -10,6 +10,10 @@ Registro de alterações. Mais recente no topo.
 
 ---
 
+## 2026-12-29 — Claude
+- **Controle de PS5 no computador da TV (Nitro Rumble e Brasil Party)**: até 4 controles no kart (tela dividida) e até 8 no Party, sem celular. Ligar por cabo ou Bluetooth, abrir o jogo como TV no Chrome ou Edge, ✕ entra e OPTIONS começa. Kart: analógico vira, R2/✕ acelera, L2/□ freia, R1 pula/drift, L1/○ item, △ sacode. Party: decisões aparecem num menu na TV (▲▼ e ✕), minigames no analógico + ✕. Controle que desliga vira bot até religar. Celular e teclado continuam funcionando junto
+- Arquivos: `src/components/controle/gamepad.js`, `src/components/party/{controles.js,controles.test.js,PartyTv.jsx}`, `src/components/kart/KartTv.jsx`
+
 ## 2026-12-26 — Claude
 - Brasil Party, mapa **Volta ao Brasil** (`dados/brasil.js`, `cena/cenario/{brasil,chaoBrasil,montador}.js`): 55 casas em 3D, saída de três caminhos no Rio, eventos com o visual de cada região. `brasil-pecas.js` é gerado de `docs/REGIOES.md` por `scripts/gerar-brasil-party.mjs`. Santos segue disponível no lobby.
 - De 4 a 8 jogadores, 18 minigames novos (21 no sorteio), mais equipes e 1 contra todos. Personagem escolhido no celular, sem repetir.

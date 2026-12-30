@@ -19,6 +19,8 @@ import BotaoSom from './som/BotaoSom.jsx'
 import { useSom } from './som/useSom.js'
 import PlacarMinigame from './minigames/PlacarMinigame.jsx'
 import { dadoParou } from './cena/fisica.js'
+import { ehControle, lerControles } from '../controle/gamepad.js'
+import { MesaDeControles } from './controles.js'
 
 const PartyCena = lazy(() => import('./PartyCena.jsx'))
 const sair = () => window.location.assign(import.meta.env.BASE_URL)
@@ -34,6 +36,9 @@ export default function PartyTv() {
   const [, atualizar] = useState(0), elenco = JSON.stringify(anfitriao.current ? Object.entries(anfitriao.current.assentosPublicos()).map(([id, s]) => [id, s.personagem]) : [])
   useLayoutEffect(() => definirElenco(Object.fromEntries(JSON.parse(elenco))), [elenco])
   const [aviso, setAviso] = useState('')
+  const mesa = useRef(null)
+  mesa.current ??= new MesaDeControles()
+  const [controles, setControles] = useState(0)
   const som = useSom(anfitriao)
   useEffect(pedirRetratos, [])
   useEffect(() => {
@@ -45,7 +50,7 @@ export default function PartyTv() {
         const host = anfitriao.current = new Anfitriao({
           code: codigo, storage: window.localStorage,
           ritmo: true, minigame: true,
-          transport: { enviar: (id, m) => rede.current?.enviar(id, m), fechar: () => rede.current?.fechar() },
+          transport: { enviar: (id, m) => (ehControle(id) ? mesa.current.receber(id, m) : rede.current?.enviar(id, m)), fechar: () => rede.current?.fechar() },
         })
         rede.current = new RedeTv(codigo, {
           aoEntrar: (id, dados) => host.aoEntrar(id, dados), aoSair: id => host.aoSair(id), aoSumir: (id, sumiu) => host.aoSumir(id, sumiu), aoMensagem: (id, m) => host.aoMensagem(id, m), aoLigar: () => {}, aoEntrada: () => {},
@@ -71,7 +76,20 @@ export default function PartyTv() {
       if (host?.avancarMinigame(dt) && atual) ultimaCorrida.current = { jogo: atual.jogo, scores: { ...atual.scores }, placar: Object.fromEntries(atual.participantes.map(id => [id, atual.placar?.(id) ?? atual.scores[id]])), resultado: atual.resultado(atual.decisao), dados: atual.decisao.dados, ate: host.clock() + 6000 }
       atualizar(x => x + 1)
     }, 1000 / 30)
-    return () => { cancelar = true; clearTimeout(timer); clearInterval(intervalo); clearInterval(corrida); rede.current?.fechar(); liberar?.() }
+    // Controles de videogame ligados neste computador (ver controles.js).
+    let quadroControles, menusAntes = '', ligados = 0
+    const lerPads = () => {
+      quadroControles = requestAnimationFrame(lerPads)
+      const host = anfitriao.current
+      if (!host) return
+      const pads = lerControles()
+      if (mesa.current.passo(host, pads) === 'jogarDeNovo') { ultimaCorrida.current = null; host.novoJogo(host.rodadas) }
+      if (pads.length !== ligados) { ligados = pads.length; setControles(pads.length) }
+      const menus = JSON.stringify(mesa.current.menus().map(m => [m.id, m.cursor, m.opcoes.length]))
+      if (menus !== menusAntes) { menusAntes = menus; atualizar(x => x + 1) }
+    }
+    quadroControles = requestAnimationFrame(lerPads)
+    return () => { cancelar = true; cancelAnimationFrame(quadroControles); clearTimeout(timer); clearInterval(intervalo); clearInterval(corrida); rede.current?.fechar(); liberar?.() }
   }, [codigo])
   const host = anfitriao.current
   const endereco = enderecoParty({ location, base: import.meta.env.BASE_URL, host: import.meta.env.VITE_PARTY_HOST, dev: import.meta.env.DEV })
@@ -146,13 +164,23 @@ export default function PartyTv() {
         </Escolha>
         <Escolha rotulo="Rodadas">{[7, 10].map(n => <Opcao key={n} ligada={host.rodadas === n} aoTocar={() => configurar({ rodadas: n })}>{n}</Opcao>)}</Escolha>
       </div>
-      <p className="mt-2 text-sm text-white/70">Quem não entrar pelo celular vira bot. Dá para jogar com até {NUMEROS.maxJogadores} pessoas.</p>
+      <p className="mt-3 rounded-xl bg-white/10 px-4 py-2 text-sm">{controles
+        ? <><b className="text-[#ffc928]">{controles} {controles > 1 ? 'controles ligados' : 'controle ligado'}.</b> ✕ entra · ◀ ▶ troca o personagem · ○ sai · OPTIONS começa. Nos minigames: analógico anda e ✕ usa o botão.</>
+        : 'Controle de PS5? Ligue neste computador por cabo ou Bluetooth e aperte um botão dele. Não precisa de celular.'}</p>
+      <p className="mt-2 text-sm text-white/70">Quem não entrar pelo celular ou controle vira bot. Dá para jogar com até {NUMEROS.maxJogadores} pessoas.</p>
       <div className="mt-3 flex justify-center">
         <button type="button" className="rounded-lg bg-[#ffc928] px-8 py-3 text-xl font-black text-black" onClick={() => { host.iniciar(host.rodadas); atualizar(x => x + 1) }}>Iniciar</button>
       </div>
     </section></div>}
 
     {arena && <PlacarMinigame corrida={corrida} assentos={assentos} />}
+
+    {!lobby && !acabou && !revelando && mesa.current.menus().map(m => <section key={m.id} className={`${painel} absolute right-3 top-1/2 z-20 w-80 -translate-y-1/2 text-left`} style={{ borderLeft: `8px solid ${CORES[m.assento]}` }}>
+      <p className="font-bold" style={{ color: CORES[m.assento] }}>{nomeDe(m.assento, assentos)}, sua vez</p>
+      <h2 className="text-xl font-black">{m.titulo}</h2>
+      <ul className="mt-2 max-h-[45dvh] space-y-1 overflow-auto">{m.opcoes.map((o, i) => <li key={o.id} ref={i === m.cursor ? el => el?.scrollIntoView({ block: 'nearest' }) : undefined} className={`rounded-lg px-3 py-2 font-bold ${i === m.cursor ? 'bg-[#ffc928] text-black' : 'bg-white/10'}`}>{o.rotulo}</li>)}</ul>
+      <p className="mt-2 text-xs text-white/70">▲ ▼ escolhe · ✕ confirma</p>
+    </section>)}
 
     {!lobby && !acabou && !revelando && <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex flex-col items-center gap-3 px-4 text-center">
       {resultado && <Resultado ultima={resultado} assentos={assentos} />}
