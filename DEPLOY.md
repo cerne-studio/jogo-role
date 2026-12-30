@@ -14,8 +14,13 @@ Isso apaga o que está no ar e o seu build local sai sem as variáveis do Supaba
 ```bash
 cp .env.example .env   # já vem com o projeto Supabase certo
 npm install
-npm run dev            # http://localhost:5188/jogo-role/
+npm run dev            # http://localhost:5188/
 ```
+
+## Endereço
+- Site no ar: https://jogodorole.cerne.dev.br (CNAME `jogodorole` no Registro.br apontando para `cerne-studio.github.io`).
+- O arquivo `public/CNAME` precisa continuar no repositório: o deploy recria a `gh-pages` do zero e, sem ele, o domínio cai.
+- O endereço antigo (`cerne-studio.github.io/jogo-role/`) redireciona para o novo.
 
 ## Supabase
 - Projeto: **jogo-role** (`vvtnjzkbugkkmhujswqq`, região sa-east-1). O antigo (`fmdufjghinashhhymahs`) não é mais usado.
