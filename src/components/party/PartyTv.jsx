@@ -21,6 +21,8 @@ import PlacarMinigame from './minigames/PlacarMinigame.jsx'
 import { dadoParou } from './cena/fisica.js'
 import { ehControle, lerControles } from '../controle/gamepad.js'
 import { MesaDeControles } from './controles.js'
+import { classificar } from './motor/ranking.js'
+import { abrirPartida, encerrarPartida, placarDe } from '../../lib/competitivo.js'
 
 const PartyCena = lazy(() => import('./PartyCena.jsx'))
 const sair = () => window.location.assign(import.meta.env.BASE_URL)
@@ -92,6 +94,29 @@ export default function PartyTv() {
     return () => { cancelar = true; cancelAnimationFrame(quadroControles); clearTimeout(timer); clearInterval(intervalo); clearInterval(corrida); rede.current?.fechar(); liberar?.() }
   }, [codigo])
   const host = anfitriao.current
+  // competitivo: abre quando a partida começa e encerra no fim (controles de videogame não têm conta)
+  const emPartida = !!host && host.fase !== 'lobby', terminou = emPartida && host.estado.fase === 'fim', numero = host?.partida
+  const chaveComp = `jogo-role:party:competitivo:${codigo}:${numero}`
+  useEffect(() => {
+    if (!emPartida || terminou) return
+    let vivo = true
+    const guardado = sessionStorage.getItem(chaveComp)
+    ;(guardado ? Promise.resolve(guardado) : abrirPartida('party')).then((id) => {
+      if (!vivo || !id || !anfitriao.current) return
+      sessionStorage.setItem(chaveComp, id)
+      anfitriao.current.competitivo = id
+      anfitriao.current.transmitir()
+    })
+    return () => { vivo = false }
+  }, [emPartida, numero, terminou, chaveComp])
+  useEffect(() => {
+    const h = anfitriao.current
+    if (!terminou || !h?.competitivo) return
+    const linhas = classificar(h.estado).filter((l) => h.seats[l.jogador]?.owner)
+    encerrarPartida(h.competitivo, placarDe(linhas.map((l) => h.seats[l.jogador].owner), linhas.filter((l) => l.posicao === 1).map((l) => h.seats[l.jogador].owner)))
+    h.competitivo = null
+    sessionStorage.removeItem(chaveComp)
+  }, [terminou, numero])
   const endereco = enderecoParty({ location, base: import.meta.env.BASE_URL, host: import.meta.env.VITE_PARTY_HOST, dev: import.meta.env.DEV })
   const url = `${endereco.url}${codigo}`
   if (!host) return <main className="min-h-[100dvh] bg-[#101014] p-8 text-white">Abrindo a sala…{aviso && <p className="mt-3 text-[#ffc928]">{aviso}</p>}</main>

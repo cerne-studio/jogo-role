@@ -10,6 +10,11 @@ Registro de alterações. Mais recente no topo.
 
 ---
 
+## 2027-01-02 — Claude
+- Jogo novo **Mar de Mentiras** (blefe com roleta no porão de um navio): TV em 3D + celulares, ou só celulares; 2 a 8 jogadores.
+- **Regra do projeto:** todo jogo vale para o competitivo (`CLAUDE.md`/`AGENTS.md` + `npm run test:competitivo`, que trava o deploy).
+- Draft FC, Nitro Rumble, Brasil Party e Mar de Mentiras ligados ao ranking. **Falta aplicar `db/046_competitivo_todos.sql`** no SQL Editor; até lá funcionam, mas não contam.
+
 ## 2026-12-29 — Claude
 - **Controle de PS5 no computador da TV (Nitro Rumble e Brasil Party)**: até 4 controles no kart (tela dividida) e até 8 no Party, sem celular. Ligar por cabo ou Bluetooth, abrir o jogo como TV no Chrome ou Edge, ✕ entra e OPTIONS começa. Kart: analógico vira, R2/✕ acelera, L2/□ freia, R1 pula/drift, L1/○ item, △ sacode. Party: decisões aparecem num menu na TV (▲▼ e ✕), minigames no analógico + ✕. Controle que desliga vira bot até religar. Celular e teclado continuam funcionando junto
 - Arquivos: `src/components/controle/gamepad.js`, `src/components/party/{controles.js,controles.test.js,PartyTv.jsx}`, `src/components/kart/KartTv.jsx`

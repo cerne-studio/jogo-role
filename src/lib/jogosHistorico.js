@@ -12,6 +12,10 @@ export const NOMES = {
   quemsoueu: 'Quem Sou Eu',
   nota: 'Jogo da Nota',
   resistencia: 'Resistência',
+  draft: 'Draft FC',
+  kart: 'Nitro Rumble',
+  party: 'Brasil Party',
+  mentira: 'Mar de Mentiras',
 }
 
 export function nomeDoJogo(id) {

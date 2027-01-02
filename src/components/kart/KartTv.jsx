@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Keyboard, Maximize, Play, Smartphone, Volume2, VolumeX, X } from 'lucide-react'
 import QrCode from '../tv/QrCode.jsx'
 import { temSupabase } from '../../lib/supabase.js'
+import { abrirPartida, encerrarPartida, inscrever, placarDe } from '../../lib/competitivo.js'
 import { CORES, CORES_JOGADOR, KARTS, PILOTOS, kartPorId, pilotoPorId } from './dados/garagem.js'
 import { PISTAS, pistaPorId } from './dados/pistas.js'
 import { montarPista } from './motor/pista.js'
@@ -140,6 +141,20 @@ export default function KartTv({ onSair, celular, sensor, som: somInicial, tvGer
       else { setGeral(false); R.palco.montarPodio(p.resultado.geral.slice(0, 3).map((k) => k.id)); R.som.evento('chegou'); setTela('podio') }
     } else if (t === 'podio') voltarSala()
   }, [R, irPara, voltarSala])
+
+  // competitivo: uma corrida (ou copa) inteira é uma partida; teclado, controle e bot não têm conta
+  const [competitivo, setCompetitivo] = useState(null)
+  const correndo = !!partida && !(partida.resultado && partida.acabou)
+  useEffect(() => { if (correndo) { setCompetitivo(null); abrirPartida('kart').then(setCompetitivo) } }, [correndo])
+  // quando a sala é um celular, quem criou joga nele e se inscreve aqui
+  useEffect(() => { if (competitivo && celular) inscrever(competitivo, TECLADO, celular.nome) }, [competitivo, celular])
+  useEffect(() => { vivo.current.competitivo = competitivo }, [competitivo])
+  useEffect(() => {
+    if (!competitivo || !partida?.resultado || !partida.acabou) return
+    const chaves = vivo.current.jogadores.filter((j) => !ehLocal(j.id) || (celular && j.id === TECLADO)).map((j) => j.id)
+    encerrarPartida(competitivo, placarDe(chaves, [partida.resultado.geral[0].id]))
+    setCompetitivo(null)
+  }, [competitivo, partida, celular])
 
   // rede
   useEffect(() => {
@@ -330,7 +345,7 @@ export default function KartTv({ onSair, celular, sensor, som: somInicial, tvGer
         if (ehLocal(j.id) || soId && j.id !== soId) continue
         const k = ta === 'corrida' ? c?.porId[j.id] : null
         R.rede.enviar(j.id, {
-          t: 'estado', tela: ta, online, privado: tvGeral, visao: tvGeral ? 'geral' : undefined, k: online ? R.k : 0, eu: { nome: j.nome, piloto: j.piloto, kart: j.kart, cor: j.cor }, lider: j.id === lider, ocupados: js.filter((o) => o.id !== j.id).map((o) => o.piloto),
+          t: 'estado', competitivo: vivo.current.competitivo, tela: ta, online, privado: tvGeral, visao: tvGeral ? 'geral' : undefined, k: online ? R.k : 0, eu: { nome: j.nome, piloto: j.piloto, kart: j.kart, cor: j.cor }, lider: j.id === lider, ocupados: js.filter((o) => o.id !== j.id).map((o) => o.piloto),
           ...(ta === 'sala' && { config: cf, n: js.length }),
           ...(k && { hud: { pos: k.pos, item: k.item, usos: k.usos, roleta: k.roleta > 0, fora: !!k.eliminado, chegou: !!k.chegou, fase: c.fase, podePular: c.humanos.every((h) => h.eliminado || h.chegou) } }),
           ...(ta === 'resultado' && p?.resultado && { lugar: p.resultado.ordem.find((o) => o.id === j.id)?.pos, pontos: p.resultado.geral.find((o) => o.id === j.id)?.pontos, geral: p.resultado.geral.find((o) => o.id === j.id)?.pos, copa: cf.modo === 'copa' }),

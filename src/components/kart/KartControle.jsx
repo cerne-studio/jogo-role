@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Gamepad2, RotateCcw, Settings2, Smartphone, X } from 'lucide-react'
 import { temSupabase } from '../../lib/supabase.js'
+import { inscrever } from '../../lib/competitivo.js'
 import { corTexto, KARTS, PILOTOS } from './dados/garagem.js'
 import { ITENS } from './motor/itens.js'
 import { BOTOES, RedeControle } from './rede/rede.js'
@@ -43,6 +44,8 @@ export default function KartControle({ codigo, onSair }) {
   const som = useRef(null)
   const entradaRef = useRef({ v: 0, b: 0, n: 0 })
   const receptorRef = useRef(null)
+
+  useEffect(() => { if (estado?.competitivo) inscrever(estado.competitivo, meuId(), nome.trim()) }, [estado?.competitivo]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const entrar = (e) => {
     e.preventDefault()

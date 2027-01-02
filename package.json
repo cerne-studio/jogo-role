@@ -12,6 +12,8 @@
     "test:party": "node --test \"src/components/party/**/*.test.js\"",
     "sim:party": "node src/components/party/motor/simular.js",
     "test:futebol": "node --test src/components/futebol/futebol.test.js src/components/futebol/torneio.test.js src/components/futebol/escudo.test.js",
+    "test:competitivo": "node --test src/lib/competitivo.test.js",
+    "test:mentira": "node --test src/components/mentira/mentira.test.js",
     "test:impostor": "node --test src/components/impostor/regras.test.js"
   },
   "dependencies": {

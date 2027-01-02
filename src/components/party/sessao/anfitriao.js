@@ -132,7 +132,7 @@ export class Anfitriao {
     const mini = !ocupado && this.corrida && this.estado.decisao?.id === this.corrida.id
       ? { id: this.corrida.id, jogo: this.corrida.jogo, nonce: this.corrida.nonce, fase: this.corrida.fase, participo: this.corrida.participantes.includes(this.assentoDo(id)), time: this.corrida.timeDo(this.assentoDo(id)) }
       : null
-    return { t: 'estado', rev: this.rev, partida: this.partida, fase: this.fase === 'lobby' ? 'lobby' : estado.fase, eu: this.assentoDo(id), pausada: !!this.pausada, assentos: this.assentosPublicos(), jogo, decisao: ocupado || this.fase === 'lobby' ? null : decisao, minigame: mini }
+    return { t: 'estado', rev: this.rev, competitivo: this.competitivo ?? null, partida: this.partida, fase: this.fase === 'lobby' ? 'lobby' : estado.fase, eu: this.assentoDo(id), pausada: !!this.pausada, assentos: this.assentosPublicos(), jogo, decisao: ocupado || this.fase === 'lobby' ? null : decisao, minigame: mini }
   }
 
   enviarEstado(id) { if (this.encerrado) return; this.salvar(); this.transport.enviar(id, this.pacote(id)) }

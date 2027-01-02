@@ -116,6 +116,7 @@ export default function App() {
 
   function abrir(game) {
     // o tabuleiro tem rota própria (?party), fora da navegação interna do App
+    if (game.id === 'mentira') return window.location.assign(`${import.meta.env.BASE_URL}?mentira=`)
     if (game.id === 'party') return window.location.assign(`${import.meta.env.BASE_URL}?party=`)
     window.history.pushState({ jogo: game.id }, '')
     setSelectedGame(game)

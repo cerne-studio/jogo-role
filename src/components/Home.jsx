@@ -8,6 +8,7 @@ import { useState } from 'react'
 
 const GAMES_BASE = [
   { id: 'draft', nome: 'Draft FC', minPlayers: 1, multiDispositivo: true, secao: 'celulares', faixa: '1–8', destaque: true },
+  { id: 'mentira', nome: 'Mar de Mentiras', minPlayers: 2, multiDispositivo: true, secao: 'celulares', faixa: '2–8', selo: 'TV' },
   { id: 'party', nome: 'Brasil Party', minPlayers: 1, multiDispositivo: true, secao: 'celulares', faixa: '1–4', selo: 'TV' },
   { id: 'kart', nome: 'Nitro Rumble', minPlayers: 1, multiDispositivo: true, secao: 'celulares', faixa: '1–8', selo: 'TV' },
   { id: 'pdf', nome: 'P.D.F', minPlayers: 3, multiDispositivo: true, secao: 'celulares', faixa: '3–20', selo: '18+' },

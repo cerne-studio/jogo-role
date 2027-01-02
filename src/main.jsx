@@ -9,7 +9,11 @@ const PartyTv = lazy(() => import('./components/party/PartyTv.jsx'))
 const PartyCelular = lazy(() => import('./components/party/PartyCelular.jsx'))
 const PartyDemo = lazy(() => import('./components/party/PartyDemo.jsx'))
 
+const MentiraApp = lazy(() => import('./components/mentira/MentiraApp.jsx'))
+
 function RotaParty() {
+  const mentira = new URLSearchParams(window.location.search).get('mentira')
+  if (mentira !== null) return <MentiraApp valor={mentira} />
   const valor = new URLSearchParams(window.location.search).get('party')
   if (valor === null) return <App />
   if (valor === 'tv') return <PartyTv />
