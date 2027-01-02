@@ -22,7 +22,7 @@ Faz parte de "jogo pronto", igual ao competitivo.
 3. Nada a ligar para quem entra pela tela inicial ou pela sala comum: o texto abre antes do jogo e o vídeo fica na aba "Ver vídeo". Jogo com rota ou lobby próprio usa `<BotaoComoJogar id="..." />` e entra em `idDoConvite` (`src/tutorial/Botao.jsx`).
 
 ## Todo jogo tem capa
-Nenhum jogo sobe sem capinha no padrão dos outros: ilustrada (não é print do jogo), fundo facetado numa cor forte, objetos grandes em creme e preto com sombra dura, riscos âmbar e brilhos; 768×512, `src/assets/role/capa-<jogo>.webp`, registrada em `src/assets/role/index.js`. Dá para desenhar em `scripts/capas.py`.
+Nenhum jogo sobe sem capinha no padrão dos outros: ilustrada (não é print do jogo), fundo facetado numa cor forte, objetos grandes em creme e preto com sombra dura, riscos âmbar e brilhos; 768×512, `src/assets/role/capa-<jogo>.webp`, registrada em `src/assets/role/index.js`. O padrão sai com gerador de imagem usando duas capas boas (ex.: palpite e nota) como referência de estilo; não serve desenho chapado nem print.
 
 `npm run test:jogos` cobra competitivo, capa e tutorial. O deploy roda o mesmo teste e **não publica** se faltar algo.
 

@@ -11,6 +11,8 @@ Registro de alterações. Mais recente no topo.
 ---
 
 ## 2027-01-02 — Claude
+- Capas de Brasil Party, Nitro Rumble e Mar de Mentiras refeitas no padrão das outras; logo da Cerne animado na do Mar de Mentiras.
+- Mar de Mentiras no celular: mesa vista de cima, zoom na sua vez e cartas saindo da mão e virando até a mesa.
 - "Como jogar" em todos os jogos: texto antes de começar e vídeo animado com narração em português (também nos convites por QR e nos lobbies).
 - Capas ilustradas novas para Mar de Mentiras, Brasil Party e Nitro Rumble.
 - Baralho do Mar de Mentiras com a marca da Cerne (verso e selo na frente).

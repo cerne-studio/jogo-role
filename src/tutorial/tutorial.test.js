@@ -17,7 +17,7 @@ test('a Home foi lida', () => assert.ok(jogos.length >= 18, 'o formato da lista 
 
 test('todo jogo tem capa', () => {
   const faltam = jogos.filter((j) => !capas[j] || !existsSync(url(`src/assets/role/${capas[j]}`)))
-  assert.deepEqual(faltam, [], `capa ilustrada em src/assets/role (ver scripts/capas.py): ${faltam}`)
+  assert.deepEqual(faltam, [], `capa ilustrada em src/assets/role: ${faltam}`)
 })
 
 test('todo jogo tem como jogar, escrito e em cenas', () => {

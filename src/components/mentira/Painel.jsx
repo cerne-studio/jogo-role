@@ -1,5 +1,7 @@
 // A tela do jogador no celular: a própria mão, jogar ou duvidar, e um resumo da mesa (dá pra jogar sem TV).
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { motion } from 'motion/react'
+import MesaCelular from './MesaCelular.jsx'
 import { CAMARAS, MAX_POR_JOGADA, MIN_JOGADORES, PLURAIS, dizer } from './motor.js'
 import { desenharCarta, logoPronto, rotuloDaCarta, temLogo } from './cena/cartas.js'
 import { CORES, ROTULOS } from './cena/bichos.js'
@@ -30,6 +32,7 @@ export default function Painel({ visao, eu, mao, enviar }) {
   useEffect(() => { logoPronto.then(() => setComLogo(true)) }, [])
   const jogo = visao.jogo
   const [escolhidas, setEscolhidas] = useState([])
+  const minhas = useRef([])
   useEffect(() => setEscolhidas([]), [jogo?.turno])
   const veredito = useDepois(`${jogo?.rodada}:${jogo?.fase}`, jogo?.fase === 'revelando' ? 2600 : 0)
   const euNoJogo = jogo?.jogadores.find((j) => j.id === eu)
@@ -60,7 +63,10 @@ export default function Painel({ visao, eu, mao, enviar }) {
   }
 
   const alternar = (i) => setEscolhidas((a) => (a.includes(i) ? a.filter((x) => x !== i) : a.length < MAX_POR_JOGADA ? [...a, i] : a))
-  const mandar = (m) => enviar({ ...m, turno: jogo.turno })
+  const mandar = (m) => {
+    if (m.t === 'jogar') minhas.current = m.cartas.map((i) => mao[i]) // para virarem no caminho até a mesa
+    enviar({ ...m, turno: jogo.turno })
+  }
 
   return (
     <div className="flex flex-1 flex-col gap-3">
@@ -68,21 +74,12 @@ export default function Painel({ visao, eu, mao, enviar }) {
         <p className="text-xs uppercase tracking-widest text-secondary">Rodada {jogo.rodada} · mesa de</p>
         <p className="font-display text-4xl font-extrabold text-[#ffc933]">{PLURAIS[jogo.mesa]}</p>
         <p className="mt-1 min-h-[3rem] text-lg font-semibold" aria-live="polite">{legenda(visao, veredito)}</p>
-        {jogo.fase === 'revelando' && (
-          <div className="mt-2 flex justify-center gap-2">
-            {jogo.duvida.cartas.map((c, i) => <img key={i} src={imagemDaCarta(veredito ? c : null)} alt={veredito ? rotuloDaCarta(c) : 'carta virada'} className={`h-24 rounded-lg ${veredito ? `ring-4 ${c === jogo.mesa || c === '*' ? 'ring-success' : 'ring-danger'}` : ''}`} />)}
-          </div>
-        )}
       </div>
 
-      <ul className="grid grid-cols-2 gap-2">
-        {jogo.jogadores.map((j) => (
-          <li key={j.id} className={`flex items-center gap-2 rounded-xl p-2 ${jogo.fase === 'jogando' && jogo.vez === j.id ? 'bg-accent/20 ring-1 ring-accent' : 'bg-surface'} ${j.vivo ? '' : 'opacity-45'}`}>
-            <Bolinha bicho={j.bicho}>{j.vivo ? j.cartas : '✕'}</Bolinha>
-            <span className="min-w-0"><span className="block truncate text-sm font-bold">{nomeDe(visao, j.id)}</span><Camaras disparos={j.disparos} vivo={j.vivo} /></span>
-          </li>
-        ))}
-      </ul>
+      {/* zoom: na sua vez a mesa afasta e a sua mão vem para a frente */}
+      <motion.div animate={{ scale: minhaVez ? 0.84 : 1, marginTop: minhaVez ? -18 : 0, marginBottom: minhaVez ? -26 : 0 }} transition={{ type: 'spring', stiffness: 120, damping: 18 }}>
+        <MesaCelular visao={visao} eu={eu} minhas={minhas.current} veredito={veredito} imagem={imagemDaCarta} />
+      </motion.div>
 
       <div className="mt-auto flex flex-col gap-3 pt-2">
         {jogo.fase === 'fim' && (visao.pessoas[0]?.id === eu
@@ -91,7 +88,7 @@ export default function Painel({ visao, eu, mao, enviar }) {
         {jogo.fase !== 'fim' && euNoJogo && !euNoJogo.vivo && <p className="text-center text-lg font-bold text-danger">Você caiu. Agora é torcer (ou secar).</p>}
         {jogo.fase !== 'fim' && euNoJogo?.vivo && (
           <>
-            <div className="flex justify-center gap-1.5" aria-label="Suas cartas">
+            <motion.div className="relative z-30 flex origin-bottom justify-center gap-1.5" aria-label="Suas cartas" initial={false} animate={{ scale: minhaVez ? 1 : 0.78, opacity: minhaVez ? 1 : 0.75 }} transition={{ type: 'spring', stiffness: 160, damping: 16 }}>
               {mao.map((c, i) => (
                 <button key={`${jogo.rodada}-${i}`} type="button" aria-pressed={escolhidas.includes(i)} aria-label={rotuloDaCarta(c)} disabled={!minhaVez || jogo.obrigado} onClick={() => alternar(i)}
                   className={`w-[18.5%] max-w-[84px] rounded-lg transition-transform ${escolhidas.includes(i) ? '-translate-y-4 ring-4 ring-accent' : ''}`}>
@@ -99,7 +96,7 @@ export default function Painel({ visao, eu, mao, enviar }) {
                 </button>
               ))}
               {!mao.length && <p className="py-6 text-secondary">Sem cartas: você está a salvo nesta mão.</p>}
-            </div>
+            </motion.div>
             {minhaVez ? (
               <div className="flex gap-2">
                 {jogo.ultima && <button type="button" className={`${botao} bg-danger`} onClick={() => mandar({ t: 'duvidar' })}>DUVIDO!</button>}
