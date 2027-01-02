@@ -1,5 +1,12 @@
 // Desenho das cartas em canvas, usado na cena 3D e no celular (a mesma cara nos dois).
 import { CORINGA, NOMES } from '../motor.js'
+import marca from '../../../assets/role/cerne.webp'
+
+// O baralho é da Cerne. O logo carrega depois: quem desenhou antes redesenha quando `logoPronto` resolver.
+const logo = new Image()
+logo.src = marca
+export const logoPronto = logo.decode().catch(() => {})
+export const temLogo = () => logo.complete && logo.naturalWidth > 0
 
 export const ESTILO = {
   J: { cor: '#1d6f5f', simbolo: '⚓' },
@@ -19,35 +26,37 @@ export function desenharCarta(valor) {
   const c = el.getContext('2d')
   const verso = !valor
   retangulo(c, 0, 0, 256, 358, 22)
-  c.fillStyle = verso ? '#14213d' : '#f6ecd2'
+  c.fillStyle = verso ? '#07130f' : '#f6ecd2'
   c.fill()
   c.lineWidth = 8
-  c.strokeStyle = verso ? '#e9b949' : ESTILO[valor].cor
+  c.strokeStyle = verso ? '#5fd3ab' : ESTILO[valor].cor
   retangulo(c, 12, 12, 232, 334, 16)
   c.stroke()
   c.textAlign = 'center'
   c.textBaseline = 'middle'
   if (verso) {
-    // rosa dos ventos
-    c.translate(128, 179)
-    c.strokeStyle = c.fillStyle = '#e9b949'
-    c.lineWidth = 4
-    for (const r of [78, 58]) { c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke() }
-    for (let i = 0; i < 8; i++) {
-      c.save()
-      c.rotate((i * Math.PI) / 4)
-      c.beginPath()
-      c.moveTo(0, i % 2 ? -62 : -104)
-      c.lineTo(13, 0)
-      c.lineTo(-13, 0)
-      c.fill()
-      c.restore()
-    }
-    c.fillStyle = '#14213d'
-    c.beginPath()
-    c.arc(0, 0, 17, 0, Math.PI * 2)
-    c.fill()
+    c.strokeStyle = 'rgba(95,211,171,.28)'
+    c.lineWidth = 3
+    retangulo(c, 24, 24, 208, 310, 10)
+    c.stroke()
+    const brilho = c.createRadialGradient(128, 160, 10, 128, 160, 130)
+    brilho.addColorStop(0, 'rgba(95,211,171,.35)')
+    brilho.addColorStop(1, 'rgba(95,211,171,0)')
+    c.fillStyle = brilho
+    c.fillRect(24, 24, 208, 310)
+    if (temLogo()) c.drawImage(logo, 38, 70, 180, 180)
+    c.fillStyle = '#d9fbee'
+    c.font = '800 34px Georgia, serif'
+    c.fillText('CERNE', 128, 292)
     return el
+  }
+  // marca da casa na frente também: selo escuro no canto de cima
+  if (temLogo()) {
+    c.fillStyle = '#07130f'
+    c.beginPath()
+    c.arc(208, 56, 28, 0, Math.PI * 2)
+    c.fill()
+    c.drawImage(logo, 186, 34, 44, 44)
   }
   const { cor, simbolo } = ESTILO[valor]
   c.fillStyle = cor

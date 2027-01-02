@@ -1,7 +1,7 @@
 // A cena da TV: o porão de um navio à noite, os marujos em volta do barril e a encenação de cada lance.
 import * as THREE from 'three'
 import { criarBicho, fabricaDeMateriais, peca } from './bichos.js'
-import { desenharCarta } from './cartas.js'
+import { desenharCarta, logoPronto } from './cartas.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const ir = (atual, alvo, dt, vel) => atual + (alvo - atual) * (1 - Math.exp(-dt * vel))
@@ -101,6 +101,9 @@ export class Porao {
     this.texEstrela = estrela()
     this.texVerso = this.textura(desenharCarta(null))
     this.texCartas = new Map()
+    logoPronto.then(() => {
+      for (const [valor, t] of [[null, this.texVerso], ...this.texCartas]) { t.image = desenharCarta(valor); t.needsUpdate = true }
+    })
     this.geoCarta = new THREE.PlaneGeometry(0.42, 0.588)
     this.montarSala()
     this.montarMesa()

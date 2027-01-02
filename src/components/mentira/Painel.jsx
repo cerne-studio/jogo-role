@@ -1,12 +1,13 @@
 // A tela do jogador no celular: a própria mão, jogar ou duvidar, e um resumo da mesa (dá pra jogar sem TV).
 import { useEffect, useState } from 'react'
 import { CAMARAS, MAX_POR_JOGADA, MIN_JOGADORES, PLURAIS, dizer } from './motor.js'
-import { desenharCarta, rotuloDaCarta } from './cena/cartas.js'
+import { desenharCarta, logoPronto, rotuloDaCarta, temLogo } from './cena/cartas.js'
 import { CORES, ROTULOS } from './cena/bichos.js'
 import { legenda, nomeDe, useDepois } from './comum.js'
 
 const imagens = {}
-export const imagemDaCarta = (v) => (imagens[v] ??= desenharCarta(v).toDataURL())
+// só guarda no cache a carta já com o logo
+export const imagemDaCarta = (v) => imagens[v] ?? (temLogo() ? (imagens[v] = desenharCarta(v).toDataURL()) : desenharCarta(v).toDataURL())
 
 export function Camaras({ disparos, vivo = true }) {
   return (
@@ -25,6 +26,8 @@ export function Bolinha({ bicho, children }) {
 const botao = 'w-full rounded-2xl p-4 font-display text-xl font-extrabold disabled:opacity-35'
 
 export default function Painel({ visao, eu, mao, enviar }) {
+  const [, setComLogo] = useState(false)
+  useEffect(() => { logoPronto.then(() => setComLogo(true)) }, [])
   const jogo = visao.jogo
   const [escolhidas, setEscolhidas] = useState([])
   useEffect(() => setEscolhidas([]), [jogo?.turno])
