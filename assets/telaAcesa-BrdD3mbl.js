@@ -1,0 +1,1 @@
+function r(){let e,i=!1;const t=()=>{var n;document.visibilityState==="visible"&&((n=navigator.wakeLock)==null||n.request("screen").then(s=>{i?s.release():e=s}).catch(()=>{}))};return t(),document.addEventListener("visibilitychange",t),()=>{i=!0,document.removeEventListener("visibilitychange",t),e==null||e.release().catch(()=>{})}}export{r as m};

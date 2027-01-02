@@ -1,0 +1,1 @@
+function r(a){return`jogo-role:sala:${a}`}function e(a,{codigo:t,nome:l}){try{localStorage.setItem(r(a),JSON.stringify({codigo:t,nome:l}))}catch{}}function o(a){try{const t=localStorage.getItem(r(a));return t?JSON.parse(t):null}catch{return null}}function c(a){try{localStorage.removeItem(r(a))}catch{}}export{c as a,o as l,e as s};
