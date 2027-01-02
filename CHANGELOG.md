@@ -11,6 +11,7 @@ Registro de alterações. Mais recente no topo.
 ---
 
 ## 2027-01-02 — Claude
+- Mímica: palavras em 3 níveis (Fácil, Médio, Difícil), sem frases. Vale já no modo um celular; no online, depois do db/048.
 - Jogo novo: Agentes Secretos (dois times, 25 palavras, chefe dá a dica), na TV ou só nos celulares, com tutorial narrado e capa. O ranking dele precisa do db/047.
 - Mar de Mentiras no celular: marujos em retrato no lobby e na mesa; carta com plaqueta do nome no lugar da letra de ponta-cabeça.
 - Mar de Mentiras: baralho redesenhado (tecnológico e premium, com a marca da Cerne).
