@@ -91,7 +91,7 @@ try {
     .filter((f) => /^\d{3}_.*\.sql$/.test(f) && !SEM_HTTP.includes(f.slice(0, 3)))
     .sort()
   for (const f of migrations) aplicar(join(raiz, 'db', f))
-  aplicar(join(raiz, 'db', migrations.find((f) => f.startsWith('046')))) // tem que poder rodar de novo
+  aplicar(join(raiz, 'db', migrations.find((f) => f.startsWith('050')))) // tem que poder rodar de novo
   console.log(`${migrations.length} migrations aplicadas (até ${migrations.at(-1)})`)
 
   // no lugar dos seeds 009/013: cartas fictícias, só neste banco

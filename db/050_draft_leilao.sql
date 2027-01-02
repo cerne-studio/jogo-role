@@ -799,7 +799,7 @@ begin
     perform fd_leilao_iniciar(p_sala_id);
 
   elsif v_est->>'fase' = 'draft' and v_est->'leilao' is null then
-    perform fd_leilao_iniciar(p_sala_id);    -- sala que estava no draft por letra quando a 046 entrou
+    perform fd_leilao_iniciar(p_sala_id);    -- sala que estava no draft por letra quando a 050 entrou
 
   elsif v_est->>'fase' = 'draft' then
     v_l := v_est->'leilao';
@@ -1126,7 +1126,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------------------------
--- Sobras do draft por letra (para voltar atrás: db/rollback/046_rollback.sql)
+-- Sobras do draft por letra (para voltar atrás: db/rollback/050_rollback.sql)
 -- ---------------------------------------------------------------------------------------------
 drop function if exists fd_abrir_rodada(uuid, int);
 drop function if exists fd_checar_fim_rodada(uuid);

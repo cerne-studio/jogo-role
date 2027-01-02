@@ -2,212 +2,212 @@
 # Formato: modalidade|tema|dificuldade|resposta1;resposta2;resposta3;resposta4;resposta5|proibida
 # Variantes aceitas num palpite: Resposta/Variante (a primeira é a que aparece pro responsável).
 # modalidade: falar | desenhar | mimica | cantarolar     dificuldade: facil | media | dificil
-# A proibida é a resposta óbvia que ficou de fora das 5: cabe no tema e é o que o time tende a soltar sem querer. Dizer a proibida custa -2.
+# A proibida é a resposta MAIS óbvia do tema, a primeira que o time grita. Ela nunca está entre as 5. Dizer a proibida custa -2.
 
 # ---------------- FALAR ----------------
-falar|Frutas vermelhas|facil|Morango;Cereja;Framboesa;Amora;Groselha|Maçã
-falar|Coisas que se vê na praia|facil|Areia;Guarda-sol;Prancha;Canga;Concha|Mar
-falar|Países da América do Sul|facil|Chile;Peru;Uruguai;Bolívia;Paraguai|Argentina
-falar|Esportes jogados com bola|facil|Futebol;Vôlei;Basquete;Handebol;Tênis|Beisebol
-falar|Cores do arco-íris|facil|Vermelho;Laranja;Verde;Azul;Violeta|Amarelo
-falar|Coisas que ficam na cozinha|facil|Fogão;Geladeira;Panela;Colher;Liquidificador|Prato
-falar|Instrumentos de sopro|media|Flauta;Trompete;Saxofone;Clarinete;Gaita|Trombone
-falar|Super-heróis|facil|Batman;Homem-Aranha;Super-Homem;Mulher-Maravilha;Hulk|Homem de Ferro
-falar|Animais de fazenda|facil|Vaca;Galinha;Porco;Cavalo;Ovelha|Boi
-falar|Comidas típicas do Brasil|media|Feijoada;Moqueca;Acarajé;Baião de dois;Tapioca|Churrasco
-falar|Roupas de frio|facil|Casaco;Cachecol;Luva;Gorro;Moletom|Bota
-falar|Profissões da área da saúde|media|Médico;Enfermeiro;Dentista;Fisioterapeuta;Nutricionista|Psicólogo
-falar|Coisas que ficam no banheiro|facil|Chuveiro;Pia;Vaso sanitário;Toalha;Escova de dente|Sabonete
-falar|Redes sociais|facil|Instagram;TikTok;Facebook;Twitter/X;LinkedIn|WhatsApp
-falar|Frutas cítricas|media|Laranja;Limão;Tangerina;Lima;Toranja|Abacaxi
-falar|Planetas do sistema solar|media|Marte;Vênus;Júpiter;Saturno;Netuno|Terra
-falar|Bebidas quentes|facil|Café;Chá;Chocolate quente;Chimarrão;Capuccino|Leite
-falar|Doces de festa junina|media|Pé de moleque;Paçoca;Canjica;Pamonha;Maçã do amor|Cocada
-falar|Animais que vivem no mar|facil|Tubarão;Polvo;Baleia;Golfinho;Tartaruga-marinha|Peixe
-falar|Meios de transporte|facil|Ônibus;Metrô;Avião;Bicicleta;Barco|Carro
-falar|Coisas que cabem numa mochila escolar|facil|Caderno;Estojo;Lápis;Borracha;Régua|Caneta
-falar|Brinquedos clássicos|facil|Boneca;Carrinho;Bola;Pião;Quebra-cabeça|Pipa
-falar|Capitais de estado do Brasil|media|Brasília;Salvador;Manaus;Recife;Curitiba|São Paulo
-falar|Instrumentos de percussão|media|Tambor;Pandeiro;Bateria;Triângulo;Cuíca|Chocalho
-falar|Coisas que aparecem no céu|facil|Sol;Lua;Estrela;Nuvem;Avião|Pássaro
-falar|Filmes de animação da Disney|media|Frozen;Moana;Rei Leão;Aladdin;Toy Story|Branca de Neve
-falar|Sobremesas|facil|Pudim;Brigadeiro;Sorvete;Mousse;Bolo|Pavê
-falar|Ferramentas de obra|facil|Martelo;Chave de fenda;Serrote;Alicate;Furadeira|Pá
-falar|Partes do rosto|facil|Olho;Nariz;Boca;Orelha;Sobrancelha|Bochecha
-falar|Salgados de boteco|facil|Coxinha;Pastel;Esfiha;Pão de queijo;Torresmo|Empada
-falar|Destinos turísticos do Brasil|media|Rio de Janeiro;Gramado;Fortaleza;Foz do Iguaçu;Bonito|Salvador
-falar|Coisas de quem vai dormir|facil|Cama;Travesseiro;Lençol;Cobertor;Pijama|Colchão
-falar|Times do futebol brasileiro|facil|Flamengo;Corinthians;Palmeiras;Grêmio;Cruzeiro|São Paulo
-falar|Marcas de refrigerante|facil|Coca-Cola;Guaraná Antarctica;Fanta;Sprite;Pepsi|Dolly
-falar|Eletrodomésticos|media|Micro-ondas;Máquina de lavar;Aspirador;Ventilador;Batedeira|Geladeira
-falar|Coisas de festa de aniversário|facil|Bolo;Balão;Parabéns;Vela;Brigadeiro|Presente
-falar|Instrumentos de corda|media|Violão;Violino;Guitarra;Harpa;Cavaquinho|Baixo
-falar|Animais que botam ovos|media|Galinha;Pato;Cobra;Tartaruga;Jacaré|Pássaro
-falar|Verbos de movimento|media|Correr;Pular;Andar;Nadar;Dançar|Voar
-falar|Lendas do folclore brasileiro|media|Saci;Curupira;Iara;Boitatá;Mula sem cabeça|Lobisomem
-falar|Personagens da Turma da Mônica|media|Mônica;Cebolinha;Cascão;Magali;Chico Bento|Bidu
-falar|Coisas geladas|facil|Sorvete;Picolé;Gelo;Geladeira;Freezer|Neve
-falar|Lugares pra fazer compras|facil|Shopping;Mercado;Feira;Padaria;Farmácia|Loja
-falar|Frutas tropicais|facil|Manga;Abacaxi;Mamão;Maracujá;Caju|Banana
-falar|Peças de computador|media|Teclado;Mouse;Monitor;Processador;Placa de vídeo|HD
-falar|Matérias da escola|facil|Matemática;Português;História;Geografia;Biologia|Física
-falar|Ritmos brasileiros|media|Samba;Forró;Axé;Sertanejo;Funk|Pagode
-falar|Bichos de estimação|facil|Cachorro;Gato;Hamster;Coelho;Periquito|Peixe
-falar|Coisas que cheiram bem|media|Perfume;Flor;Café;Pão quente;Baunilha|Sabonete
-falar|Jogos de tabuleiro|media|Banco Imobiliário;Xadrez;Damas;Detetive;War|Ludo
+falar|Frutas vermelhas|media|Cereja;Framboesa;Amora;Acerola;Pitanga|Morango
+falar|Coisas que se vê na praia|media|Guarda-sol;Concha;Canga;Salva-vidas;Quiosque|Areia
+falar|Países da América do Sul|media|Uruguai;Paraguai;Bolívia;Equador;Suriname|Argentina
+falar|Esportes com bola|media|Handebol;Rúgbi;Golfe;Polo aquático;Boliche|Futebol
+falar|Super-heróis|media|Flash;Aquaman;Lanterna Verde;Pantera Negra;Doutor Estranho|Batman
+falar|Animais de fazenda|media|Cabra;Peru;Ganso;Jumento;Coelho|Vaca
+falar|Comidas brasileiras|media|Moqueca;Vatapá;Baião de dois;Barreado;Galinhada|Feijoada
+falar|Roupas de frio|media|Cachecol;Ceroula;Sobretudo;Pantufa;Cardigã|Casaco
+falar|Profissões da saúde|media|Fonoaudiólogo;Radiologista;Obstetra;Socorrista;Farmacêutico|Médico
+falar|Coisas do banheiro|media|Ralo;Cortina;Descarga;Tapete;Cesto de roupa|Chuveiro
+falar|Redes sociais e apps de conversa|media|Telegram;Pinterest;Snapchat;Discord;LinkedIn|Instagram
+falar|Frutas cítricas|dificil|Tangerina;Lima;Toranja;Kiwi;Cidra|Laranja
+falar|Coisas do sistema solar|media|Cometa;Asteroide;Saturno;Netuno;Plutão|Marte
+falar|Bebidas quentes|media|Chimarrão;Capuccino;Quentão;Chocolate quente;Vinho quente|Café
+falar|Festa junina|media|Quadrilha;Fogueira;Correio elegante;Pescaria;Bandeirinha|Paçoca
+falar|Animais do mar|media|Polvo;Lula;Arraia;Cavalo-marinho;Água-viva|Tubarão
+falar|Meios de transporte|media|Balsa;Teleférico;Patinete;Charrete;Helicóptero|Ônibus
+falar|Material escolar|media|Apontador;Compasso;Transferidor;Corretivo;Marca-texto|Caderno
+falar|Brinquedos e brincadeiras|media|Peteca;Bambolê;Ioiô;Bolinha de gude;Perna de pau|Bola
+falar|Capitais do Brasil|dificil|Cuiabá;Palmas;Aracaju;Teresina;Macapá|Brasília
+falar|Instrumentos musicais|media|Sanfona;Cuíca;Berimbau;Harpa;Oboé|Violão
+falar|Coisas que aparecem no céu|media|Arco-íris;Pipa;Drone;Balão;Relâmpago|Sol
+falar|Filmes de animação|media|Ratatouille;Madagascar;Up;Valente;Divertida Mente|Frozen
+falar|Sobremesas|media|Manjar;Pavê;Petit gâteau;Quindim;Romeu e Julieta|Pudim
+falar|Ferramentas|media|Alicate;Serrote;Trena;Espátula;Chave inglesa|Martelo
+falar|Partes do corpo|media|Cotovelo;Canela;Axila;Tornozelo;Nuca|Joelho
+falar|Salgados de boteco|media|Bolovo;Croquete;Torresmo;Enroladinho;Bolinho de bacalhau|Coxinha
+falar|Destinos no Brasil|media|Jericoacoara;Bonito;Ouro Preto;Fernando de Noronha;Chapada Diamantina|Rio de Janeiro
+falar|Coisas da hora de dormir|media|Abajur;Despertador;Ronco;Pesadelo;Sonâmbulo|Travesseiro
+falar|Times de futebol|media|Botafogo;Bahia;Fortaleza;Athletico;Vitória|Flamengo
+falar|Marcas de bebida|media|Dolly;Tubaína;Sukita;Kuat;Del Valle|Coca-Cola
+falar|Eletrodomésticos|media|Batedeira;Sanduicheira;Secadora;Umidificador;Cafeteira|Geladeira
+falar|Festa de aniversário|media|Língua de sogra;Chapéu;Lembrancinha;Convite;Pinhata|Bolo
+falar|Animais que botam ovos|dificil|Jacaré;Ornitorrinco;Avestruz;Tartaruga;Sapo|Galinha
+falar|Verbos de movimento|media|Rastejar;Escalar;Mergulhar;Tropeçar;Rodopiar|Correr
+falar|Folclore brasileiro|media|Boitatá;Curupira;Iara;Boto;Cuca|Saci
+falar|Turma da Mônica|dificil|Franjinha;Anjinho;Marina;Rosinha;Xaveco|Cebolinha
+falar|Coisas geladas|media|Iglu;Pinguim;Iceberg;Raspadinha;Açaí|Sorvete
+falar|Lugares pra comprar|media|Quitanda;Sebo;Brechó;Camelô;Atacadão|Shopping
+falar|Frutas tropicais|media|Caju;Graviola;Carambola;Jaca;Cupuaçu|Manga
+falar|Coisas de computador|media|Cabo;Cooler;Pendrive;Webcam;Roteador|Mouse
+falar|Matérias e cursos|media|Filosofia;Sociologia;Artes;Química;Redação|Matemática
+falar|Ritmos musicais|media|Frevo;Maracatu;Xote;Arrocha;Brega funk|Samba
+falar|Bichos de estimação|media|Hamster;Calopsita;Porquinho-da-índia;Iguana;Furão|Cachorro
+falar|Coisas que cheiram bem|media|Café passado;Pão quente;Chuva na terra;Amaciante;Bebê|Perfume
+falar|Jogos de mesa|media|Dominó;Gamão;Ludo;Detetive;War|Xadrez
+falar|Coisas de casamento|media|Padrinho;Buquê;Lua de mel;Daminha;Brinde|Aliança
+falar|Coisas de hospital|media|Maca;Soro;Gesso;Crachá;Jaleco|Injeção
+falar|Coisas de escritório|media|Grampeador;Crachá;Planilha;Reunião;Bebedouro|Computador
+falar|Coisas de academia|media|Anilha;Esteira;Barra fixa;Colchonete;Squeeze|Halter
 
 # ---------------- DESENHAR ----------------
-desenhar|Coisas que voam|facil|Avião;Pássaro;Balão;Foguete;Helicóptero|Borboleta
-desenhar|Frutas amarelas|facil|Banana;Limão;Abacaxi;Maracujá;Manga|Melão
-desenhar|Partes de uma casa|facil|Porta;Janela;Telhado;Chaminé;Cerca|Parede
-desenhar|Bichos que vivem na água|facil|Peixe;Baleia;Polvo;Tubarão;Caranguejo|Golfinho
-desenhar|Instrumentos musicais|media|Violão;Piano;Tambor;Trompete;Violino|Guitarra
-desenhar|Veículos com roda|facil|Carro;Bicicleta;Moto;Ônibus;Patinete|Caminhão
-desenhar|Coisas de Natal|facil|Árvore de Natal;Presente;Papai Noel;Estrela;Meia|Rena
-desenhar|Coisas de Páscoa|facil|Ovo de Páscoa;Coelho;Cesta;Cenoura;Chocolate|Cruz
-desenhar|Coisas numa mesa de jantar|facil|Prato;Garfo;Copo;Faca;Guardanapo|Colher
-desenhar|Coisas do espaço|facil|Foguete;Lua;Planeta;Estrela;Astronauta|Sol
-desenhar|Fenômenos do clima|media|Sol;Chuva;Nuvem;Raio;Arco-íris|Neve
-desenhar|Objetos de escritório|facil|Caneta;Grampeador;Computador;Cadeira;Telefone|Lápis
-desenhar|Animais de estimação|facil|Gato;Cachorro;Peixe;Coelho;Tartaruga|Hamster
-desenhar|Peças de roupa e acessórios|facil|Camisa;Calça;Chapéu;Sapato;Óculos|Vestido
-desenhar|Insetos|media|Borboleta;Abelha;Formiga;Joaninha;Mosquito|Barata
-desenhar|Coisas do mar|media|Barco;Âncora;Concha;Estrela-do-mar;Farol|Peixe
-desenhar|Móveis de casa|facil|Cama;Mesa;Sofá;Armário;Cadeira|Estante
-desenhar|Coisas de circo|media|Palhaço;Trapézio;Barraca;Leão;Malabarista|Mágico
-desenhar|Coisas do campo|media|Trator;Celeiro;Espantalho;Cerca;Vaca|Cavalo
-desenhar|Símbolos de amor|facil|Coração;Cupido;Flecha;Rosa;Aliança|Beijo
-desenhar|Veículos de emergência|media|Ambulância;Caminhão de bombeiros;Viatura;Helicóptero de resgate;Barco salva-vidas|Guincho
-desenhar|Coisas pontudas|media|Lápis;Agulha;Cacto;Espada;Foguete|Faca
-desenhar|Partes de uma árvore|media|Tronco;Folha;Raiz;Galho;Fruto|Flor
-desenhar|Esportes de raquete|media|Tênis;Badminton;Pingue-pongue;Squash;Frescobol|Beach tennis
-desenhar|Construções|media|Escola;Hospital;Igreja;Castelo;Farol|Prédio
-desenhar|Coisas redondas|facil|Roda;Relógio;Pizza;Lua;Moeda|Bola
-desenhar|Coisas de pirata|media|Navio pirata;Tesouro;Papagaio;Mapa do tesouro;Bandeira pirata|Caveira
-desenhar|Utensílios de limpeza|facil|Vassoura;Balde;Rodo;Esponja;Aspirador|Pano
-desenhar|Partes do rosto|facil|Olho;Nariz;Boca;Orelha;Sobrancelha|Queixo
-desenhar|Material de pintura|media|Pincel;Tinta;Tela;Paleta;Cavalete|Lápis
-desenhar|Coisas de praia|facil|Guarda-sol;Prancha;Bola;Balde de areia;Chinelo|Sol
-desenhar|Coisas de bebê|facil|Mamadeira;Chupeta;Berço;Fralda;Chocalho|Carrinho
-desenhar|Esportes na água|media|Natação;Surfe;Remo;Mergulho;Polo aquático|Canoagem
-desenhar|Aves|media|Pinguim;Pato;Galinha;Coruja;Pavão|Papagaio
-desenhar|Ferramentas de jardim|media|Pá;Regador;Enxada;Cortador de grama;Mangueira|Rastelo
-desenhar|Coisas de Halloween|facil|Abóbora;Fantasma;Bruxa;Morcego;Vassoura|Vampiro
-desenhar|Coisas de academia|media|Halter;Esteira;Corda de pular;Bicicleta ergométrica;Bola de pilates|Barra
-desenhar|Aparelhos de tecnologia|facil|Celular;Notebook;Fone de ouvido;Câmera;Drone|Tablet
-desenhar|Pré-história|media|T-Rex;Tricerátopo;Mamute;Vulcão;Caverna|Dinossauro
-desenhar|Flores|facil|Rosa;Girassol;Margarida;Tulipa;Orquídea|Lírio
-desenhar|Utensílios de cozinha|facil|Panela;Frigideira;Garfo;Colher;Ralador|Faca
-desenhar|Símbolos de sorte|media|Trevo;Ferradura;Dado;Estrela cadente;Pé de coelho|Figa
-desenhar|Mundo medieval|media|Castelo;Cavaleiro;Dragão;Espada;Coroa|Rei
-desenhar|Partes de um carro|media|Volante;Pneu;Farol;Porta;Retrovisor|Motor
-desenhar|Itens de super-herói|media|Capa;Máscara;Escudo;Martelo;Teia|Cinto
-desenhar|Objetos mágicos|media|Varinha;Chapéu de bruxo;Bola de cristal;Poção;Tapete voador|Caldeirão
-desenhar|Paisagens da natureza|media|Montanha;Rio;Cachoeira;Vulcão;Floresta|Praia
-desenhar|Lanches|facil|Hambúrguer;Cachorro-quente;Pizza;Sanduíche;Batata frita|Coxinha
-desenhar|Coisas de dentista|media|Dente;Escova de dente;Fio dental;Aparelho;Sorriso|Pasta de dente
-desenhar|Coisas do inverno|facil|Boneco de neve;Gorro;Cachecol;Lareira;Trenó|Luva
+desenhar|Coisas que voam|facil|Pássaro;Balão;Foguete;Helicóptero;Borboleta|Avião
+desenhar|Frutas amarelas|facil|Limão;Abacaxi;Maracujá;Manga;Melão|Banana
+desenhar|Partes de uma casa|facil|Janela;Telhado;Chaminé;Cerca;Parede|Porta
+desenhar|Bichos que vivem na água|facil|Baleia;Polvo;Tubarão;Caranguejo;Golfinho|Peixe
+desenhar|Instrumentos musicais|media|Piano;Tambor;Trompete;Violino;Guitarra|Violão
+desenhar|Veículos com roda|facil|Bicicleta;Moto;Ônibus;Patinete;Caminhão|Carro
+desenhar|Coisas de Natal|facil|Presente;Papai Noel;Estrela;Meia;Rena|Árvore de Natal
+desenhar|Coisas de Páscoa|facil|Coelho;Cesta;Cenoura;Chocolate;Cruz|Ovo de Páscoa
+desenhar|Coisas numa mesa de jantar|facil|Garfo;Copo;Faca;Guardanapo;Colher|Prato
+desenhar|Coisas do espaço|facil|Lua;Planeta;Estrela;Astronauta;Sol|Foguete
+desenhar|Fenômenos do clima|media|Chuva;Nuvem;Raio;Arco-íris;Neve|Sol
+desenhar|Objetos de escritório|facil|Grampeador;Computador;Cadeira;Telefone;Lápis|Caneta
+desenhar|Animais de estimação|facil|Cachorro;Peixe;Coelho;Tartaruga;Hamster|Gato
+desenhar|Peças de roupa e acessórios|facil|Calça;Chapéu;Sapato;Óculos;Vestido|Camisa
+desenhar|Insetos|media|Abelha;Formiga;Joaninha;Mosquito;Barata|Borboleta
+desenhar|Coisas do mar|media|Âncora;Concha;Estrela-do-mar;Farol;Peixe|Barco
+desenhar|Móveis de casa|facil|Mesa;Sofá;Armário;Cadeira;Estante|Cama
+desenhar|Coisas de circo|media|Trapézio;Barraca;Leão;Malabarista;Mágico|Palhaço
+desenhar|Coisas do campo|media|Celeiro;Espantalho;Cerca;Vaca;Cavalo|Trator
+desenhar|Símbolos de amor|facil|Cupido;Flecha;Rosa;Aliança;Beijo|Coração
+desenhar|Veículos de emergência|media|Caminhão de bombeiros;Viatura;Helicóptero de resgate;Barco salva-vidas;Guincho|Ambulância
+desenhar|Coisas pontudas|media|Agulha;Cacto;Espada;Foguete;Faca|Lápis
+desenhar|Partes de uma árvore|media|Folha;Raiz;Galho;Fruto;Flor|Tronco
+desenhar|Esportes de raquete|media|Badminton;Pingue-pongue;Squash;Frescobol;Beach tennis|Tênis
+desenhar|Construções|media|Hospital;Igreja;Castelo;Farol;Prédio|Escola
+desenhar|Coisas redondas|facil|Relógio;Pizza;Lua;Moeda;Bola|Roda
+desenhar|Coisas de pirata|media|Tesouro;Papagaio;Mapa do tesouro;Bandeira pirata;Caveira|Navio pirata
+desenhar|Utensílios de limpeza|facil|Balde;Rodo;Esponja;Aspirador;Pano|Vassoura
+desenhar|Partes do rosto|facil|Nariz;Boca;Orelha;Sobrancelha;Queixo|Olho
+desenhar|Material de pintura|media|Tinta;Tela;Paleta;Cavalete;Lápis|Pincel
+desenhar|Coisas de praia|facil|Prancha;Bola;Balde de areia;Chinelo;Sol|Guarda-sol
+desenhar|Coisas de bebê|facil|Chupeta;Berço;Fralda;Chocalho;Carrinho|Mamadeira
+desenhar|Esportes na água|media|Surfe;Remo;Mergulho;Polo aquático;Canoagem|Natação
+desenhar|Aves|media|Pato;Galinha;Coruja;Pavão;Papagaio|Pinguim
+desenhar|Ferramentas de jardim|media|Regador;Enxada;Cortador de grama;Mangueira;Rastelo|Pá
+desenhar|Coisas de Halloween|facil|Fantasma;Bruxa;Morcego;Vassoura;Vampiro|Abóbora
+desenhar|Coisas de academia|media|Esteira;Corda de pular;Bicicleta ergométrica;Bola de pilates;Barra|Halter
+desenhar|Aparelhos de tecnologia|facil|Notebook;Fone de ouvido;Câmera;Drone;Tablet|Celular
+desenhar|Pré-história|media|Tricerátopo;Mamute;Vulcão;Caverna;Dinossauro|T-Rex
+desenhar|Flores|facil|Girassol;Margarida;Tulipa;Orquídea;Lírio|Rosa
+desenhar|Utensílios de cozinha|facil|Frigideira;Garfo;Colher;Ralador;Faca|Panela
+desenhar|Símbolos de sorte|media|Ferradura;Dado;Estrela cadente;Pé de coelho;Figa|Trevo
+desenhar|Mundo medieval|media|Cavaleiro;Dragão;Espada;Coroa;Rei|Castelo
+desenhar|Partes de um carro|media|Pneu;Farol;Porta;Retrovisor;Motor|Volante
+desenhar|Itens de super-herói|media|Máscara;Escudo;Martelo;Teia;Cinto|Capa
+desenhar|Objetos mágicos|media|Chapéu de bruxo;Bola de cristal;Poção;Tapete voador;Caldeirão|Varinha
+desenhar|Paisagens da natureza|media|Rio;Cachoeira;Vulcão;Floresta;Praia|Montanha
+desenhar|Lanches|facil|Cachorro-quente;Pizza;Sanduíche;Batata frita;Coxinha|Hambúrguer
+desenhar|Coisas de dentista|media|Escova de dente;Fio dental;Aparelho;Sorriso;Pasta de dente|Dente
+desenhar|Coisas do inverno|facil|Gorro;Cachecol;Lareira;Trenó;Luva|Boneco de neve
 
 # ---------------- MÍMICA ----------------
-mimica|Profissões|facil|Médico;Bombeiro;Cozinheiro;Dentista;Cabeleireiro|Policial
-mimica|Esportes|facil|Natação;Boxe;Golfe;Surfe;Basquete|Futebol
-mimica|Animais|facil|Macaco;Elefante;Cobra;Pinguim;Canguru|Coelho
-mimica|Rotina da manhã|facil|Escovar os dentes;Tomar banho;Tomar café;Acordar;Se vestir|Espreguiçar
-mimica|Ações de cozinha|media|Cortar cebola;Mexer a panela;Bater ovos;Abrir lata;Lavar louça|Fritar ovo
-mimica|Tocar instrumento|media|Violão;Bateria;Trompete;Piano;Violino|Guitarra
-mimica|Emoções|facil|Alegria;Raiva;Medo;Tristeza;Surpresa|Nojo
-mimica|Exercícios de academia|media|Levantar peso;Correr na esteira;Pular corda;Alongar;Remar|Agachar
-mimica|Filmes com animais|media|Tubarão;Rei Leão;King Kong;Procurando Nemo;101 Dálmatas|Madagascar
-mimica|Tarefas domésticas|facil|Varrer;Passar roupa;Lavar louça;Regar planta;Estender roupa|Passar pano
-mimica|Coisas que se faz na praia|facil|Nadar;Surfar;Fazer castelo de areia;Passar protetor;Jogar frescobol|Tomar sol
-mimica|Super-heróis|facil|Super-Homem;Batman;Homem-Aranha;Hulk;Mulher-Maravilha|Capitão América
-mimica|Ações de viagem|media|Arrumar mala;Tirar foto;Pegar táxi;Fazer check-in;Ler mapa|Pegar avião
-mimica|Animais de fazenda|facil|Vaca;Galinha;Porco;Cavalo;Ovelha|Boi
-mimica|Danças|media|Samba;Forró;Balé;Break;Valsa|Tango
-mimica|Trabalho de escritório|media|Digitar;Atender telefone;Imprimir;Carimbar;Grampear|Escrever
-mimica|Coisas do trânsito|media|Dirigir;Frear;Buzinar;Pedir carona;Trocar pneu|Estacionar
-mimica|Hobbies|facil|Pescar;Pintar;Fotografar;Jardinar;Tocar violão|Ler
-mimica|Famosos reais|dificil|Tarzan;Charlie Chaplin;Elvis Presley;Michael Jackson;Rei Pelé|Neymar
-mimica|Coisas que bebê faz|facil|Engatinhar;Chorar;Chupar chupeta;Dar tchau;Dormir|Mamar
-mimica|Consulta médica|media|Medir pressão;Examinar garganta;Tomar injeção;Ouvir o coração;Engessar|Medir febre
-mimica|Lutas e artes marciais|media|Boxe;Judô;Karatê;Capoeira;Esgrima|Jiu-jitsu
-mimica|Animais selvagens|facil|Leão;Girafa;Gorila;Crocodilo;Tigre|Macaco
-mimica|Coisas de festa|facil|Soprar vela;Cantar parabéns;Abrir presente;Estourar balão;Dançar|Comer bolo
-mimica|Quando faz frio|facil|Tremer;Esquiar;Fazer boneco de neve;Tomar chocolate quente;Vestir casaco|Esfregar as mãos
-mimica|Quando faz calor|facil|Tomar sol;Se abanar;Tomar sorvete;Nadar;Passar protetor|Suar
-mimica|Ações no mercado|media|Empurrar carrinho;Pesar fruta;Passar no caixa;Escolher produto;Embalar compras|Pegar fila
-mimica|Rotina da noite|facil|Escovar os dentes;Vestir pijama;Apagar a luz;Ler antes de dormir;Ressonar|Dormir
-mimica|Coisas que se faz no celular|facil|Tirar selfie;Digitar mensagem;Atender ligação;Jogar;Ouvir música|Mandar áudio
-mimica|Aventuras|media|Escalar;Mergulhar;Pular de paraquedas;Acampar;Andar de balão|Fazer trilha
-mimica|Esportes de raquete|media|Tênis;Pingue-pongue;Badminton;Squash;Frescobol|Beach tennis
-mimica|Brincadeiras de rua|facil|Pular amarelinha;Soltar pipa;Brincar de pega-pega;Jogar bolinha de gude;Pular corda|Jogar bola
-mimica|Receitas|media|Fazer pizza;Fazer pipoca;Fazer café;Fazer bolo;Fazer omelete|Fazer pão
-mimica|Cuidados no banheiro|facil|Escovar os dentes;Pentear o cabelo;Tomar banho;Fazer a barba;Lavar as mãos|Lavar o rosto
-mimica|Gestos|facil|Dar tchau;Aplaudir;Fazer joinha;Mandar beijo;Piscar|Fazer coração
-mimica|Veículos|media|Moto;Helicóptero;Barco a remo;Trem;Bicicleta|Carro
-mimica|Personagens de desenho|media|Chaves;Mônica;Bob Esponja;Pikachu;Homer Simpson|Mickey
-mimica|Artistas de circo|media|Malabarista;Palhaço;Equilibrista;Mágico;Domador de leão|Trapezista
-mimica|Esportes de bola|facil|Futebol;Vôlei;Basquete;Handebol;Tênis|Queimada
-mimica|Comendo e bebendo|media|Comer espaguete;Tomar sopa;Comer melancia;Mascar chiclete;Descascar laranja|Tomar sorvete
-mimica|Animais do mar|media|Tubarão;Caranguejo;Polvo;Foca;Tartaruga|Peixe
-mimica|Cenas românticas|media|Dar flores;Beijar a mão;Pedir em casamento;Dançar valsa;Fazer serenata|Abraçar
-mimica|Cenas de sala de aula|facil|Levantar a mão;Escrever no quadro;Fazer prova;Apagar o quadro;Ler em voz alta|Colar na prova
-mimica|Bebidas|facil|Brindar;Tomar café;Beber água;Servir chá;Espremer limão|Tomar suco
-mimica|Esportes radicais|media|Skate;Paraquedismo;Bungee jump;Rafting;Surfe|Asa-delta
-mimica|Ofícios|media|Pedreiro;Pintor;Jardineiro;Eletricista;Sapateiro|Mecânico
-mimica|Cuidados pessoais|facil|Passar maquiagem;Fazer a barba;Pintar a unha;Secar o cabelo;Passar perfume|Pentear o cabelo
-mimica|Torcida no estádio|facil|Comemorar gol;Bater palma;Vaiar o juiz;Balançar bandeira;Cantar na arquibancada|Gritar
-mimica|Brincadeiras de criança|facil|Andar de bicicleta;Andar de balanço;Escorregar;Subir em árvore;Brincar de esconde-esconde|Pular corda
-mimica|Sons de bicho|facil|Latir;Miar;Ronronar;Cacarejar;Uivar|Mugir
+mimica|Profissões|facil|Bombeiro;Cozinheiro;Dentista;Cabeleireiro;Policial|Médico
+mimica|Esportes|facil|Boxe;Golfe;Surfe;Basquete;Futebol|Natação
+mimica|Animais|facil|Elefante;Cobra;Pinguim;Canguru;Coelho|Macaco
+mimica|Rotina da manhã|facil|Tomar banho;Tomar café;Acordar;Se vestir;Espreguiçar|Escovar os dentes
+mimica|Ações de cozinha|media|Mexer a panela;Bater ovos;Abrir lata;Lavar louça;Fritar ovo|Cortar cebola
+mimica|Tocar instrumento|media|Bateria;Trompete;Piano;Violino;Guitarra|Violão
+mimica|Emoções|facil|Raiva;Medo;Tristeza;Surpresa;Nojo|Alegria
+mimica|Exercícios de academia|media|Correr na esteira;Pular corda;Alongar;Remar;Agachar|Levantar peso
+mimica|Filmes com animais|media|Rei Leão;King Kong;Procurando Nemo;101 Dálmatas;Madagascar|Tubarão
+mimica|Tarefas domésticas|facil|Passar roupa;Lavar louça;Regar planta;Estender roupa;Passar pano|Varrer
+mimica|Coisas que se faz na praia|facil|Surfar;Fazer castelo de areia;Passar protetor;Jogar frescobol;Tomar sol|Nadar
+mimica|Super-heróis|facil|Batman;Homem-Aranha;Hulk;Mulher-Maravilha;Capitão América|Super-Homem
+mimica|Ações de viagem|media|Tirar foto;Pegar táxi;Fazer check-in;Ler mapa;Pegar avião|Arrumar mala
+mimica|Animais de fazenda|facil|Galinha;Porco;Cavalo;Ovelha;Boi|Vaca
+mimica|Danças|media|Forró;Balé;Break;Valsa;Tango|Samba
+mimica|Trabalho de escritório|media|Atender telefone;Imprimir;Carimbar;Grampear;Escrever|Digitar
+mimica|Coisas do trânsito|media|Frear;Buzinar;Pedir carona;Trocar pneu;Estacionar|Dirigir
+mimica|Hobbies|facil|Pintar;Fotografar;Jardinar;Tocar violão;Ler|Pescar
+mimica|Famosos reais|dificil|Charlie Chaplin;Elvis Presley;Michael Jackson;Rei Pelé;Neymar|Tarzan
+mimica|Coisas que bebê faz|facil|Chorar;Chupar chupeta;Dar tchau;Dormir;Mamar|Engatinhar
+mimica|Consulta médica|media|Examinar garganta;Tomar injeção;Ouvir o coração;Engessar;Medir febre|Medir pressão
+mimica|Lutas e artes marciais|media|Judô;Karatê;Capoeira;Esgrima;Jiu-jitsu|Boxe
+mimica|Animais selvagens|facil|Girafa;Gorila;Crocodilo;Tigre;Macaco|Leão
+mimica|Coisas de festa|facil|Cantar parabéns;Abrir presente;Estourar balão;Dançar;Comer bolo|Soprar vela
+mimica|Quando faz frio|facil|Esquiar;Fazer boneco de neve;Tomar chocolate quente;Vestir casaco;Esfregar as mãos|Tremer
+mimica|Quando faz calor|facil|Se abanar;Tomar sorvete;Nadar;Passar protetor;Suar|Tomar sol
+mimica|Ações no mercado|media|Pesar fruta;Passar no caixa;Escolher produto;Embalar compras;Pegar fila|Empurrar carrinho
+mimica|Rotina da noite|facil|Vestir pijama;Apagar a luz;Ler antes de dormir;Ressonar;Dormir|Escovar os dentes
+mimica|Coisas que se faz no celular|facil|Digitar mensagem;Atender ligação;Jogar;Ouvir música;Mandar áudio|Tirar selfie
+mimica|Aventuras|media|Mergulhar;Pular de paraquedas;Acampar;Andar de balão;Fazer trilha|Escalar
+mimica|Esportes de raquete|media|Pingue-pongue;Badminton;Squash;Frescobol;Beach tennis|Tênis
+mimica|Brincadeiras de rua|facil|Soltar pipa;Brincar de pega-pega;Jogar bolinha de gude;Pular corda;Jogar bola|Pular amarelinha
+mimica|Receitas|media|Fazer pipoca;Fazer café;Fazer bolo;Fazer omelete;Fazer pão|Fazer pizza
+mimica|Cuidados no banheiro|facil|Pentear o cabelo;Tomar banho;Fazer a barba;Lavar as mãos;Lavar o rosto|Escovar os dentes
+mimica|Gestos|facil|Aplaudir;Fazer joinha;Mandar beijo;Piscar;Fazer coração|Dar tchau
+mimica|Veículos|media|Helicóptero;Barco a remo;Trem;Bicicleta;Carro|Moto
+mimica|Personagens de desenho|media|Mônica;Bob Esponja;Pikachu;Homer Simpson;Mickey|Chaves
+mimica|Artistas de circo|media|Palhaço;Equilibrista;Mágico;Domador de leão;Trapezista|Malabarista
+mimica|Esportes de bola|facil|Vôlei;Basquete;Handebol;Tênis;Queimada|Futebol
+mimica|Comendo e bebendo|media|Tomar sopa;Comer melancia;Mascar chiclete;Descascar laranja;Tomar sorvete|Comer espaguete
+mimica|Animais do mar|media|Caranguejo;Polvo;Foca;Tartaruga;Peixe|Tubarão
+mimica|Cenas românticas|media|Beijar a mão;Pedir em casamento;Dançar valsa;Fazer serenata;Abraçar|Dar flores
+mimica|Cenas de sala de aula|facil|Escrever no quadro;Fazer prova;Apagar o quadro;Ler em voz alta;Colar na prova|Levantar a mão
+mimica|Bebidas|facil|Tomar café;Beber água;Servir chá;Espremer limão;Tomar suco|Brindar
+mimica|Esportes radicais|media|Paraquedismo;Bungee jump;Rafting;Surfe;Asa-delta|Skate
+mimica|Ofícios|media|Pintor;Jardineiro;Eletricista;Sapateiro;Mecânico|Pedreiro
+mimica|Cuidados pessoais|facil|Fazer a barba;Pintar a unha;Secar o cabelo;Passar perfume;Pentear o cabelo|Passar maquiagem
+mimica|Torcida no estádio|facil|Bater palma;Vaiar o juiz;Balançar bandeira;Cantar na arquibancada;Gritar|Comemorar gol
+mimica|Brincadeiras de criança|facil|Andar de balanço;Escorregar;Subir em árvore;Brincar de esconde-esconde;Pular corda|Andar de bicicleta
+mimica|Sons de bicho|facil|Miar;Ronronar;Cacarejar;Uivar;Mugir|Latir
 
 # ---------------- CANTAROLAR ----------------
-cantarolar|Músicas do Roberto Carlos|media|Detalhes;Emoções;O Calhambeque;Como é Grande o Meu Amor por Você;Jesus Cristo|Esse Cara Sou Eu
-cantarolar|Músicas da Legião Urbana|media|Pais e Filhos;Tempo Perdido;Eduardo e Mônica;Faroeste Caboclo;Será|Que País É Este
-cantarolar|Músicas dos Beatles|media|Yesterday;Let It Be;Hey Jude;Help!;Come Together|Here Comes the Sun
-cantarolar|Músicas de Natal|facil|Noite Feliz;Jingle Bells;Bate o Sino;Então é Natal;Boas Festas|All I Want for Christmas Is You
-cantarolar|Cantigas infantis|facil|Ciranda Cirandinha;Cai Cai Balão;Escravos de Jó;Pirulito que Bate Bate;O Cravo Brigou com a Rosa|Atirei o Pau no Gato
-cantarolar|Músicas do Queen|media|Bohemian Rhapsody;We Will Rock You;Another One Bites the Dust;Don't Stop Me Now;Somebody to Love|We Are the Champions
-cantarolar|Músicas do Michael Jackson|media|Billie Jean;Thriller;Beat It;Smooth Criminal;Bad|Black or White
-cantarolar|Músicas dos Titãs|media|Epitáfio;Comida;Sonífera Ilha;Polícia;Flores|Marvin
-cantarolar|Músicas do Tim Maia|media|Azul da Cor do Mar;Do Leme ao Pontal;Descobridor dos Sete Mares;Gostava Tanto de Você;Primavera|Não Quero Dinheiro
-cantarolar|Músicas do Skank|media|Garota Nacional;Jackie Tequila;Vou Deixar;Resposta;Ainda Gosto Dela|Te Ver
-cantarolar|Músicas do Charlie Brown Jr.|media|Zóio de Lula;Só os Loucos Sabem;Lugar ao Sol;Proibida pra Mim;Dias de Luta, Dias de Glória|Céu Azul
-cantarolar|Músicas da Anitta|facil|Envolver;Vai Malandra;Girl from Rio;Show das Poderosas;Bang|Paradinha
-cantarolar|Músicas do Djavan|dificil|Oceano;Sina;Se;Faltando um Pedaço;Esquinas|Flor de Lis
-cantarolar|Bossa nova|media|Garota de Ipanema;Chega de Saudade;Corcovado;Desafinado;Wave|Águas de Março
-cantarolar|Músicas do Luiz Gonzaga|media|Asa Branca;Baião;Qui Nem Jiló;Olha pro Céu;Vozes da Seca|O Xote das Meninas
-cantarolar|Músicas do Cazuza|media|Exagerado;Codinome Beija-Flor;O Tempo Não Para;Ideologia;Brasil|Faz Parte do Meu Show
-cantarolar|Músicas dos Mamonas Assassinas|facil|Pelados em Santos;Vira-Vira;Robocop Gay;1406;Lá Vem o Alemão|Mundo Animal
-cantarolar|Músicas da Ivete Sangalo|media|Sorte Grande;Festa;Abalou;Na Base do Beijo;Quando a Chuva Passar|Arerê
-cantarolar|Músicas dos Paralamas do Sucesso|media|Alagados;Meu Erro;Lourinha Bombril;Vital e Sua Moto;Uma Brasileira|Lanterna dos Afogados
-cantarolar|Sertanejo clássico|media|Evidências;Fio de Cabelo;Pense em Mim;Boate Azul;É o Amor|Entre Tapas e Beijos
-cantarolar|Músicas de filmes da Disney|facil|Let It Go;Hakuna Matata;Can You Feel the Love Tonight;A Whole New World;How Far I'll Go|Amigo Estou Aqui
-cantarolar|Músicas do ABBA|media|Dancing Queen;Mamma Mia;Waterloo;Fernando;Gimme Gimme Gimme|The Winner Takes It All
-cantarolar|Músicas do Elvis Presley|media|Love Me Tender;Jailhouse Rock;Can't Help Falling in Love;Suspicious Minds;Hound Dog|Always on My Mind
-cantarolar|Músicas de festa junina|facil|Pula Fogueira;Olha pro Céu;Capelinha de Melão;Esperando na Janela;Chegou a Hora da Fogueira|Cai Cai Balão
-cantarolar|Músicas do Raul Seixas|media|Maluco Beleza;Sociedade Alternativa;Gita;Metamorfose Ambulante;Ouro de Tolo|Tente Outra Vez
-cantarolar|Músicas do Gilberto Gil|media|Aquele Abraço;Andar com Fé;Realce;Domingo no Parque;Expresso 2222|Vamos Fugir
-cantarolar|Músicas da Beyoncé|media|Halo;Crazy in Love;Single Ladies;Irreplaceable;Formation|If I Were a Boy
-cantarolar|Músicas da Rihanna|media|Umbrella;Diamonds;We Found Love;Work;Only Girl|Don't Stop the Music
-cantarolar|Músicas do Coldplay|media|Yellow;Viva la Vida;Fix You;Clocks;The Scientist|Paradise
-cantarolar|Músicas do Oasis|media|Wonderwall;Don't Look Back in Anger;Champagne Supernova;Live Forever;Supersonic|Stop Crying Your Heart Out
-cantarolar|Músicas do Nirvana|media|Smells Like Teen Spirit;Come as You Are;Lithium;Heart-Shaped Box;All Apologies|About a Girl
-cantarolar|Músicas da Madonna|media|Like a Prayer;Vogue;Material Girl;La Isla Bonita;Holiday|Like a Virgin
-cantarolar|Músicas da Britney Spears|media|Toxic;...Baby One More Time;Oops!... I Did It Again;Gimme More;Stronger|Womanizer
-cantarolar|Músicas do Bruno Mars|facil|Uptown Funk;Just the Way You Are;Grenade;Locked Out of Heaven;The Lazy Song|When I Was Your Man
-cantarolar|Músicas do Ed Sheeran|facil|Shape of You;Perfect;Thinking Out Loud;Photograph;Castle on the Hill|Bad Habits
-cantarolar|Músicas da Taylor Swift|facil|Shake It Off;Blank Space;Love Story;Anti-Hero;Bad Blood|Cruel Summer
-cantarolar|Músicas da Adele|facil|Hello;Someone Like You;Rolling in the Deep;Skyfall;Easy on Me|Set Fire to the Rain
-cantarolar|Músicas que animam qualquer festa|facil|Parabéns pra Você;Ai Se Eu Te Pego;Macarena;Lepo Lepo;Aquarela|Evidências
-cantarolar|Rock brasileiro dos anos 80|media|Inútil;Bete Balanço;Óculos;Pro Dia Nascer Feliz;Selvagem|Tempo Perdido
-cantarolar|Samba clássico|media|Aquarela do Brasil;Mas que Nada;Deixa a Vida Me Levar;Trem das Onze;Alvorada|Não Deixe o Samba Morrer
-cantarolar|Músicas de trilha de filme|media|My Heart Will Go On;Eye of the Tiger;I Will Always Love You;Gonna Fly Now;Circle of Life|Shallow
-cantarolar|Hits dos anos 80|media|Take On Me;Africa;Girls Just Want to Have Fun;Livin' on a Prayer;Sweet Child o' Mine|Billie Jean
-cantarolar|Músicas da Marisa Monte|dificil|Ainda Lembro;Amor I Love You;Beija Eu;Ainda Bem;Segue o Seco|Bem Que Se Quis
-cantarolar|Hinos e marchas|media|Hino Nacional Brasileiro;Hino da Independência;Marcha Soldado;Ode à Alegria;Marcha Nupcial|Marcha Fúnebre
-cantarolar|Músicas com bicho|facil|Boi da Cara Preta;Baby Shark;Eye of the Tiger;Atirei o Pau no Gato;Sapo Cururu|O Sapo Não Lava o Pé
-cantarolar|Rap internacional|media|Lose Yourself;In da Club;Empire State of Mind;Gangsta's Paradise;Stan|The Real Slim Shady
-cantarolar|Músicas da Pitty|media|Máscara;Admirável Chip Novo;Na Minha Pele;Me Adora;Equalize|Na Sua Estante
-cantarolar|Músicas do Bob Marley|media|One Love;Three Little Birds;No Woman No Cry;Redemption Song;Is This Love|Could You Be Loved
-cantarolar|Músicas do Frank Sinatra|media|My Way;New York New York;Fly Me to the Moon;Strangers in the Night;Come Fly with Me|The Way You Look Tonight
-cantarolar|Músicas do Jota Quest|media|Dias Melhores;Fácil;Do Seu Lado;Encontrar Alguém;Oxigênio|Só Hoje
+cantarolar|Músicas do Roberto Carlos|media|Emoções;O Calhambeque;Como é Grande o Meu Amor por Você;Jesus Cristo;Esse Cara Sou Eu|Detalhes
+cantarolar|Músicas da Legião Urbana|media|Tempo Perdido;Eduardo e Mônica;Faroeste Caboclo;Será;Que País É Este|Pais e Filhos
+cantarolar|Músicas dos Beatles|media|Let It Be;Hey Jude;Help!;Come Together;Here Comes the Sun|Yesterday
+cantarolar|Músicas de Natal|facil|Jingle Bells;Bate o Sino;Então é Natal;Boas Festas;All I Want for Christmas Is You|Noite Feliz
+cantarolar|Cantigas infantis|facil|Cai Cai Balão;Escravos de Jó;Pirulito que Bate Bate;O Cravo Brigou com a Rosa;Atirei o Pau no Gato|Ciranda Cirandinha
+cantarolar|Músicas do Queen|media|We Will Rock You;Another One Bites the Dust;Don't Stop Me Now;Somebody to Love;We Are the Champions|Bohemian Rhapsody
+cantarolar|Músicas do Michael Jackson|media|Thriller;Beat It;Smooth Criminal;Bad;Black or White|Billie Jean
+cantarolar|Músicas dos Titãs|media|Comida;Sonífera Ilha;Polícia;Flores;Marvin|Epitáfio
+cantarolar|Músicas do Tim Maia|media|Do Leme ao Pontal;Descobridor dos Sete Mares;Gostava Tanto de Você;Primavera;Não Quero Dinheiro|Azul da Cor do Mar
+cantarolar|Músicas do Skank|media|Jackie Tequila;Vou Deixar;Resposta;Ainda Gosto Dela;Te Ver|Garota Nacional
+cantarolar|Músicas do Charlie Brown Jr.|media|Só os Loucos Sabem;Lugar ao Sol;Proibida pra Mim;Dias de Luta, Dias de Glória;Céu Azul|Zóio de Lula
+cantarolar|Músicas da Anitta|facil|Vai Malandra;Girl from Rio;Show das Poderosas;Bang;Paradinha|Envolver
+cantarolar|Músicas do Djavan|dificil|Sina;Se;Faltando um Pedaço;Esquinas;Flor de Lis|Oceano
+cantarolar|Bossa nova|media|Chega de Saudade;Corcovado;Desafinado;Wave;Águas de Março|Garota de Ipanema
+cantarolar|Músicas do Luiz Gonzaga|media|Baião;Qui Nem Jiló;Olha pro Céu;Vozes da Seca;O Xote das Meninas|Asa Branca
+cantarolar|Músicas do Cazuza|media|Codinome Beija-Flor;O Tempo Não Para;Ideologia;Brasil;Faz Parte do Meu Show|Exagerado
+cantarolar|Músicas dos Mamonas Assassinas|facil|Vira-Vira;Robocop Gay;1406;Lá Vem o Alemão;Mundo Animal|Pelados em Santos
+cantarolar|Músicas da Ivete Sangalo|media|Festa;Abalou;Na Base do Beijo;Quando a Chuva Passar;Arerê|Sorte Grande
+cantarolar|Músicas dos Paralamas do Sucesso|media|Meu Erro;Lourinha Bombril;Vital e Sua Moto;Uma Brasileira;Lanterna dos Afogados|Alagados
+cantarolar|Sertanejo clássico|media|Fio de Cabelo;Pense em Mim;Boate Azul;É o Amor;Entre Tapas e Beijos|Evidências
+cantarolar|Músicas de filmes da Disney|facil|Hakuna Matata;Can You Feel the Love Tonight;A Whole New World;How Far I'll Go;Amigo Estou Aqui|Let It Go
+cantarolar|Músicas do ABBA|media|Mamma Mia;Waterloo;Fernando;Gimme Gimme Gimme;The Winner Takes It All|Dancing Queen
+cantarolar|Músicas do Elvis Presley|media|Jailhouse Rock;Can't Help Falling in Love;Suspicious Minds;Hound Dog;Always on My Mind|Love Me Tender
+cantarolar|Músicas de festa junina|facil|Olha pro Céu;Capelinha de Melão;Esperando na Janela;Chegou a Hora da Fogueira;Cai Cai Balão|Pula Fogueira
+cantarolar|Músicas do Raul Seixas|media|Sociedade Alternativa;Gita;Metamorfose Ambulante;Ouro de Tolo;Tente Outra Vez|Maluco Beleza
+cantarolar|Músicas do Gilberto Gil|media|Andar com Fé;Realce;Domingo no Parque;Expresso 2222;Vamos Fugir|Aquele Abraço
+cantarolar|Músicas da Beyoncé|media|Crazy in Love;Single Ladies;Irreplaceable;Formation;If I Were a Boy|Halo
+cantarolar|Músicas da Rihanna|media|Diamonds;We Found Love;Work;Only Girl;Don't Stop the Music|Umbrella
+cantarolar|Músicas do Coldplay|media|Viva la Vida;Fix You;Clocks;The Scientist;Paradise|Yellow
+cantarolar|Músicas do Oasis|media|Don't Look Back in Anger;Champagne Supernova;Live Forever;Supersonic;Stop Crying Your Heart Out|Wonderwall
+cantarolar|Músicas do Nirvana|media|Come as You Are;Lithium;Heart-Shaped Box;All Apologies;About a Girl|Smells Like Teen Spirit
+cantarolar|Músicas da Madonna|media|Vogue;Material Girl;La Isla Bonita;Holiday;Like a Virgin|Like a Prayer
+cantarolar|Músicas da Britney Spears|media|...Baby One More Time;Oops!... I Did It Again;Gimme More;Stronger;Womanizer|Toxic
+cantarolar|Músicas do Bruno Mars|facil|Just the Way You Are;Grenade;Locked Out of Heaven;The Lazy Song;When I Was Your Man|Uptown Funk
+cantarolar|Músicas do Ed Sheeran|facil|Perfect;Thinking Out Loud;Photograph;Castle on the Hill;Bad Habits|Shape of You
+cantarolar|Músicas da Taylor Swift|facil|Blank Space;Love Story;Anti-Hero;Bad Blood;Cruel Summer|Shake It Off
+cantarolar|Músicas da Adele|facil|Someone Like You;Rolling in the Deep;Skyfall;Easy on Me;Set Fire to the Rain|Hello
+cantarolar|Músicas que animam qualquer festa|facil|Ai Se Eu Te Pego;Macarena;Lepo Lepo;Aquarela;Evidências|Parabéns pra Você
+cantarolar|Rock brasileiro dos anos 80|media|Bete Balanço;Óculos;Pro Dia Nascer Feliz;Selvagem;Tempo Perdido|Inútil
+cantarolar|Samba clássico|media|Mas que Nada;Deixa a Vida Me Levar;Trem das Onze;Alvorada;Não Deixe o Samba Morrer|Aquarela do Brasil
+cantarolar|Músicas de trilha de filme|media|Eye of the Tiger;I Will Always Love You;Gonna Fly Now;Circle of Life;Shallow|My Heart Will Go On
+cantarolar|Hits dos anos 80|media|Africa;Girls Just Want to Have Fun;Livin' on a Prayer;Sweet Child o' Mine;Billie Jean|Take On Me
+cantarolar|Músicas da Marisa Monte|dificil|Amor I Love You;Beija Eu;Ainda Bem;Segue o Seco;Bem Que Se Quis|Ainda Lembro
+cantarolar|Hinos e marchas|media|Hino da Independência;Marcha Soldado;Ode à Alegria;Marcha Nupcial;Marcha Fúnebre|Hino Nacional Brasileiro
+cantarolar|Músicas com bicho|facil|Baby Shark;Eye of the Tiger;Atirei o Pau no Gato;Sapo Cururu;O Sapo Não Lava o Pé|Boi da Cara Preta
+cantarolar|Rap internacional|media|In da Club;Empire State of Mind;Gangsta's Paradise;Stan;The Real Slim Shady|Lose Yourself
+cantarolar|Músicas da Pitty|media|Admirável Chip Novo;Na Minha Pele;Me Adora;Equalize;Na Sua Estante|Máscara
+cantarolar|Músicas do Bob Marley|media|Three Little Birds;No Woman No Cry;Redemption Song;Is This Love;Could You Be Loved|One Love
+cantarolar|Músicas do Frank Sinatra|media|New York New York;Fly Me to the Moon;Strangers in the Night;Come Fly with Me;The Way You Look Tonight|My Way
+cantarolar|Músicas do Jota Quest|media|Fácil;Do Seu Lado;Encontrar Alguém;Oxigênio;Só Hoje|Dias Melhores

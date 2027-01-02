@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { RedeControle } from '../kart/rede/rede.js'
+import { inscrever } from '../../lib/competitivo.js'
 import { Celular } from './sessao/celular.js'
 import { CORES, CORES_ROTA } from './cena/layout.js'
 import { tabuleiros } from './dados/tabuleiros.js'
@@ -39,6 +40,8 @@ export default function PartyCelular({ codigo, identificador }) {
     return () => { cancelar = true; clearTimeout(timer); clearInterval(intervalo); rede.current?.fechar() }
   }, [codigo, conectado, phone])
   useTelaAcesa(conectado)
+  const partidaComp = phone.estado?.competitivo
+  useEffect(() => { if (partidaComp) inscrever(partidaComp, phone.id, phone.nome) }, [partidaComp, phone])
 
   if (!conectado) return <Entrada codigo={codigo} nome={rascunho} aoMudar={setRascunho} aoEntrar={() => {
     if (!rascunho.trim()) return

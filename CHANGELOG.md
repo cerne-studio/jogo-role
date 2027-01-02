@@ -10,9 +10,34 @@ Registro de alterações. Mais recente no topo.
 
 ---
 
-## 2026-12-30 — Claude
+## 2027-01-02 — Claude
 - Draft FC: a roleta de letras virou **leilão** (`draft/DraftLeilao.jsx`, `leilaoUtils.js`): 100 moedas, 11 titulares + 4 reservas, lances em turnos de 10 s; sozinho vira mercado (compra ou passa). Com 8 pessoas passa de 1 hora.
-- Precisa da `db/046_draft_leilao.sql`; scripts `bots-draft`/`e2e-*` adaptados (não executados).
+- Precisa da `db/050_draft_leilao.sql`; scripts `bots-draft`/`e2e-*` adaptados (não executados).
+
+## 2027-01-02 — Claude
+- Jogo novo: Golpe (blefe com cargos secretos, 3 a 8, TV ou só celulares), com bots, tutorial narrado e capa. O ranking dele precisa do db/049.
+- Mímica: palavras em 3 níveis (Fácil, Médio, Difícil), sem frases. Vale já no modo um celular; no online, depois do db/048.
+- Jogo novo: Agentes Secretos (dois times, 25 palavras, chefe dá a dica), na TV ou só nos celulares, com tutorial narrado e capa. O ranking dele precisa do db/047.
+- Mar de Mentiras no celular: marujos em retrato no lobby e na mesa; carta com plaqueta do nome no lugar da letra de ponta-cabeça.
+- Mar de Mentiras: baralho redesenhado (tecnológico e premium, com a marca da Cerne).
+- Mar de Mentiras: voo das cartas maior e mais longo no celular, inclusive com "reduzir animações" ligado.
+- HINT: tabuleiro com peões, roda redesenhada (toca na carta), desafio sorteado nas cartas de falar. db/047 (pendente no Supabase): regras oficiais, cartas mais difíceis, Papelitos até 10.
+- Capas de Brasil Party, Nitro Rumble e Mar de Mentiras refeitas no padrão das outras; logo da Cerne animado na do Mar de Mentiras.
+- Mar de Mentiras no celular: mesa vista de cima, zoom na sua vez e cartas saindo da mão e virando até a mesa.
+- "Como jogar" em todos os jogos: texto antes de começar e vídeo animado com narração em português (também nos convites por QR e nos lobbies).
+- Capas ilustradas novas para Mar de Mentiras, Brasil Party e Nitro Rumble.
+- Baralho do Mar de Mentiras com a marca da Cerne (verso e selo na frente).
+- Mar de Mentiras ganhou bots (mesa com bot não vale para o ranking).
+- Regra no projeto e teste no deploy: jogo sem capa ou sem tutorial não publica.
+
+## 2027-01-02 — Claude
+- Jogo novo **Mar de Mentiras** (blefe com roleta no porão de um navio): TV em 3D + celulares, ou só celulares; 2 a 8 jogadores.
+- **Regra do projeto:** todo jogo vale para o competitivo (`CLAUDE.md`/`AGENTS.md` + `npm run test:competitivo`, que trava o deploy).
+- Draft FC, Nitro Rumble, Brasil Party e Mar de Mentiras ligados ao ranking. **Falta aplicar `db/046_competitivo_todos.sql`** no SQL Editor; até lá funcionam, mas não contam.
+
+## 2026-12-29 — Claude
+- **Controle de PS5 no computador da TV (Nitro Rumble e Brasil Party)**: até 4 controles no kart (tela dividida) e até 8 no Party, sem celular. Ligar por cabo ou Bluetooth, abrir o jogo como TV no Chrome ou Edge, ✕ entra e OPTIONS começa. Kart: analógico vira, R2/✕ acelera, L2/□ freia, R1 pula/drift, L1/○ item, △ sacode. Party: decisões aparecem num menu na TV (▲▼ e ✕), minigames no analógico + ✕. Controle que desliga vira bot até religar. Celular e teclado continuam funcionando junto
+- Arquivos: `src/components/controle/gamepad.js`, `src/components/party/{controles.js,controles.test.js,PartyTv.jsx}`, `src/components/kart/KartTv.jsx`
 
 ## 2026-12-26 — Claude
 - Brasil Party, mapa **Volta ao Brasil** (`dados/brasil.js`, `cena/cenario/{brasil,chaoBrasil,montador}.js`): 55 casas em 3D, saída de três caminhos no Rio, eventos com o visual de cada região. `brasil-pecas.js` é gerado de `docs/REGIOES.md` por `scripts/gerar-brasil-party.mjs`. Santos segue disponível no lobby.

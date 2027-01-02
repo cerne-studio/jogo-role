@@ -1,4 +1,4 @@
--- VOLTA da db/046 (leilão): recoloca o draft por letra com as últimas versões anteriores à 046.
+-- VOLTA da db/050 (leilão): recoloca o draft por letra com as últimas versões anteriores à 050.
 -- Não é migration (fica fora de db/*.sql). Rode só se precisar desfazer, junto com o front antigo e SEM salas de draft
 -- ativas: estado de leilão e reservas (slots 12 a 15) não funcionam com as funções antigas. Não rode a 015 de novo.
 

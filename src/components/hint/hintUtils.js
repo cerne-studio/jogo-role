@@ -4,9 +4,27 @@ import { supabase } from '../../lib/supabase.js'
 
 export const MODS = {
   falar: { nome: 'Falar', icon: Mic, cor: '#ffba38', regra: 'Pode falar à vontade, menos as respostas e a proibida.' },
-  desenhar: { nome: 'Desenhar', icon: Pencil, cor: '#38d0ff', regra: 'Só desenho. Sem letras, sem números e sem falar.' },
+  desenhar: { nome: 'Desenhar', icon: Pencil, cor: '#38d0ff', regra: 'Só desenho. Números e símbolos valem; letras e fala, não.' },
   mimica: { nome: 'Mímica', icon: Hand, cor: '#ff7ad9', regra: 'Só gestos. Sem falar, sem apontar pra coisas.' },
   cantarolar: { nome: 'Cantarolar', icon: Music, cor: '#7cf29a', regra: 'Só a melodia. Sem letra e sem falar.' },
+}
+
+// Falar à vontade era fácil demais: toda carta de falar vem com um desafio sorteado.
+export const DESAFIOS = [
+  'Cada dica pode ter no máximo 3 palavras.',
+  'Só pode falar em forma de pergunta.',
+  'Proibido usar verbos.',
+  'Diga só o que a coisa NÃO é.',
+  'Uma palavra por dica, e nada de sinônimo.',
+  'Não pode dizer para que serve nem onde fica.',
+  'Só pode comparar: "é tipo um..." sem citar nada do tema.',
+]
+
+// Sai igual em todos os celulares sem o servidor saber: depende só da carta e do turno.
+export function desafioDe(carta, turno) {
+  if (carta?.modalidade !== 'falar') return null
+  const n = [...`${carta.id}:${turno}`].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 100003, 0)
+  return DESAFIOS[n % DESAFIOS.length]
 }
 
 export const EQUIPES = {

@@ -20,7 +20,7 @@ function Config({ salaId, est, souHost }) {
   return (
     <div>
       <Opcoes rotulo="Tempo por vez" valores={[30, 45, 60, 75, 90]} atual={cfg.tempo} sufixo="s" travado={travado} onEscolher={(tempo) => mudar({ tempo })} />
-      <Opcoes rotulo="Papelitos por pessoa" valores={[3, 4, 5, 6]} atual={cfg.quantidade} travado={travado} onEscolher={(quantidade) => mudar({ quantidade })} />
+      <Opcoes rotulo="Papelitos por pessoa" valores={[3, 4, 5, 6, 8, 10]} atual={cfg.quantidade} travado={travado} onEscolher={(quantidade) => mudar({ quantidade })} />
       <p className="mt-3 text-xs text-muted">
         Duas equipes, três rodadas com os mesmos papelitos: descrever, uma palavra só e mímica. 4 a 20 jogadores.
       </p>

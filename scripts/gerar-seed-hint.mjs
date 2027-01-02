@@ -32,14 +32,15 @@ linhas.forEach((linha, i) => {
   })
   const normas = new Set(itens.map((x) => norm(x.t)))
   if (normas.size !== 5) erros.push(`linha ${i + 1}: respostas repetidas em "${tema}"`)
-  for (const it of itens) for (const v of [it.t, ...it.a]) if (norm(proib) === norm(v)) erros.push(`linha ${i + 1}: a proibida "${proib}" é igual a uma resposta em "${tema}"`)
+  const [proibT, ...proibA] = proib.split('/').map((x) => x.trim())
+  for (const it of itens) for (const v of [it.t, ...it.a]) if (norm(proibT) === norm(v)) erros.push(`linha ${i + 1}: a proibida "${proib}" é igual a uma resposta em "${tema}"`)
   const chaveTema = `${mod}:${norm(tema)}`
   if (temasVistos.has(chaveTema)) erros.push(`linha ${i + 1}: tema repetido "${tema}"`)
   temasVistos.add(chaveTema)
   contagem[mod] += 1
   cartas.push({
     id: `${MODS[mod]}${String(contagem[mod]).padStart(3, '0')}`,
-    tema, mod, dif, itens, proibida: { t: proib, a: [] },
+    tema, mod, dif, itens, proibida: { t: proibT, a: proibA },
   })
 })
 

@@ -8,7 +8,7 @@ export default function Banco({ banco = [], travado = false, compativeis = [] })
   return (
     <div className="rounded-2xl border border-border bg-surface px-3 py-3">
       <p className="text-[10px] font-semibold uppercase tracking-widest text-muted">
-        Banco{travado ? ' · abre com os 11 completos' : ''}
+        Banco{travado ? ' · abre com os 11 completos' : ''} · reservas ainda não entram em campo
       </p>
       <ul className="mt-2 flex flex-col gap-1.5">
         {SLOTS_BANCO.map((s) => {

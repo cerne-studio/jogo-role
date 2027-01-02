@@ -1,4 +1,4 @@
--- LEILÃO do Draft FC (db/046). Roda no banco local (npm run test:sql). Um bloco só: o erro final desfaz tudo.
+-- LEILÃO do Draft FC (db/050). Roda no banco local (npm run test:sql). Um bloco só: o erro final desfaz tudo.
 -- O relógio não é esperado: pg_temp.abrir/vencer voltam abre_em/prazo no tempo.
 create or replace function pg_temp.as_user(u uuid) returns void language plpgsql as $f$
 begin

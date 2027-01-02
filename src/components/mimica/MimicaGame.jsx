@@ -136,7 +136,7 @@ export default function MimicaGame({ players, onBack }) {
           </div>
 
           <p className="mt-8 text-xs font-medium uppercase tracking-widest text-muted">
-            Categorias ativas
+            Nível das palavras
           </p>
           <div className="mt-3 flex flex-col gap-2 lg:grid lg:grid-cols-2">
             {categorias.map((cat) => {

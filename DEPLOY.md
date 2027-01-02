@@ -14,8 +14,13 @@ Isso apaga o que está no ar e o seu build local sai sem as variáveis do Supaba
 ```bash
 cp .env.example .env   # já vem com o projeto Supabase certo
 npm install
-npm run dev            # http://localhost:5188/jogo-role/
+npm run dev            # http://localhost:5188/
 ```
+
+## Endereço
+- Site no ar: https://jogodorole.cerne.dev.br (CNAME `jogodorole` no Registro.br apontando para `cerne-studio.github.io`).
+- O arquivo `public/CNAME` precisa continuar no repositório: o deploy recria a `gh-pages` do zero e, sem ele, o domínio cai.
+- O endereço antigo (`cerne-studio.github.io/jogo-role/`) redireciona para o novo.
 
 ## Supabase
 - Projeto: **jogo-role** (`vvtnjzkbugkkmhujswqq`, região sa-east-1). O antigo (`fmdufjghinashhhymahs`) não é mais usado.
@@ -28,7 +33,7 @@ npm run dev            # http://localhost:5188/jogo-role/
 ## Última publicação (23/12/2026)
 `db/033` a `db/042` aplicadas em produção e front publicado (commit 374584e). A `db/043_impostor_modos.sql` está pendente; aplique-a depois de repetir a `034`, pois ela redefine o motor do Impostor. `db/tests` nunca rodam em produção. Se rodar a `033` de novo sozinha, rode `039`, `041`, `042` e depois `043`.
 
-**Draft FC com leilão (pendente):** `db/046_draft_leilao.sql` e o front precisam subir juntos, sem salas ativas (front velho e SQL novo não funcionam juntos; janela de ~2 min). Antes, confirme quais de `043` a `045` já estão em produção. Volta: reverter o front e rodar `db/rollback/046_rollback.sql` no SQL Editor, também sem salas de draft ativas (não rode a `015` de novo).
+**Draft FC com leilão (pendente):** `db/050_draft_leilao.sql` e o front precisam subir juntos, sem salas ativas (front velho e SQL novo não funcionam juntos; janela de ~2 min). Antes, confirme quais de `043` a `045` já estão em produção. Volta: reverter o front e rodar `db/rollback/046_rollback.sql` no SQL Editor, também sem salas de draft ativas (não rode a `015` de novo).
 
 Falta testar no site publicado: cadastro com e-mail real, uma partida de Impostor online e celulares de verdade.
 
