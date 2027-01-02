@@ -13,6 +13,17 @@
 const p = (titulo, texto, cena, fala) => ({ titulo, texto, cena, fala: fala ?? texto })
 
 export const ROTEIROS = {
+  golpe: {
+    nome: 'Golpe',
+    passos: [
+      p('Dois cargos secretos', 'Cada um recebe dois cargos no próprio celular e duas moedas. Os cargos são as suas duas vidas.', [['cel:Suas cartas|Matador · Ladrão|[2 moedas]'], ['pessoas:Ana*,Bia,Caio']]),
+      p('Na sua vez', 'Junte moedas ou use o poder de um cargo. Você não precisa ter o cargo: basta dizer que tem.', [['balao:Sou o Tesoureiro, pego três!'], ['sim:Pode ser verdade', 'sim:Pode ser blefe']]),
+      p('É mentira!', 'Qualquer um pode duvidar. Quem estava blefando perde um cargo. Se era verdade, quem perde é quem duvidou.', [['pessoas:Ana,Bia*', 'balao:É mentira!'], ['nao:Blefou: perde um cargo'], ['nao:Duvidou errado: perde um cargo']]),
+      p('Barrar', 'O guarda-costas barra o matador. Ladrão e informante barram o roubo. O tesoureiro barra a ajuda de custo. Quem barra também pode estar mentindo.', [['icone:hand|Barrar'], ['balao:Sou guarda-costas!']]),
+      p('O golpe', 'Com sete moedas você dá o golpe e derruba um cargo de alguém, sem defesa. Com dez moedas, é obrigado.', [['icone:crosshair|7 moedas'], ['nao:Sem defesa']]),
+      p('Quem vence', 'Perdeu os dois cargos, saiu. Vence o último que sobrar.', [['icone:trophy|Último de pé'], ['pessoas:Ana*']]),
+    ],
+  },
   agentes: {
     nome: 'Agentes Secretos',
     passos: [

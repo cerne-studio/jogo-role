@@ -9,6 +9,7 @@ const passa = (online) => ({ via: 'fora', motivo: 'um aparelho só, sem conta po
 
 export const COMPETITIVO = {
   draft: { via: 'gatilho', id: 'draft' },
+  golpe: { via: 'local', id: 'golpe', arquivos: ['src/components/golpe/GolpeTv.jsx', 'src/components/golpe/GolpeCelular.jsx'] },
   agentes: { via: 'local', id: 'agentes', arquivos: ['src/components/agentes/AgentesTv.jsx', 'src/components/agentes/AgentesCelular.jsx'] },
   mentira: { via: 'local', id: 'mentira', arquivos: ['src/components/mentira/MentiraTv.jsx', 'src/components/mentira/MentiraCelular.jsx'] },
   party: { via: 'local', id: 'party', arquivos: ['src/components/party/PartyTv.jsx', 'src/components/party/PartyCelular.jsx'] },

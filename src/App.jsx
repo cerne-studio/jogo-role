@@ -130,7 +130,7 @@ export default function App() {
   function comecar(game) {
     setAprender(null)
     // o tabuleiro tem rota própria (?party), fora da navegação interna do App
-    if (game.id === 'mentira' || game.id === 'agentes') return window.location.assign(`${import.meta.env.BASE_URL}?${game.id}=`)
+    if (['mentira', 'agentes', 'golpe'].includes(game.id)) return window.location.assign(`${import.meta.env.BASE_URL}?${game.id}=`)
     if (game.id === 'party') return window.location.assign(`${import.meta.env.BASE_URL}?party=`)
     window.history.replaceState({ jogo: game.id }, '')
     setSelectedGame(game)

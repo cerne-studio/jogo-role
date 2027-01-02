@@ -16,6 +16,7 @@
     "test:jogos": "node --test src/lib/competitivo.test.js src/tutorial/tutorial.test.js",
     "narrar": "node scripts/narrar.mjs",
     "test:mentira": "node --test src/components/mentira/mentira.test.js",
+    "test:golpe": "node --test src/components/golpe/motor.test.js",
     "test:agentes": "node --test src/components/agentes/motor.test.js",
     "test:impostor": "node --test src/components/impostor/regras.test.js"
   },

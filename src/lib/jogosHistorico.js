@@ -17,6 +17,7 @@ export const NOMES = {
   party: 'Brasil Party',
   mentira: 'Mar de Mentiras',
   agentes: 'Agentes Secretos',
+  golpe: 'Golpe',
 }
 
 export function nomeDoJogo(id) {
