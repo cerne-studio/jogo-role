@@ -1,6 +1,6 @@
 // A mesa vista de cima no celular: todo mundo sentado em volta e as cartas voando até o meio.
 // Você sempre fica embaixo, então as suas saem da sua mão e viram no caminho.
-import { motion } from 'motion/react'
+import { MotionConfig, motion } from 'motion/react'
 import { CORES } from './cena/bichos.js'
 import { nomeDe } from './comum.js'
 import { rotuloDaCarta } from './cena/cartas.js'
@@ -8,11 +8,22 @@ import { rotuloDaCarta } from './cena/cartas.js'
 const RX = 132, RY = 132
 const mola = { type: 'spring', stiffness: 130, damping: 18 }
 
-function Carta({ frente, verso, de, ate, atraso = 0, largura = 40 }) {
+// Com `voo`, a carta sobe, cresce, para um instante no ar, vira e bate na mesa.
+function Carta({ frente, verso, de, ate, atraso = 0, largura = 40, voo = false }) {
   const face = 'absolute inset-0 h-full w-full rounded-md shadow-lg [backface-visibility:hidden]'
+  const alvo = voo
+    ? {
+        x: [de.x, de.x * 0.35 + ate.x * 0.65, ate.x, ate.x],
+        y: [de.y, de.y * 0.3 - 70, ate.y, ate.y],
+        scale: [de.scale, 2.1, 0.88, 1],
+        rotate: [de.rotate, -8, ate.rotate, ate.rotate],
+        rotateY: [de.rotateY, de.rotateY, ate.rotateY, ate.rotateY],
+      }
+    : ate
+  const tempo = voo ? { duration: 1.25, delay: atraso, times: [0, 0.48, 0.86, 1], ease: ['easeOut', 'easeIn', 'easeOut'] } : { ...mola, delay: atraso, rotateY: { duration: 0.55, delay: atraso + 0.1 } }
   return (
-    <motion.div className="absolute left-1/2 top-1/2 [transform-style:preserve-3d]" style={{ width: largura, height: largura * 1.4, marginLeft: -largura / 2, marginTop: -largura * 0.7 }}
-      initial={de} animate={ate} transition={{ ...mola, delay: atraso, rotateY: { duration: 0.55, delay: atraso + 0.1 } }}>
+    <motion.div className="absolute left-1/2 top-1/2 [transform-style:preserve-3d]" style={{ width: largura, height: largura * 1.4, marginLeft: -largura / 2, marginTop: -largura * 0.7, zIndex: voo ? 30 : undefined }}
+      initial={de} animate={alvo} transition={tempo}>
       <img src={frente} alt="" className={face} />
       <img src={verso} alt="" className={`${face} [transform:rotateY(180deg)]`} />
     </motion.div>
@@ -34,6 +45,8 @@ export default function MesaCelular({ visao, eu, minhas, veredito, imagem }) {
   const verso = imagem(null)
 
   return (
+    // o voo é o próprio jogo acontecendo, então vale mesmo com "reduzir animações" ligado no aparelho
+    <MotionConfig reducedMotion="never">
     <div className="relative mx-auto h-[350px] w-full max-w-[343px] [perspective:900px]" aria-label="Mesa">
       <div className="absolute left-1/2 top-1/2 h-[254px] w-[258px] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-[10px] border-[#5a3418] bg-[radial-gradient(circle,#a9672f,#6d3d1a)] shadow-[0_14px_30px_rgba(0,0,0,.6),inset_0_0_30px_rgba(0,0,0,.45)]" />
 
@@ -41,10 +54,15 @@ export default function MesaCelular({ visao, eu, minhas, veredito, imagem }) {
         const nova = !aberta && jogo.ultima && i >= jogo.pilha - quantas
         const k = i - (jogo.pilha - quantas)
         const meu = nova && jogo.ultima.de === eu
-        const origem = nova && (meu ? { x: (k - (quantas - 1) / 2) * 62, y: 245, scale: 1.8, rotateY: 0, rotate: 0 } : { ...lugar(jogo.ultima.de), scale: 0.6, rotateY: 180, rotate: -90 })
+        const origem = nova && (meu ? { x: (k - (quantas - 1) / 2) * 66, y: 285, scale: 1.75, rotateY: 0, rotate: 0 } : { ...lugar(jogo.ultima.de), scale: 0.7, rotateY: 180, rotate: -90 })
         const destino = { x: ((i * 37) % 31) - 15, y: ((i * 53) % 23) - 11, scale: 1, rotate: ((i * 47) % 50) - 25, rotateY: meu ? 180 : nova ? 540 : 180 }
-        return <Carta key={`${jogo.rodada}-${i}`} verso={verso} frente={meu && minhas[k] ? imagem(minhas[k]) : verso} de={origem || destino} ate={destino} atraso={nova ? k * 0.12 : 0} />
+        return <Carta key={`${jogo.rodada}-${i}`} voo={!!origem} verso={verso} frente={meu && minhas[k] ? imagem(minhas[k]) : verso} de={origem || destino} ate={destino} atraso={nova ? k * 0.22 : 0} />
       })}
+
+      {/* o baque: um anel abre na mesa quando a carta chega */}
+      {!aberta && jogo.ultima && jogo.pilha > 0 && (
+        <motion.span key={`baque-${jogo.rodada}-${jogo.pilha}`} className="pointer-events-none absolute left-1/2 top-1/2 -ml-8 -mt-8 h-16 w-16 rounded-full border-4 border-[#ffe3a8]" initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: [0.3, 2.4], opacity: [0.9, 0] }} transition={{ duration: 0.45, delay: 1.05 }} />
+      )}
 
       {aberta && jogo.duvida.cartas.map((c, i) => {
         const x = (i - (jogo.duvida.cartas.length - 1) / 2) * 72
@@ -69,5 +87,6 @@ export default function MesaCelular({ visao, eu, minhas, veredito, imagem }) {
         )
       })}
     </div>
+    </MotionConfig>
   )
 }

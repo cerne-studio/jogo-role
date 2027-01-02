@@ -11,6 +11,7 @@ Registro de alterações. Mais recente no topo.
 ---
 
 ## 2027-01-02 — Claude
+- Mar de Mentiras: voo das cartas maior e mais longo no celular, inclusive com "reduzir animações" ligado.
 - HINT: tabuleiro com peões, roda redesenhada (toca na carta), desafio sorteado nas cartas de falar. db/047 (pendente no Supabase): regras oficiais, cartas mais difíceis, Papelitos até 10.
 - Capas de Brasil Party, Nitro Rumble e Mar de Mentiras refeitas no padrão das outras; logo da Cerne animado na do Mar de Mentiras.
 - Mar de Mentiras no celular: mesa vista de cima, zoom na sua vez e cartas saindo da mão e virando até a mesa.
