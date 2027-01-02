@@ -405,4 +405,13 @@ on conflict (id) do update
   set tema = excluded.tema, modalidade = excluded.modalidade, respostas = excluded.respostas,
       proibida = excluded.proibida, dificuldade = excluded.dificuldade, ativo = true;
 
+-- ------------------------------------------------------------------ Agentes Secretos entra no ranking
+alter table historico_partidas drop constraint if exists historico_partidas_jogo_check;
+alter table historico_partidas add constraint historico_partidas_jogo_check
+  check (jogo in ('manada', 'themind', 'pdf', 'respostas', 'hint', 'palpite', 'impostor', 'mimica', 'tabu', 'nota',
+                  'quemsoueu', 'papelitos', 'resistencia', 'draft', 'kart', 'party', 'mentira', 'agentes'));
+alter table partidas_locais drop constraint if exists partidas_locais_jogo_check;
+alter table partidas_locais add constraint partidas_locais_jogo_check
+  check (jogo in ('kart', 'party', 'mentira', 'agentes'));
+
 commit;

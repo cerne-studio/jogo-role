@@ -16,6 +16,7 @@ export const NOMES = {
   kart: 'Nitro Rumble',
   party: 'Brasil Party',
   mentira: 'Mar de Mentiras',
+  agentes: 'Agentes Secretos',
 }
 
 export function nomeDoJogo(id) {

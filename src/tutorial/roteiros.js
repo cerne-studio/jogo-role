@@ -13,6 +13,16 @@
 const p = (titulo, texto, cena, fala) => ({ titulo, texto, cena, fala: fala ?? texto })
 
 export const ROTEIROS = {
+  agentes: {
+    nome: 'Agentes Secretos',
+    passos: [
+      p('Dois times', 'São dois times e cada um tem um chefe. Na mesa ficam vinte e cinco palavras. Só os chefes veem, no celular, quais são os agentes de cada time.', [['tv:Agentes Secretos|25 palavras'], ['pessoas:Ana*,Bia,Caio,Duda']]),
+      p('A dica', 'Na sua vez, o chefe fala uma palavra só e um número. A palavra liga as cartas do time e o número diz quantas são.', [['balao:Praia, dois'], ['seta'], ['cel:Você é o chefe|Praia · 2|[Mandar a dica]']]),
+      p('Adivinhe', 'O time toca nas palavras, uma de cada vez. Acertou, continua, até uma carta a mais que o número da dica. Errou, passa a vez.', [['cel:Dica: Praia · 2|AREIA|[Abrir]'], ['sim:Do seu time: continua'], ['nao:Errada: passa a vez']]),
+      p('O sabotador', 'Existe uma carta sabotador. Quem abrir essa carta perde a partida na hora.', [['icone:crosshair|1 sabotador'], ['nao:Abriu, perdeu']]),
+      p('Quem vence', 'Vence o time que achar primeiro todos os seus agentes.', [['icone:trophy|Todos os agentes'], ['pessoas:Ana*,Bia*']]),
+    ],
+  },
   mentira: {
     nome: 'Mar de Mentiras',
     passos: [

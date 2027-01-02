@@ -11,6 +11,7 @@ Registro de alterações. Mais recente no topo.
 ---
 
 ## 2027-01-02 — Claude
+- Jogo novo: Agentes Secretos (dois times, 25 palavras, chefe dá a dica), na TV ou só nos celulares, com tutorial narrado e capa. O ranking dele precisa do db/047.
 - Mar de Mentiras no celular: marujos em retrato no lobby e na mesa; carta com plaqueta do nome no lugar da letra de ponta-cabeça.
 - Mar de Mentiras: baralho redesenhado (tecnológico e premium, com a marca da Cerne).
 - Mar de Mentiras: voo das cartas maior e mais longo no celular, inclusive com "reduzir animações" ligado.
