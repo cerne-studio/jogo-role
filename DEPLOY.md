@@ -28,6 +28,8 @@ npm run dev            # http://localhost:5188/jogo-role/
 ## Última publicação (23/12/2026)
 `db/033` a `db/042` aplicadas em produção e front publicado (commit 374584e). A `db/043_impostor_modos.sql` está pendente; aplique-a depois de repetir a `034`, pois ela redefine o motor do Impostor. `db/tests` nunca rodam em produção. Se rodar a `033` de novo sozinha, rode `039`, `041`, `042` e depois `043`.
 
+**Draft FC com leilão (pendente):** `db/046_draft_leilao.sql` e o front precisam subir juntos, sem salas ativas (front velho e SQL novo não funcionam juntos; janela de ~2 min). Antes, confirme quais de `043` a `045` já estão em produção. Volta: reverter o front e rodar `db/rollback/046_rollback.sql` no SQL Editor, também sem salas de draft ativas (não rode a `015` de novo).
+
 Falta testar no site publicado: cadastro com e-mail real, uma partida de Impostor online e celulares de verdade.
 
 ## Espaço de anúncio

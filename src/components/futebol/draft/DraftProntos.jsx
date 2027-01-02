@@ -5,6 +5,7 @@ import { medidores, notaGeral, timeParaMotor } from '../adaptador.js'
 import { gerarTime } from '../amostras.js'
 import { simularPartida } from '../motor.js'
 import PartidaAoVivo from '../PartidaAoVivo.jsx'
+import Banco from './Banco.jsx'
 import MiniCampo from './MiniCampo.jsx'
 import EditorEscudo from './EditorEscudo.jsx'
 import EscudoSvg from '../EscudoSvg.jsx'
@@ -94,6 +95,7 @@ export default function DraftProntos({ salaId, userId, est, times, jogadores, on
         <EditorEscudo salaId={salaId} estado={est} userId={userId} nomeTime={meu?.nome} />
 
         {meu && <div className="mt-5"><MiniCampo formacao={meu.formacao} picks={meu.picks} mostrarNomes grande /></div>}
+        {(meu?.banco?.length ?? 0) > 0 && <div className="mt-3"><Banco banco={meu.banco} /></div>}
 
         <div className="mt-6 flex flex-col gap-2">
           <BotaoPrincipal

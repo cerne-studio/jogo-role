@@ -4,8 +4,7 @@ import { iniciais } from '../adaptador.js'
 // Campo vertical com a formação: gol embaixo, ataque em cima. Casa preenchida mostra iniciais + nota;
 // vazia mostra a sigla da posição (pulsando em âmbar se for onde o próximo jogador pode entrar).
 //   compativeis: vagas onde o jogador em foco pode entrar (null = sem jogador em foco)
-//   destaque:    vaga onde ele vai entrar     filtro: vaga tocada pra filtrar a lista
-export default function MiniCampo({ formacao, picks = [], destaque = null, compativeis = null, filtro = null, onSlot, grande = false, mostrarNomes = false }) {
+export default function MiniCampo({ formacao, picks = [], compativeis = null, grande = false, mostrarNomes = false }) {
   const slots = FORMACOES[formacao] ?? FORMACOES['4-3-3']
   const porSlot = Object.fromEntries(picks.map((p) => [p.slot, p]))
   const tam = grande ? 40 : 34
@@ -29,19 +28,13 @@ export default function MiniCampo({ formacao, picks = [], destaque = null, compa
       {slots.map((s, i) => {
         const idx = i + 1
         const p = porSlot[idx]
-        const ativo = destaque === idx
         const compat = compativeis ? compativeis.includes(idx) : false
-        const filtrado = filtro === idx
         const left = `${9 + s.y * 82}%`
         const top = `${7 + (1 - s.x) * 88}%`
-        const clicavel = !!onSlot && !p && (compativeis ? compat : true)
         return (
-          <button
+          <div
             key={idx}
-            type="button"
-            disabled={!clicavel}
-            onClick={() => onSlot?.(idx)}
-            className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center disabled:cursor-default"
+            className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
             style={{ left, top, width: tam + 14 }}
           >
             {p ? (
@@ -58,18 +51,16 @@ export default function MiniCampo({ formacao, picks = [], destaque = null, compa
             ) : (
               <span
                 className={`flex items-center justify-center rounded-full border-2 border-dashed text-[10px] font-extrabold ${
-                  ativo || filtrado
-                    ? 'border-accent bg-accent/30 text-accent shadow-[0_0_14px_rgba(201,250,48,.7)]'
-                    : compat
-                      ? 'animate-pulse border-accent/80 bg-black/30 text-accent'
-                      : 'border-white/30 bg-black/30 text-white/60'
+                  compat
+                    ? 'animate-pulse motion-reduce:animate-none border-accent/80 bg-black/30 text-accent'
+                    : 'border-white/30 bg-black/30 text-white/60'
                 }`}
                 style={{ width: tam, height: tam }}
               >
                 {s.rotulo}
               </span>
             )}
-          </button>
+          </div>
         )
       })}
     </div>

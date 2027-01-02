@@ -10,14 +10,12 @@ import { lerSalaAtiva, limparSalaAtiva } from '../../sala/salaMemoria.js'
 import { supabase } from '../../../lib/supabase.js'
 import DraftConfig from './DraftConfig.jsx'
 import DraftEntrada from './DraftEntrada.jsx'
-import DraftEscolha from './DraftEscolha.jsx'
-import DraftEspera from './DraftEspera.jsx'
 import DraftFormacao from './DraftFormacao.jsx'
+import DraftLeilao from './DraftLeilao.jsx'
 import DraftProntos from './DraftProntos.jsx'
-import DraftRoleta from './DraftRoleta.jsx'
 import DraftTatica from './DraftTatica.jsx'
 import TorneioGame from '../torneio/TorneioGame.jsx'
-import { TOTAL_RODADAS } from './draftUtils.jsx'
+import { leilaoValido } from './leilaoUtils.js'
 import { useAvancador, useRelogio, useTick, useTimes } from './useServidor.js'
 
 const JOGO = 'draft'
@@ -62,7 +60,7 @@ function LobbyDraft({ salaInfo, sala, jogadores, souHost, onExit }) {
       onExit={onExit}
     >
       <DraftConfig valor={cfg} onChange={mudar} somenteLeitura={!souHost} erro={erro} />
-      <p className="mt-2 text-xs text-muted">De 1 a 8 jogadores. Sozinho na sala, o draft roda do mesmo jeito.</p>
+      <p className="mt-2 text-xs text-muted">De 1 a 8 jogadores. Cada um arremata 11 titulares e 4 reservas com 100 moedas; com 8 pessoas o leilão passa de 1 hora. Sozinho na sala, vira um mercado: compra ou passa, sem adversário no leilão.</p>
     </SalaLobby>
   )
 }
@@ -81,9 +79,9 @@ export default function DraftGame({ onBack }) {
   const { sala, jogadores, removido } = useSala(salaInfo?.salaId)
   const est = sala?.estado
   const { agora, pronto: relogioPronto } = useRelogio()
-  useAvancador(salaInfo?.salaId, est, agora, userId)
+  useAvancador(salaInfo?.salaId, est, agora)
   useTick(200)
-  const times = useTimes(salaInfo?.salaId, `${est?.rodada}:${(est?.ja_escolheu ?? []).length}:${est?.fase}`)
+  const times = useTimes(salaInfo?.salaId, `${est?.rodada}:${Object.keys(est?.pegos ?? {}).length}:${est?.fase}`)
 
   function sair() {
     if (salaInfo?.salaId) sairDaSala(salaInfo.salaId)
@@ -128,7 +126,6 @@ export default function DraftGame({ onBack }) {
     return <LobbyDraft salaInfo={salaInfo} sala={sala} jogadores={jogadores} souHost={souHost} onExit={sair} />
   }
 
-  const meuTime = times.find((t) => t.user_id === userId)
   const base = { salaId: salaInfo.salaId, userId, est, jogadores, agora, times, onExit: sair }
 
   if (est.fase === 'formacao') return <DraftFormacao {...base} />
@@ -137,12 +134,9 @@ export default function DraftGame({ onBack }) {
   if (est.fase === 'torneio') return <TorneioGame {...base} />
 
   if (est.fase === 'draft') {
-    const escolhaIni = Date.parse(est.escolha_ini)
-    if (agora() < escolhaIni - 100) {
-      return <DraftRoleta key={`${est.rodada}-${est.letra}`} letra={est.letra} ate={escolhaIni} agora={agora} rodada={est.rodada} total={TOTAL_RODADAS} />
-    }
-    if ((est.ja_escolheu ?? []).includes(userId)) return <DraftEspera {...base} meuTime={meuTime} />
-    return <DraftEscolha key={est.rodada} {...base} />
+    // sala aberta antes da atualização: o fd_avancar do useAvancador cria o leilão
+    if (!leilaoValido(est.leilao)) return <TelaMensagem mensagem="Atualizando a sala…" onExit={sair} />
+    return <DraftLeilao {...base} />
   }
 
   return <TelaMensagem mensagem="Abrindo o draft..." onExit={sair} />

@@ -11,7 +11,8 @@
     "test:kart": "node --test \"src/components/kart/motor/**/*.test.js\"",
     "test:party": "node --test \"src/components/party/**/*.test.js\"",
     "sim:party": "node src/components/party/motor/simular.js",
-    "test:futebol": "node --test src/components/futebol/futebol.test.js src/components/futebol/torneio.test.js src/components/futebol/escudo.test.js",
+    "test:futebol": "node --test src/components/futebol/futebol.test.js src/components/futebol/torneio.test.js src/components/futebol/escudo.test.js src/components/futebol/draft/leilaoUtils.test.js",
+    "test:sql": "node scripts/sql-local.mjs",
     "test:impostor": "node --test src/components/impostor/regras.test.js"
   },
   "dependencies": {

@@ -3,6 +3,7 @@ import { Check, Clock, Shield, Swords, Scale } from 'lucide-react'
 import ExitButton from '../../core/ExitButton.jsx'
 import { supabase } from '../../../lib/supabase.js'
 import { medidores, notaGeral } from '../adaptador.js'
+import Banco from './Banco.jsx'
 import MiniCampo from './MiniCampo.jsx'
 import { BotaoPrincipal } from './draftUtils.jsx'
 import { useTick } from './useServidor.js'
@@ -66,6 +67,7 @@ export default function DraftTatica({ salaId, userId, est, jogadores, agora, tim
         </div>
 
         {meu && <div className="mt-4"><MiniCampo formacao={meu.formacao} picks={meu.picks} mostrarNomes grande /></div>}
+        {(meu?.banco?.length ?? 0) > 0 && <div className="mt-3"><Banco banco={meu.banco} /></div>}
         {med && (
           <div className="mt-4 grid grid-cols-2 gap-x-5 gap-y-3 rounded-2xl border border-border bg-surface p-4">
             <Medidor rotulo="Ataque" valor={med.ataque} />

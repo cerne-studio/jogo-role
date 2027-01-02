@@ -1,32 +1,4 @@
-import { Lock } from 'lucide-react'
 import { iniciais } from '../adaptador.js'
-
-export const TOTAL_RODADAS = 11
-
-export const semAcento = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '')
-
-// Destaca em âmbar as palavras do nome que começam com a letra sorteada.
-export function NomeComLetra({ nome, letra }) {
-  if (!letra || letra === '*') return <>{nome}</>
-  const partes = nome.split(/(\s+)/)
-  return (
-    <>
-      {partes.map((p, i) =>
-        semAcento(p).toUpperCase().replace(/[^A-Z]/g, '').startsWith(letra) ? (
-          <span key={i} className="text-accent">{p}</span>
-        ) : (
-          <span key={i}>{p}</span>
-        ),
-      )}
-    </>
-  )
-}
-
-// Alguma palavra do texto começa com a letra?
-export function temLetra(texto, letra) {
-  if (!letra || letra === '*') return true
-  return String(texto).split(/\s+/).some((p) => semAcento(p).toUpperCase().replace(/[^A-Z]/g, '').startsWith(letra))
-}
 
 export function Bolinha({ nome, cor = '#7c3aed', tam = 40 }) {
   return (
@@ -50,15 +22,6 @@ export function Nota({ valor, tam = 'md' }) {
 
 export function posPrincipal(posicoes) {
   return (posicoes ?? []).slice(0, 3).join(' · ')
-}
-
-export function Cadeado({ children }) {
-  return (
-    <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
-      <Lock className="h-4 w-4" />
-      {children}
-    </span>
-  )
 }
 
 // Anel de contagem regressiva. Vermelho só nos últimos 3 s.

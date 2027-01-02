@@ -1,10 +1,12 @@
-// Teste ponta a ponta do draft contra o Supabase real: 3 sessões anônimas, formações, 11 rodadas com disputa
-// pelo mesmo jogador ("Pego por X"), tempo esgotado (escolha automática), tática, RLS e uma sala solo.
+// Teste ponta a ponta do draft contra o Supabase real: 3 sessões anônimas, formações, o leilão inteiro (lances
+// recusados, tempo esgotado, 11 titulares + 4 reservas), tática, RLS e uma sala solo (mercado).
 //
 //   node --env-file=.env scripts/e2e-draft.mjs
 //
 // Cria salas de teste e usuários anônimos; não apaga nada que não seja seu.
 import { createClient } from '@supabase/supabase-js'
+import { ACEITA_BANCO, calcularTeto } from '../src/components/futebol/draft/leilaoUtils.js'
+import { jogarLeilao, relogio } from './lib-leilao.mjs'
 
 const URL = process.env.VITE_SUPABASE_URL
 const KEY = process.env.VITE_SUPABASE_ANON_KEY
@@ -53,21 +55,14 @@ async function esperaAte(iso) {
   if (ms > 0) await dorme(ms + 900)
 }
 
-// Escolhe a primeira opção livre que encaixa em alguma vaga aberta; se alguém levar o jogador antes
-// ("pego"), tenta o próximo. `pular` ignora esses pids.
-async function escolhePrimeira(j, salaId, pular = new Set()) {
-  for (let t = 0; t < 8; t++) {
-    const { data: lista } = await j.c.rpc('fd_elegiveis', { p_sala_id: salaId })
-    const opcao = (lista ?? []).find((o) => !o.pego_por && o.slots.length > 0 && !pular.has(o.pid))
-    if (!opcao) return null
-    const r = await rpc(j, 'fd_escolher', { p_sala_id: salaId, p_slot: opcao.slots[0], p_pid: opcao.pid })
-    if (r.data?.motivo === 'pego') {
-      pular.add(opcao.pid)
-      continue
-    }
-    return { opcao, r }
+// Saldo nunca negativo, teto sempre cobre as compras que faltam, nada secreto no estado.
+let violacoes = []
+function invariantes(est) {
+  const l = est.leilao
+  for (const [u, p] of Object.entries(l.part)) {
+    if (p.saldo < 0 || p.comprados > 15 || p.saldo < 15 - p.comprados) violacoes.push(`lote ${l.lote} ${u}: saldo ${p.saldo}, ${p.comprados} compras`)
   }
-  return null
+  if ('vistos' in l || 'cortes' in l || 'letra' in est || 'ja_escolheu' in est) violacoes.push(`lote ${l.lote}: campo que nao devia estar no estado`)
 }
 
 async function main() {
@@ -98,11 +93,20 @@ async function main() {
   // ---------- RLS ----------
   const { data: pool } = await B.c.from('fd_jogadores').select('*').limit(3)
   ok('cliente nao le o pool (fd_jogadores)', (pool ?? []).length === 0)
-  const interna = await rpc(B, 'fd_registrar_escolha', { p_sala_id: salaId, p_user: B.id, p_slot: 1, p_pid: 1, p_auto: false })
-  ok('RPC interna bloqueada (fd_registrar_escolha)', !!interna.error)
+  // assinaturas reais: o erro tem que ser de permissão, não de "função não existe"
+  const semPermissao = async (fn, args) => {
+    const r = await rpc(B, fn, args)
+    ok(`RPC interna bloqueada (${fn})`, !!r.error && r.error.includes('permission denied'), r.error)
+  }
+  await semPermissao('fd_leilao_registrar', { p_sala_id: salaId, p_user: B.id, p_slot: 1, p_pid: 1, p_preco: 0, p_auto: false })
+  await semPermissao('fd_leilao_abrir_lote', { p_sala_id: salaId })
+  await semPermissao('fd_leilao_completar', { p_sala_id: salaId })
+  const { data: segredo } = await B.c.from('fd_leilao_segredo').select('*').limit(1)
+  ok('cliente nao le fd_leilao_segredo', (segredo ?? []).length === 0)
   const anon = createClient(URL, KEY, { auth: { persistSession: false } })
-  const semLogin = await anon.rpc('fd_elegiveis', { p_sala_id: salaId })
+  const semLogin = await anon.rpc('fd_leilao_passar', { p_sala_id: salaId, p_lote: 1 })
   ok('chamada sem login e bloqueada', !!semLogin.error)
+  await esperaErro('quem nao e da sala nao joga', rpc(D, 'fd_leilao_passar', { p_sala_id: salaId, p_lote: 1 }), 'nao esta')
   await esperaErro('quem nao e da sala nao ve os times', rpc(D, 'fd_times', { p_sala_id: salaId }), 'nao esta')
 
   // ---------- formação ----------
@@ -113,68 +117,65 @@ async function main() {
   ok('draft ainda nao abriu com 2 de 3 formacoes', est.fase === 'formacao')
   await rpc(C, 'fd_definir_formacao', { p_sala_id: salaId, p_formacao: '3-5-2' })
   est = (await estadoDe(A, salaId)).estado
-  ok('draft abre quando todos escolhem a formacao', est.fase === 'draft' && est.rodada === 1 && /^[A-Z]$/.test(est.letra), `fase=${est.fase} letra=${est.letra}`)
+  let l = est.leilao
+  ok('leilao abre quando todos escolhem a formacao', est.fase === 'draft' && l?.lote === 1 && l.compras === 15 && !l.solo && l.ordem.length === 3, JSON.stringify(est.leilao))
+  await esperaErro('escolha antiga manda atualizar a pagina', rpc(A, 'fd_escolher', { p_sala_id: salaId, p_slot: 1, p_pid: 1 }), 'atualize')
+  await esperaErro('lista antiga de elegiveis removida', rpc(A, 'fd_elegiveis', { p_sala_id: salaId }), 'could not find the function')
 
-  // ---------- rodada 1: antes de abrir, disputa, escolha dupla ----------
-  await esperaErro('nao escolhe antes da roleta acabar', rpc(A, 'fd_escolher', { p_sala_id: salaId, p_slot: 1, p_pid: 1 }), 'ainda nao abriu')
-  await esperaAte(est.escolha_ini)
-  const { data: listaA } = await A.c.rpc('fd_elegiveis', { p_sala_id: salaId })
-  ok('lista tem so jogadores com a letra sorteada', listaA.length > 0 && listaA.every((o) => o.letras.includes(est.letra)), `letra=${est.letra}`)
-  const { data: listaB0 } = await B.c.rpc('fd_elegiveis', { p_sala_id: salaId })
-  const encaixaB = new Set(listaB0.filter((o) => o.slots.length > 0).map((o) => o.pid))
-  const golA = listaA.find((o) => !o.pego_por && o.slots.length > 0 && encaixaB.has(o.pid)) ?? listaA.find((o) => !o.pego_por && o.slots.length > 0)
-  const pa = await rpc(A, 'fd_escolher', { p_sala_id: salaId, p_slot: golA.slots[0], p_pid: golA.pid })
-  ok('Ana escolhe um jogador', pa.data?.ok === true, pa.error ?? JSON.stringify(pa.data))
-  await esperaErro('nao escolhe duas vezes na rodada', rpc(A, 'fd_escolher', { p_sala_id: salaId, p_slot: golA.slots[1] ?? golA.slots[0], p_pid: golA.pid }), 'ja escolheu')
-  est = (await estadoDe(B, salaId)).estado
-  ok('"Pego por" publicado pra todos', est.pegos?.[String(golA.pid)]?.n === 'Ana', JSON.stringify(est.pegos))
-  const prazoAntes = new Date(est.prazos[B.id]).getTime()
-  const { data: listaB } = await B.c.rpc('fd_elegiveis', { p_sala_id: salaId })
-  const slotsB = listaB.find((o) => o.pid === golA.pid).slots
-  const slotB = slotsB[0] ?? 1
-  const pb = await rpc(B, 'fd_escolher', { p_sala_id: salaId, p_slot: slotB, p_pid: golA.pid })
-  ok('Beto toma "pego" ao tentar o mesmo jogador', pb.data?.ok === false && pb.data?.motivo === 'pego' && pb.data?.por === 'Ana', pb.error ?? JSON.stringify(pb.data))
-  est = (await estadoDe(B, salaId)).estado
-  const prazoDepois = new Date(est.prazos[B.id]).getTime()
-  ok('quem perdeu a disputa ganha +3 s', Math.round((prazoDepois - prazoAntes) / 1000) === 3, `delta=${prazoDepois - prazoAntes}ms`)
-  // jogador de outra letra / posicao errada
-  const { data: outras } = await B.c.rpc('fd_elegiveis', { p_sala_id: salaId })
-  const naoEncaixa = outras.find((o) => !o.pego_por && o.slots.length > 0)
-  const slotErrado = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].find((s) => !naoEncaixa.slots.includes(s))
-  await esperaErro('posicao errada e recusada', rpc(B, 'fd_escolher', { p_sala_id: salaId, p_slot: slotErrado, p_pid: naoEncaixa.pid }), 'nao joga')
-  const eb = await escolhePrimeira(B, salaId)
-  ok('Beto escolhe outro jogador', eb?.r.data?.ok === true, eb?.r.error)
-
-  // Caio nao escolhe: deixa o tempo estourar e qualquer um chama fd_avancar
-  await esperaAte(new Date(new Date(est.prazos[C.id]).getTime() + 2100).toISOString())
-  const av = await rpc(A, 'fd_avancar', { p_sala_id: salaId })
-  ok('tempo esgotado: o jogo escolhe por quem nao escolheu', !av.error && av.data?.rodada === 2, av.error ?? `rodada=${av.data?.rodada}`)
-  const tC = (await rpc(C, 'fd_times', { p_sala_id: salaId })).data.find((t) => t.user_id === C.id)
-  ok('Caio recebeu um jogador automatico', tC.picks.length === 1 && tC.picks[0].auto === true, JSON.stringify(tC.picks.map((p) => p.nome)))
-
-  // ---------- rodadas 2..11: todo mundo escolhe, sem repetir jogador ----------
-  for (let r = 2; r <= 11; r++) {
-    est = (await estadoDe(A, salaId)).estado
-    if (est.rodada !== r) break
-    await esperaAte(est.escolha_ini)
-    const res = await Promise.all([A, B, C].map((j) => escolhePrimeira(j, salaId)))
-    ok(`rodada ${r}: os 3 escolheram (letra ${est.letra})`, res.every((x) => x?.r.data?.ok === true), res.map((x) => x?.r.error ?? JSON.stringify(x?.r.data)).join(' | '))
+  // ---------- lote 1: lances recusados ----------
+  const agora = await relogio(A.c)
+  if (agora() < Date.parse(l.abre_em)) await dorme(Date.parse(l.abre_em) - agora() + 200)
+  l = (await estadoDe(A, salaId)).estado.leilao
+  const daVez = [A, B, C].find((j) => j.id === l.vez)
+  const fora = [A, B, C].find((j) => j.id !== l.vez)
+  const lance = (j, valor, jogada = l.jogada) => rpc(j, 'fd_leilao_lance', { p_sala_id: salaId, p_lote: l.lote, p_jogada: jogada, p_valor: valor })
+  const teto = calcularTeto(100, 0)
+  let r = await lance(fora, l.abertura)
+  ok('lance fora da vez recusado', r.data?.ok === false && r.data.motivo === 'vez', r.error ?? JSON.stringify(r.data))
+  r = await lance(daVez, teto + 1)
+  ok('lance acima do teto recusado', r.data?.ok === false && r.data.motivo === 'teto', r.error ?? JSON.stringify(r.data))
+  for (const v of [0, -1, l.abertura - 1]) {
+    r = await lance(daVez, v)
+    ok(`lance ${v} recusado`, r.data?.ok === false && r.data.motivo === 'valor', r.error ?? JSON.stringify(r.data))
   }
-  est = (await estadoDe(A, salaId)).estado
-  ok('draft termina na fase tatica', est.fase === 'tatica', `fase=${est.fase} rodada=${est.rodada}`)
+  r = await lance(daVez, l.abertura, l.jogada - 1)
+  ok('jogada velha recusada', r.data?.ok === false && r.data.motivo === 'jogada', r.error ?? JSON.stringify(r.data))
+  r = await lance(daVez, l.abertura)
+  ok('lance na abertura aceito', r.data?.ok === true, r.error ?? JSON.stringify(r.data))
+  l = (await estadoDe(A, salaId)).estado.leilao
+  ok('lance publicado pra todos', l.lider === daVez.id && l.valor === l.abertura, JSON.stringify(l))
+  r = await rpc(daVez, 'fd_leilao_passar', { p_sala_id: salaId, p_lote: l.lote })
+  ok('lider nao passa', r.data?.ok === false && r.data.motivo === 'lider', r.error ?? JSON.stringify(r.data))
+  const jogadaAntes = l.jogada
+  const terceiro = [A, B, C].find((j) => j.id !== daVez.id && j.id !== l.vez)
+  await rpc(terceiro, 'fd_leilao_passar', { p_sala_id: salaId, p_lote: l.lote })
+  l = (await estadoDe(A, salaId)).estado.leilao
+  ok('passe fora da vez nao muda a jogada', l.jogada === jogadaAntes, `${jogadaAntes} -> ${l.jogada}`)
+
+  // ---------- tempo esgotado ----------
+  await dorme(Math.max(0, Date.parse(l.prazo) - agora()) + 1300)
+  const av = await rpc(A, 'fd_avancar', { p_sala_id: salaId })
+  const depois = (await estadoDe(A, salaId)).estado.leilao
+  ok('tempo esgotado conta como passe', !av.error && depois.jogada > jogadaAntes, av.error ?? `jogada=${depois.jogada}`)
+
+  // ---------- resto do leilão ----------
+  est = await jogarLeilao([A, B, C], salaId, { aCadaEstado: invariantes })
+  ok('leilao termina na fase tatica', est.fase === 'tatica', `fase=${est.fase} lote=${est.rodada}`)
+  ok('saldo e teto respeitados o tempo todo', violacoes.length === 0, violacoes.slice(0, 3).join(' | '))
 
   const times = (await rpc(A, 'fd_times', { p_sala_id: salaId })).data
-  ok('3 times com 11 jogadores cada', times.length === 3 && times.every((t) => t.picks.length === 11), times.map((t) => t.picks.length).join(','))
-  const pids = times.flatMap((t) => t.picks.map((p) => p.pid))
+  ok('3 times com 11 titulares e 4 reservas', times.length === 3 && times.every((t) => t.picks.length === 11 && t.banco.length === 4), times.map((t) => `${t.picks.length}+${t.banco?.length}`).join(','))
+  const pids = times.flatMap((t) => [...t.picks, ...t.banco].map((p) => p.pid))
   ok('nenhum jogador repetido entre os humanos', new Set(pids).size === pids.length)
   const { ACEITA, FORMACOES } = await import('../src/components/futebol/formacoes.js')
   const encaixa = times.every((t) => t.picks.every((p) => {
     const rot = FORMACOES[t.formacao][p.slot - 1].rotulo
     return p.posicoes.some((pos) => ACEITA[rot].includes(pos))
   }))
-  ok('todo jogador joga na posicao onde foi colocado', encaixa)
+  ok('todo titular joga na posicao onde foi colocado', encaixa)
+  ok('todo reserva joga na posicao da vaga', times.every((t) => t.banco.every((p) => p.posicoes.some((pos) => ACEITA_BANCO[p.slot]?.includes(pos)))))
   ok('cada formacao tem 1 goleiro (GOL)', times.every((t) => t.picks[0].posicoes.includes('GK')))
-  console.log(`      letras sorteadas: ${est.letras.join(' ')}`)
+  console.log(`      lotes: ${est.rodada}`)
   console.log(`      times: ${times.map((t) => `${t.nome} ${t.formacao} (nota media ${(t.picks.reduce((s, p) => s + p.overall, 0) / 11).toFixed(1)})`).join(' | ')}`)
 
   // ---------- tática ----------
@@ -194,15 +195,17 @@ async function main() {
   ok('modo solo inicia com 1 jogador', !si.error, si.error)
   await rpc(A, 'fd_definir_formacao', { p_sala_id: sId, p_formacao: '4-2-3-1' })
   let s = (await estadoDe(A, sId)).estado
-  ok('solo: draft abre direto', s.fase === 'draft' && s.rodada === 1)
-  for (let r = 1; r <= 11; r++) {
-    s = (await estadoDe(A, sId)).estado
-    await esperaAte(s.escolha_ini)
-    const x = await escolhePrimeira(A, sId)
-    if (!x?.r.data?.ok) { ok(`solo rodada ${r}`, false, x?.r.error); break }
-  }
-  s = (await estadoDe(A, sId)).estado
-  ok('solo: 11 rodadas terminam na tatica', s.fase === 'tatica')
+  l = s.leilao
+  ok('solo: mercado abre direto', s.fase === 'draft' && l?.solo === true && l.lotes_max === 45, JSON.stringify(l))
+  if (agora() < Date.parse(l.abre_em)) await dorme(Date.parse(l.abre_em) - agora() + 200)
+  const caro = await rpc(A, 'fd_leilao_lance', { p_sala_id: sId, p_lote: l.lote, p_jogada: l.jogada, p_valor: l.abertura + 1 })
+  ok('solo: valor acima da abertura recusado', caro.data?.ok === false && caro.data.motivo === 'valor', caro.error ?? JSON.stringify(caro.data))
+  violacoes = []
+  s = await jogarLeilao([A], sId, { aCadaEstado: invariantes })
+  ok('solo: mercado termina na tatica', s.fase === 'tatica')
+  ok('solo: saldo e teto respeitados', violacoes.length === 0, violacoes.slice(0, 3).join(' | '))
+  const meu = (await rpc(A, 'fd_times', { p_sala_id: sId })).data[0]
+  ok('solo: 11 titulares e 4 reservas', meu.picks.length === 11 && meu.banco.length === 4)
 
   console.log(falhas ? `\n${falhas} falha(s)` : '\ntudo certo')
   process.exit(falhas ? 1 : 0)

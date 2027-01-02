@@ -1,10 +1,11 @@
-// Teste ponta a ponta do campeonato do Draft FC contra o Supabase real: 2 humanos fazem o draft, o campeonato é
+// Teste ponta a ponta do campeonato do Draft FC contra o Supabase real: 2 humanos fazem o leilão, o campeonato é
 // montado com bots de clubes reais e roda até o campeão (grupos + mata-mata), publicando etapa por etapa
 // exatamente como os celulares fazem (versão otimista, "continuar", simulação completa só dos jogos com humano).
 //
 //   node --env-file=.env scripts/e2e-torneio.mjs [tamanho=8] [modo=historico] [liga]
 import { createClient } from '@supabase/supabase-js'
 import { avancarEtapa, criarTorneio, etapaAtual, etapaTemResultado, humanosAtivos, simularEtapaAtual, tabelaDoGrupo } from '../src/components/futebol/torneio.js'
+import { jogarLeilao } from './lib-leilao.mjs'
 
 const [tamanho = '8', modo = 'historico', liga = null] = process.argv.slice(2)
 const URL = process.env.VITE_SUPABASE_URL
@@ -39,23 +40,6 @@ async function esperaErro(nome, promessa, trecho) {
   ok(nome, !!error && error.toLowerCase().includes(trecho.toLowerCase()), `erro recebido: ${error}`)
 }
 const estadoDe = async (j, salaId) => (await j.c.from('salas').select('estado').eq('id', salaId).single()).data.estado
-const esperaAte = async (iso) => {
-  const ms = new Date(iso).getTime() - Date.now()
-  if (ms > 0) await dorme(ms + 150)
-}
-
-async function escolhePrimeira(j, salaId) {
-  const pulados = new Set()
-  for (let t = 0; t < 8; t++) {
-    const { data: lista } = await j.c.rpc('fd_elegiveis', { p_sala_id: salaId })
-    const o = (lista ?? []).find((x) => !x.pego_por && x.slots.length > 0 && !pulados.has(x.pid))
-    if (!o) return
-    const { data: r } = await j.c.rpc('fd_escolher', { p_sala_id: salaId, p_slot: o.slots[0], p_pid: o.pid })
-    if (r?.ok) return
-    pulados.add(o.pid)
-  }
-}
-
 async function main() {
   const A = await jogador('Ana')
   const B = await jogador('Beto')
@@ -69,13 +53,8 @@ async function main() {
   await rpc(A, 'fd_definir_formacao', { p_sala_id: salaId, p_formacao: '4-3-3' })
   await rpc(B, 'fd_definir_formacao', { p_sala_id: salaId, p_formacao: '4-4-2' })
 
-  // draft rápido: os dois escolhem logo que a roleta acaba
-  for (let r = 1; r <= 11; r++) {
-    const est = await estadoDe(A, salaId)
-    if (est.rodada !== r) break
-    await esperaAte(est.escolha_ini)
-    await Promise.all([A, B].map((j) => escolhePrimeira(j, salaId)))
-  }
+  // leilão rápido: quem está na vez compra no mínimo, o outro passa
+  await jogarLeilao([A, B], salaId)
   let est = await estadoDe(A, salaId)
   ok('draft terminou na tatica', est.fase === 'tatica', est.fase)
   await rpc(A, 'fd_definir_tatica', { p_sala_id: salaId, p_tatica: 'ofensiva' })
@@ -109,6 +88,7 @@ async function main() {
   ok('escudo da Ana vai pro time dela', tA.escudo?.forma === 'hexagono' && tA.escudo?.sigla === 'ANA' && tA.sigla === 'ANA', JSON.stringify(tA.escudo))
   ok('quem nao montou escudo fica sem (o app gera um estavel)', tB.escudo == null)
   ok('todo time tem 11 jogadores', times.every((t) => t.picks.length === 11))
+  ok('humanos levam os 4 reservas', times.filter((t) => t.tipo === 'humano').every((t) => t.banco?.length === 4))
   ok('bots sao clubes reais com sigla', times.filter((t) => t.tipo === 'bot').every((t) => t.sigla && t.clube_id))
   if (modo === 'liga') ok('bots so da liga escolhida', times.filter((t) => t.tipo === 'bot').every((t) => t.liga === liga))
   console.log(`      bots: ${times.filter((t) => t.tipo === 'bot').map((t) => `${t.sigla}(${t.overall})`).join(' ')}`)

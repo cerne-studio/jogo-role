@@ -10,6 +10,10 @@ Registro de alterações. Mais recente no topo.
 
 ---
 
+## 2026-12-30 — Claude
+- Draft FC: a roleta de letras virou **leilão** (`draft/DraftLeilao.jsx`, `leilaoUtils.js`): 100 moedas, 11 titulares + 4 reservas, lances em turnos de 10 s; sozinho vira mercado (compra ou passa). Com 8 pessoas passa de 1 hora.
+- Precisa da `db/046_draft_leilao.sql`; scripts `bots-draft`/`e2e-*` adaptados (não executados).
+
 ## 2026-12-26 — Claude
 - Brasil Party, mapa **Volta ao Brasil** (`dados/brasil.js`, `cena/cenario/{brasil,chaoBrasil,montador}.js`): 55 casas em 3D, saída de três caminhos no Rio, eventos com o visual de cada região. `brasil-pecas.js` é gerado de `docs/REGIOES.md` por `scripts/gerar-brasil-party.mjs`. Santos segue disponível no lobby.
 - De 4 a 8 jogadores, 18 minigames novos (21 no sorteio), mais equipes e 1 contra todos. Personagem escolhido no celular, sem repetir.

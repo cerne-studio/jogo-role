@@ -296,7 +296,7 @@ end $$;
 do $$
 declare
   out text := ''; p uuid[]; sid uuid; rr jsonb; m int; i int; k int; passos int; e jsonb; u uuid; c int; dup boolean;
-  cartas int[]; j int; pid int; slot int; v int;
+  cartas int[]; j int; v int;
 
 begin
   p := array[gen_random_uuid(), gen_random_uuid(), gen_random_uuid()];
@@ -352,43 +352,45 @@ begin
       format('pdf partida %s: terminou em 3 pontos, jogada dobrada recusada (rodada %s)', m, pg_temp.st(sid)->>'rodada'));
   end loop;
 
-  -- Draft: jogadores e clubes de mentira (o banco de teste não tem a carga); 11 escolhas, tática e campeonato
+  -- Draft: jogadores e clubes de mentira (o banco de teste não tem a carga); leilão, tática e campeonato
   insert into fd_jogadores(pool, id_fonte, nome, nome_completo, letras, posicoes, overall)
-    select 'hist', 900000 + g, 'Teste ' || g, 'Teste ' || g, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-      (select array_agg(distinct a) from fd_formacoes f, unnest(f.slots) s, unnest(fd_aceita(s)) a), 70
-    from generate_series(1, 80) g;
+    select 'hist', 900000 + g, 'Teste ' || g, 'Teste ' || g, 'T',
+      case when g % 8 = 0 then array['GK'] else
+        (array['{CB}', '{LB,LWB}', '{RB,RWB}', '{CDM,CM}', '{CM,CAM}', '{LM,LW}', '{RM,RW}', '{ST}', '{CAM,CF}'])[1 + (g - g / 8) % 9]::text[] end,
+      60 + (g * 7) % 33
+    from generate_series(1, 240) g;
   insert into fd_clubes(pool, clube_id, nome, sigla, liga, formacao, overall, picks)
     select 'hist', 900000 + g, 'Clube ' || g, 'C' || g, 'Teste', '4-3-3', 70, '[]'::jsonb from generate_series(1, 8) g;
   for m in 1..3 loop
     perform pg_temp.as_user(p[1]); rr := criar_sala('draft', 'Ana'); sid := (rr->>'sala_id')::uuid;
     for i in 2..3 loop perform pg_temp.as_user(p[i]); perform entrar_sala(rr->>'codigo', 'J' || i); end loop;
     perform pg_temp.as_user(p[1]); perform fd_configurar(sid, 'historico', null, 8); perform iniciar_partida(sid);
-    foreach u in array p loop perform pg_temp.as_user(u); perform fd_definir_formacao(sid, '4-3-3'); end loop;
+    foreach u in array p[1:3] loop perform pg_temp.as_user(u); perform fd_definir_formacao(sid, '4-3-3'); end loop;
     passos := 0; dup := null;
-    while pg_temp.st(sid)->>'fase' = 'draft' and passos < 15 loop
+    while pg_temp.st(sid)->>'fase' = 'draft' and passos < 400 loop
       passos := passos + 1;
-      update salas set estado = jsonb_set(estado, '{escolha_ini}', to_jsonb(now() - interval '1 second')) where id = sid;
-      foreach u in array p loop
-        select j2.pid into pid from fd_jogadores j2 where j2.id_fonte > 900000
-          and not exists (select 1 from fd_escolhas x where x.sala_id = sid and x.jogador_pid = j2.pid) limit 1;
-        select g into slot from generate_series(1, 11) g
-          where not exists (select 1 from fd_escolhas x where x.sala_id = sid and x.user_id = u and x.slot = g) limit 1;
-        perform pg_temp.as_user(u); perform fd_escolher(sid, slot, pid);
+      update salas set estado = jsonb_set(estado, '{leilao,abre_em}', to_jsonb(now() - interval '1 second')) where id = sid;
+      e := pg_temp.st(sid)->'leilao'; u := (e->>'vez')::uuid; perform pg_temp.as_user(u);
+      if e->>'lider' is null then
+        rr := fd_leilao_lance(sid, (e->>'lote')::int, (e->>'jogada')::int, (e->>'abertura')::int);
         if dup is null then
-          begin perform fd_escolher(sid, slot, pid); dup := false; exception when others then dup := true; end;
+          dup := (fd_leilao_lance(sid, (e->>'lote')::int, (e->>'jogada')::int, (e->>'abertura')::int + 1)->>'ok')::boolean = false;
         end if;
-      end loop;
+        if not (rr->>'ok')::boolean then perform fd_leilao_passar(sid, (e->>'lote')::int); end if;
+      else
+        perform fd_leilao_passar(sid, (e->>'lote')::int);
+      end if;
     end loop;
-    foreach u in array p loop
+    foreach u in array p[1:3] loop
       exit when pg_temp.st(sid)->>'fase' <> 'tatica';
       perform pg_temp.as_user(u); perform fd_definir_tatica(sid, 'equilibrada');
     end loop;
     e := pg_temp.st(sid);
-    out := out || pg_temp.ok(e->>'fase' = 'prontos' and dup and (select count(*) from fd_escolhas where sala_id = sid) = 33,
-      format('draft partida %s: 33 escolhas e fase prontos (fase %s)', m, e->>'fase'));
+    out := out || pg_temp.ok(e->>'fase' = 'prontos' and dup and (select count(*) from fd_escolhas where sala_id = sid) = 45,
+      format('draft partida %s: 45 compras e fase prontos (fase %s)', m, e->>'fase'));
     perform pg_temp.as_user(p[1]); rr := fd_torneio_preparar(sid); v := (rr->>'versao')::int;
     rr := fd_torneio_publicar(sid, v, '{"campeao":"teste"}'::jsonb, '{}'::jsonb, jsonb_build_array(p[1], p[2], p[3]));
-    foreach u in array p loop perform pg_temp.as_user(u); perform fd_torneio_continuar(sid); end loop;
+    foreach u in array p[1:3] loop perform pg_temp.as_user(u); perform fd_torneio_continuar(sid); end loop;
     e := pg_temp.st(sid);
     out := out || pg_temp.ok(e->>'fase' = 'torneio' and (rr->>'ok')::boolean and (e->>'liberado')::boolean,
       format('draft partida %s: campeonato publicado e liberado', m));

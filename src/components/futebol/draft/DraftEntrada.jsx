@@ -48,11 +48,11 @@ export default function DraftEntrada({ jogo, onSolo, onAmigos, onExit }) {
           <CapaJogo src={CAPAS.draft} foco="78% 50%" className="mt-6" />
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-accent">Draft FC</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight">Como você quer jogar?</h1>
-          <p className="mt-2 text-sm text-secondary">Monte um time por letras, escolha a tática e dispute o campeonato.</p>
+          <p className="mt-2 text-sm text-secondary">Compre 11 titulares e 4 reservas com 100 moedas, escolha a tática e dispute o campeonato.</p>
           <div className="mt-8 flex flex-col gap-3">
             {[
-              { id: 'solo', icon: User, titulo: 'Solo', desc: 'Você contra os bots de clubes reais.' },
-              { id: 'amigos', icon: Users, titulo: 'Com os amigos', desc: 'Cada um no seu celular. Jogador pego por um fica travado pros outros.' },
+              { id: 'solo', icon: User, titulo: 'Solo', desc: 'Mercado sem adversário: compre ou passe cada jogador. Depois, campeonato contra clubes reais.' },
+              { id: 'amigos', icon: Users, titulo: 'Com os amigos', desc: 'Cada um no seu celular, disputando os jogadores no leilão. Com 8 pessoas passa de 1 hora.' },
             ].map((o) => (
               <motion.button
                 key={o.id}

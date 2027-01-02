@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../../../lib/supabase.js'
+import { atrasoDoLeilao, chaveDoAvanco } from './leilaoUtils.js'
 
 // Relógio alinhado com o servidor. Os prazos do draft são horas do banco, então a contagem regressiva usa a
 // diferença entre o relógio do celular e o do servidor (medida com um round trip, metade da ida e volta de folga),
@@ -43,39 +44,51 @@ export function useTick(ms = 100) {
 }
 
 // Quanto passou do prazo da fase atual (ms; negativo = ainda no prazo, null = nada a resolver).
-export function atrasoDaFase(est, agora, userId) {
+export function atrasoDaFase(est, agora) {
   if (!est) return null
   if (est.fase === 'formacao') return agora - Date.parse(est.formacao_ate)
   if (est.fase === 'tatica') return agora - Date.parse(est.tatica_ate)
-  if (est.fase === 'draft') {
-    const feitos = new Set(est.ja_escolheu ?? [])
-    const prazos = Object.entries(est.prazos ?? {}).filter(([u]) => !feitos.has(u))
-    if (prazos.length === 0) return null
-    return agora - (Math.min(...prazos.map(([, p]) => Date.parse(p))) + 2000)
-  }
-  void userId
+  if (est.fase === 'draft') return atrasoDoLeilao(est.leilao, agora)
   return null
 }
 
 // Quando o relógio de alguém estoura, qualquer jogador da sala chama fd_avancar (idempotente no servidor).
 // Cada celular espera um tempinho aleatório pra não chamar todos de uma vez.
-export function useAvancador(salaId, estado, agora, userId) {
+export function useAvancador(salaId, estado, agora) {
   const ultima = useRef(0)
   const espera = useRef(Math.random() * 1200)
+  // leilão: turnos curtos, então checa mais vezes e chama no máximo 1x por jogada (repete só após 1,5 s)
+  const leilao = useRef({ chave: null, quando: 0, jitter: Math.random() * 400 })
   useEffect(() => {
     if (!salaId || !estado) return
-    const t = setInterval(() => {
-      const atraso = atrasoDaFase(estado, agora(), userId)
-      if (atraso == null || atraso < 300 + espera.current) return
-      if (Date.now() - ultima.current < 2000) return
-      ultima.current = Date.now()
-      espera.current = Math.random() * 1200
+    const noLeilao = estado.fase === 'draft'
+    function avancar() {
       supabase.rpc('fd_avancar', { p_sala_id: salaId }).then(({ error }) => {
         if (error) console.warn('fd_avancar:', error.message)
       })
-    }, 500)
+    }
+    const t = setInterval(() => {
+      const atraso = atrasoDaFase(estado, agora())
+      if (atraso == null) return
+      if (noLeilao) {
+        const r = leilao.current
+        const chave = chaveDoAvanco(estado.leilao)
+        if (atraso < r.jitter) return
+        if (r.chave === chave && Date.now() - r.quando < 1500) return
+        r.chave = chave
+        r.quando = Date.now()
+        r.jitter = Math.random() * 400
+        avancar()
+        return
+      }
+      if (atraso < 300 + espera.current) return
+      if (Date.now() - ultima.current < 2000) return
+      ultima.current = Date.now()
+      espera.current = Math.random() * 1200
+      avancar()
+    }, noLeilao ? 200 : 500)
     return () => clearInterval(t)
-  }, [salaId, estado, agora, userId])
+  }, [salaId, estado, agora])
 }
 
 // Times de todos os humanos (picks completos). Recarrega quando `chave` muda (nova escolha, nova rodada).

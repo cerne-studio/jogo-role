@@ -1,9 +1,11 @@
 // Entra numa sala de Draft FC já criada e joga como N "amigos" automáticos (pra testar sozinho, sem outros celulares).
-// Eles escolhem a formação, escolhem o melhor jogador disponível 2–5 s depois da roleta (disputando os mesmos craques
-// que você) e escolhem a tática. Ctrl+C encerra.
+// Eles escolhem a formação, disputam o leilão (cada um tem um limite de quanto paga por jogador, pela nota) e
+// escolhem a tática. Ctrl+C encerra.
 //
 //   node --env-file=.env scripts/bots-draft.mjs <codigo-da-sala> [quantidade=2]
 import { createClient } from '@supabase/supabase-js'
+import { calcularTeto, lanceMinimo } from '../src/components/futebol/draft/leilaoUtils.js'
+import { passoNoLeilao, relogio } from './lib-leilao.mjs'
 
 const [codigo, qtd = '2'] = process.argv.slice(2)
 const URL = process.env.VITE_SUPABASE_URL
@@ -25,7 +27,7 @@ async function bot(nome, i) {
   if (e2) throw new Error(`${nome}: ${e2.message}`)
   console.log(`${nome} entrou na sala ${codigo}`)
   const uid = sessao.user.id
-  const feito = { formacao: false, tatica: false, rodada: 0 }
+  const agora = await relogio(c)
 
   async function estado() {
     const { data } = await c.from('salas').select('estado,status').eq('id', sala.sala_id).single()
@@ -39,22 +41,24 @@ async function bot(nome, i) {
       if (est.fase === 'formacao' && !est.formacoes?.[uid]) {
         await dorme(1500 + Math.random() * 2000)
         await c.rpc('fd_definir_formacao', { p_sala_id: sala.sala_id, p_formacao: FORMACOES[(i + 2) % FORMACOES.length] })
-      } else if (est.fase === 'draft' && est.rodada !== feito.rodada && !(est.ja_escolheu ?? []).includes(uid)) {
-        const espera = new Date(est.escolha_ini).getTime() - Date.now()
-        await dorme(Math.max(0, espera) + 1500 + Math.random() * 3500)
-        const { data: lista } = await c.rpc('fd_elegiveis', { p_sala_id: sala.sala_id })
-        const pulados = new Set()
-        for (let t = 0; t < 6; t++) {
-          const o = (lista ?? []).find((x) => !x.pego_por && x.slots.length > 0 && !pulados.has(x.pid))
-          if (!o) break
-          const { data: r } = await c.rpc('fd_escolher', { p_sala_id: sala.sala_id, p_slot: o.slots[0], p_pid: o.pid })
-          if (r?.ok) {
-            console.log(`${nome} r${est.rodada} (${est.letra}): ${o.nome}`)
-            break
+      } else if (est.fase === 'draft' && est.leilao) {
+        const l = est.leilao
+        const eu = l.part[uid]
+        if (eu && !eu.ausente && l.vez === uid && agora() >= Date.parse(l.abre_em)) {
+          await dorme(800 + Math.random() * 2000)
+          // limite do bot neste jogador: quanto mais nota, mais ele sobe
+          const limite = Math.min(calcularTeto(eu.saldo, eu.comprados, l.compras), l.abertura + Math.max(0, l.jogador.overall - 78) + ((i + l.lote) % 4))
+          const valor = lanceMinimo(l)
+          if (l.lider !== uid && valor <= limite) {
+            const { data: r } = await c.rpc('fd_leilao_lance', { p_sala_id: sala.sala_id, p_lote: l.lote, p_jogada: l.jogada, p_valor: valor })
+            if (r?.ok) console.log(`${nome} lote ${l.lote}: ${valor} em ${l.jogador.nome}`)
+          } else {
+            await c.rpc('fd_leilao_passar', { p_sala_id: sala.sala_id, p_lote: l.lote })
           }
-          pulados.add(o.pid)
+        } else if (l.vez !== uid || eu?.ausente) {
+          // volta da ausência e resolve prazo vencido
+          await passoNoLeilao({ c, id: uid }, sala.sala_id, l, agora)
         }
-        feito.rodada = est.rodada
       } else if (est.fase === 'tatica' && !est.taticas?.[uid]) {
         await dorme(1500 + Math.random() * 3000)
         await c.rpc('fd_definir_tatica', { p_sala_id: sala.sala_id, p_tatica: ['ofensiva', 'equilibrada', 'defensiva'][i % 3] })
@@ -62,13 +66,13 @@ async function bot(nome, i) {
         console.log(`${nome}: draft concluído`)
         return
       } else {
-        // qualquer um da sala resolve prazos estourados; os bots ajudam
+        // qualquer um da sala resolve prazos estourados (e cria o leilão em sala antiga); os bots ajudam
         await c.rpc('fd_avancar', { p_sala_id: sala.sala_id })
       }
     } catch (e) {
       console.warn(`${nome}:`, e.message)
     }
-    await dorme(700)
+    await dorme(400)
   }
 }
 
