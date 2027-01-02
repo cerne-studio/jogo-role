@@ -1,6 +1,7 @@
 import { Users } from 'lucide-react'
 import { urlDaSala } from '../../lib/urlPublica.js'
 import QrCode from './QrCode.jsx'
+import BotaoComoJogar from '../../tutorial/Botao.jsx'
 
 export default function TvLobby({ dados }) {
   const convite = urlDaSala(dados.codigo, dados.jogo)
@@ -24,6 +25,7 @@ export default function TvLobby({ dados }) {
         <QrCode texto={convite} tamanho="20rem" rotulo="QR code para entrar na sala" className="rounded-xl" />
         <p className="mt-6 text-4xl font-bold">Aponte a câmera</p>
         <p className="mt-2 text-3xl text-secondary">ou digite o código {dados.codigo}</p>
+        <BotaoComoJogar id={dados.jogo} className="mt-5 rounded-full border border-border-strong px-6 py-3 text-2xl font-bold" />
       </aside>
     </div>
   )

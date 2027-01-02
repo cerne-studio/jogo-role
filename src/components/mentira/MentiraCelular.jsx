@@ -99,6 +99,11 @@ function Anfitriao({ nome }) {
         <div className="flex flex-col items-center gap-2 rounded-2xl bg-surface p-4 text-center">
           <QrCode texto={url} tamanho="10rem" />
           <p className="text-sm text-secondary">Os outros leem o QR ou entram com <b className="text-accent">{codigo}</b>. Deixe esta tela aberta: é o seu celular que comanda a partida.</p>
+          <div className="flex w-full gap-2">
+            <button type="button" className="flex-1 rounded-xl bg-white/10 p-3 font-bold disabled:opacity-35" disabled={msg.pessoas.length >= 8} onClick={() => mesa.current.adicionarBot()}>+ Bot</button>
+            <button type="button" className="flex-1 rounded-xl bg-white/10 p-3 font-bold disabled:opacity-35" disabled={!msg.pessoas.some((p) => p.bot)} onClick={() => mesa.current.tirarBot()}>− Bot</button>
+          </div>
+          {msg.pessoas.some((p) => p.bot) && <p className="text-xs text-secondary">Mesa com bot é treino: não vale para o ranking.</p>}
         </div>
       )}
       {msg && <Painel visao={msg} eu={eu} mao={msg.voce.mao} enviar={(x) => mesa.current.aoMensagem(eu, x)} />}

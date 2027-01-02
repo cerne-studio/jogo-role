@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { MotionConfig } from 'motion/react'
 import App from './App.jsx'
+import { TutorialDeConvite, idDoConvite } from './tutorial/Botao.jsx'
 
 const PartyEntrada = lazy(() => import('./components/party/PartyEntrada.jsx'))
 const PartyTv = lazy(() => import('./components/party/PartyTv.jsx'))
@@ -27,6 +28,7 @@ createRoot(document.getElementById('root')).render(
     <Suspense fallback={<main className="min-h-[100dvh] bg-[#101014] p-6 text-white">Abrindo…</main>}>
       <MotionConfig reducedMotion="user">
         <RotaParty />
+        <TutorialDeConvite id={idDoConvite(window.location.search)} />
       </MotionConfig>
     </Suspense>
   </StrictMode>,

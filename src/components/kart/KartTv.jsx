@@ -21,6 +21,7 @@ import Configurar from './tela/Configurar.jsx'
 import { retratoKart, retratoPiloto } from './tela/imagens.js'
 import { CONFIG_PADRAO, criarPartida, encerrarCorrida, limparConfig, pistaAtual, proximaCorrida } from './tela/partida.js'
 import { Ajustes, Deitado, Volante, gravarAjustes, lerAjustes } from './KartControle.jsx'
+import BotaoComoJogar from '../../tutorial/Botao.jsx'
 
 const TECLADO = 'teclado'
 // jogador deste computador (teclado ou controle): não existe celular do outro lado
@@ -400,6 +401,7 @@ export default function KartTv({ onSair, celular, sensor, som: somInicial, tvGer
           <div className="grid min-h-full grid-cols-1 content-center gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(300px,1fr)]">
             <div>
               <h1 className="text-6xl font-black italic leading-none tracking-tight text-white" style={{ textShadow: '0 5px 0 #ff2f6d' }}>NITRO <span className="text-[#ffd23a]">RUMBLE</span></h1>
+              <BotaoComoJogar id="kart" className="mt-4 rounded-full bg-white/15 px-5 py-2 font-bold" />
               <div className="mt-6 grid grid-cols-4 gap-2.5">
                 {Array.from({ length: MAX }, (_, i) => i).map((i) => {
                   const j = jogadores[i]

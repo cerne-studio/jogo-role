@@ -8,6 +8,7 @@ import QrCode from '../tv/QrCode.jsx'
 import EspacoAnuncio from '../EspacoAnuncio.jsx'
 import { urlDaTv } from '../../lib/urlPublica.js'
 import { ACAO, Bloco, TelaColunas } from '../core/Tela.jsx'
+import BotaoComoJogar from '../../tutorial/Botao.jsx'
 
 // Cor estável por nome (o mesmo jogador tem sempre a mesma cor)
 function corDoNome(nome) {
@@ -109,6 +110,7 @@ export default function SalaLobby({ salaId, userId, capa, codigo, jogadores, sou
         </Bloco>
 
         <Bloco area="dir2">
+        <BotaoComoJogar className="mt-6 min-h-[44px] w-full rounded-xl border border-border-strong bg-surface px-4 py-3 text-sm font-semibold text-secondary" />
         {children}
 
         {!podeIniciar && (

@@ -11,6 +11,12 @@ Registro de alterações. Mais recente no topo.
 ---
 
 ## 2027-01-02 — Claude
+- "Como jogar" em todos os jogos: texto antes de começar e vídeo animado com narração em português (também nos convites por QR e nos lobbies).
+- Capas ilustradas novas para Mar de Mentiras, Brasil Party e Nitro Rumble.
+- Mar de Mentiras ganhou bots (mesa com bot não vale para o ranking).
+- Regra no projeto e teste no deploy: jogo sem capa ou sem tutorial não publica.
+
+## 2027-01-02 — Claude
 - Jogo novo **Mar de Mentiras** (blefe com roleta no porão de um navio): TV em 3D + celulares, ou só celulares; 2 a 8 jogadores.
 - **Regra do projeto:** todo jogo vale para o competitivo (`CLAUDE.md`/`AGENTS.md` + `npm run test:competitivo`, que trava o deploy).
 - Draft FC, Nitro Rumble, Brasil Party e Mar de Mentiras ligados ao ranking. **Falta aplicar `db/046_competitivo_todos.sql`** no SQL Editor; até lá funcionam, mas não contam.

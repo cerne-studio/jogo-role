@@ -5,6 +5,9 @@ import ContaTela from './components/conta/ContaTela.jsx'
 import HistoricoTela from './components/conta/HistoricoTela.jsx'
 import { JOGOS_TV_LISTA } from './lib/jogosTv.js'
 import { CAPAS, FOCOS } from './assets/role/index.js'
+import { JogoAtual } from './tutorial/Botao.jsx'
+
+const ComoJogar = lazy(() => import('./tutorial/ComoJogar.jsx'))
 
 // Cada jogo vira um pedaço separado do site: a Home abre rápido e o celular só baixa o jogo que for usar.
 const JOGOS_PASSA = {
@@ -82,6 +85,7 @@ export default function App() {
   const [players, setPlayers] = useState([])
   const [conviteUsado, setConviteUsado] = useState(false)
   const [tvAberta, setTvAberta] = useState(null)
+  const [aprender, setAprender] = useState(null) // tutorial aberto antes de começar
   const emJogoRef = useRef(null)
   emJogoRef.current = ['setup', 'game', 'carreira'].includes(screen) ? (selectedGame?.id ?? 'jogo') : null
 
@@ -108,17 +112,27 @@ export default function App() {
         return
       }
       setTvAberta(evento.state?.tv ?? null)
+      setAprender(null)
       goHome()
     }
     window.addEventListener('popstate', aoVoltar)
     return () => window.removeEventListener('popstate', aoVoltar)
   }, [goHome])
 
+  // todo jogo mostra o "como jogar" antes de começar
   function abrir(game) {
+    window.history.pushState({ tutorial: game.id }, '')
+    setAprender(game)
+  }
+
+  const fecharTutorial = () => window.history.back()
+
+  function comecar(game) {
+    setAprender(null)
     // o tabuleiro tem rota própria (?party), fora da navegação interna do App
     if (game.id === 'mentira') return window.location.assign(`${import.meta.env.BASE_URL}?mentira=`)
     if (game.id === 'party') return window.location.assign(`${import.meta.env.BASE_URL}?party=`)
-    window.history.pushState({ jogo: game.id }, '')
+    window.history.replaceState({ jogo: game.id }, '')
     setSelectedGame(game)
     if (game.id === 'carreira') setScreen('carreira')
     else if (game.multiDispositivo) setScreen('game')
@@ -196,7 +210,10 @@ export default function App() {
 
   const abrirTv = () => window.location.assign(`${import.meta.env.BASE_URL}?tv`)
 
-  if (screen === 'home') return <Home modo={modo} onModo={setModo} onSelectGame={abrir} onAccount={abrirConta} onTv={abrirTv} />
+  if (screen === 'home') return <>
+    <Home modo={modo} onModo={setModo} onSelectGame={abrir} onAccount={abrirConta} onTv={abrirTv} />
+    {aprender && <Suspense fallback={null}><ComoJogar id={aprender.capaDe ?? aprender.id} acao="Jogar" onAcao={() => comecar(aprender)} onFechar={fecharTutorial} /></Suspense>}
+  </>
   if (screen === 'conta') return <ContaTela onBack={voltarDaConta} onHistorico={abrirHistorico} />
   if (screen === 'historico') return <HistoricoTela onBack={voltarDoHistorico} />
 
@@ -204,6 +221,7 @@ export default function App() {
   const Jogo = selectedGame && (JOGOS_CELULARES[chaveOnline] ?? JOGOS_PASSA[selectedGame.id])
 
   return (
+    <JogoAtual.Provider value={selectedGame ? (selectedGame.capaDe ?? selectedGame.id) : null}>
     <Suspense fallback={<Carregando />}>
       {screen === 'carreira' && <NbaCarreira onBack={goHome} />}
 
@@ -226,5 +244,6 @@ export default function App() {
 
       {screen === 'game' && Jogo && (JOGOS_CELULARES[chaveOnline] ? <Jogo onBack={goHome} /> : <Jogo players={players} onBack={goHome} />)}
     </Suspense>
+    </JogoAtual.Provider>
   )
 }

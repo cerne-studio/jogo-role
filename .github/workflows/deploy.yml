@@ -34,8 +34,8 @@ jobs:
 
       - run: npm ci
 
-      # regra do projeto (CLAUDE.md): todo jogo ligado ao competitivo
-      - run: npm run test:competitivo
+      # regras do projeto (CLAUDE.md): todo jogo no competitivo, com capa e tutorial
+      - run: npm run test:jogos
 
       - name: Build
         run: npm run build

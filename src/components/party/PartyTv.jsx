@@ -23,6 +23,7 @@ import { ehControle, lerControles } from '../controle/gamepad.js'
 import { MesaDeControles } from './controles.js'
 import { classificar } from './motor/ranking.js'
 import { abrirPartida, encerrarPartida, placarDe } from '../../lib/competitivo.js'
+import BotaoComoJogar from '../../tutorial/Botao.jsx'
 
 const PartyCena = lazy(() => import('./PartyCena.jsx'))
 const sair = () => window.location.assign(import.meta.env.BASE_URL)
@@ -180,6 +181,7 @@ export default function PartyTv() {
         </div>
       </div>
       <ul className="mt-4 space-y-1 text-white/80">{REGRAS.map(r => <li key={r}>{r}</li>)}</ul>
+      <BotaoComoJogar id="party" className="mt-3 rounded-full bg-white/15 px-5 py-2 font-bold" />
       <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
         <Escolha rotulo="Mapa">{Object.values(tabuleiros).map(t => <Opcao key={t.id} ligada={host.tabuleiroId === t.id} aoTocar={() => configurar({ tabuleiroId: t.id })}>{t.nome}</Opcao>)}</Escolha>
         <Escolha rotulo="Jogadores">

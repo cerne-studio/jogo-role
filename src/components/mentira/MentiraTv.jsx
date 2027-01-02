@@ -12,6 +12,7 @@ import { criarSom } from './cena/som.js'
 import { Camaras } from './Painel.jsx'
 import { MIN_JOGADORES, PLURAIS, dizer } from './motor.js'
 import { enderecoDaMesa, legenda, sair, useDepois } from './comum.js'
+import BotaoComoJogar from '../../tutorial/Botao.jsx'
 
 export default function MentiraTv() {
   const palco = useRef(null), mesa = useRef(null), som = useRef(null), etiquetas = useRef({})
@@ -108,6 +109,12 @@ export default function MentiraTv() {
           <p className="text-lg">Aponte a câmera ou entre em <b>Mar de Mentiras</b> com o código <b className="text-accent">{visao.codigo}</b></p>
           <p className="text-secondary">{visao.pessoas.length} de 8 marujos</p>
           <button type="button" className="w-full rounded-2xl bg-accent p-3 font-display text-xl font-extrabold text-black disabled:opacity-35" disabled={visao.pessoas.length < MIN_JOGADORES} onClick={() => mesa.current.comecar()}>Zarpar!</button>
+          <div className="flex w-full gap-2">
+            <button type="button" className="flex-1 rounded-xl bg-white/15 p-2 font-bold disabled:opacity-35" disabled={visao.pessoas.length >= 8} onClick={() => mesa.current.adicionarBot()}>+ Bot</button>
+            <button type="button" className="flex-1 rounded-xl bg-white/15 p-2 font-bold disabled:opacity-35" disabled={!visao.pessoas.some((p) => p.bot)} onClick={() => mesa.current.tirarBot()}>− Bot</button>
+          </div>
+          {visao.pessoas.some((p) => p.bot) && <p className="text-xs text-secondary">Mesa com bot é treino: não vale para o ranking.</p>}
+          <BotaoComoJogar id="mentira" />
         </aside>
       )}
 

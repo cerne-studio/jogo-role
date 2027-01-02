@@ -130,3 +130,31 @@ test('mesa de TV e mesa de celular não herdam uma a outra', () => {
   assert.equal(Mesa.codigoSalvo(celular), null)
   assert.equal(Mesa.codigoSalvo({ getItem: () => null }, 'dono'), null)
 })
+
+test('bots jogam partidas inteiras sozinhos, sem valer para o ranking', () => {
+  for (let semente = 1; semente <= 25; semente++) {
+    let agora = 0, abertas = 0
+    const mesa = new Mesa({ codigo: 'BOTS', clock: () => agora, sorte: rng(semente), transport: { enviar: () => {} }, competitivo: { abrir: () => { abertas++; return Promise.resolve('x') }, encerrar: () => {} } })
+    mesa.aoEntrar('eu', { nome: 'Eu', local: true })
+    const quantos = 1 + (semente % 7)
+    for (let i = 0; i < quantos; i++) mesa.aoMensagem('eu', { t: 'bot' })
+    assert.equal(mesa.pessoas.length, quantos + 1)
+    assert.ok(mesa.comecar())
+    for (let i = 0; i < 20000 && mesa.jogo.fase !== 'fim'; i++) { agora += 1000; mesa.tique() }
+    assert.equal(mesa.jogo.fase, 'fim', `semente ${semente}`)
+    assert.equal(abertas, 0)
+  }
+})
+
+test('só o dono da mesa põe bot, e gente de verdade toma o lugar de um', () => {
+  const mesa = new Mesa({ codigo: 'BOTS', transport: { enviar: () => {} } })
+  mesa.aoEntrar('eu', { nome: 'Eu', local: true })
+  mesa.aoEntrar('outro', { nome: 'Outro' })
+  mesa.aoMensagem('outro', { t: 'bot' })
+  assert.equal(mesa.pessoas.length, 2)
+  while (mesa.adicionarBot());
+  assert.equal(mesa.pessoas.length, m.MAX_JOGADORES)
+  mesa.aoEntrar('novo', { nome: 'Novo' })
+  assert.equal(mesa.pessoas.length, m.MAX_JOGADORES)
+  assert.ok(mesa.pessoa('novo'))
+})

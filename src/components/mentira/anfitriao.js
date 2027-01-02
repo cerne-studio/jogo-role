@@ -1,5 +1,6 @@
 // A sala: quem entrou, o relógio das fases e as mensagens. Roda na TV ou no celular de quem criou a mesa.
 import * as motor from './motor.js'
+import { decidir, NOMES_BOT } from './bot.js'
 
 export const BICHOS = ['polvo', 'tubarao', 'caranguejo', 'pinguim', 'morsa', 'papagaio', 'sapo', 'gato']
 export const DURACAO = { anuncio: 3600, revelando: 4600, mirando: 4200, disparo: 3600 }
@@ -19,7 +20,7 @@ export class Mesa {
     try {
       const salvo = JSON.parse(storage?.getItem(CHAVE) || 'null')
       if (salvo?.codigo === codigo) {
-        this.pessoas = salvo.pessoas.map((p) => ({ ...p, presente: p.local === true }))
+        this.pessoas = salvo.pessoas.map((p) => ({ ...p, presente: p.local === true || p.bot === true }))
         this.jogo = salvo.jogo
         this.partida = salvo.partida ?? null
       }
@@ -61,6 +62,8 @@ export class Mesa {
       if (this.jogo && this.jogo.fase !== 'fim') { this.transport.enviar(id, { t: 'recusado', motivo: 'Partida em andamento. Entra na próxima!', cheia: true }); return true }
       // no lobby, quem caiu cede a cadeira
       if (this.pessoas.length >= motor.MAX_JOGADORES && !this.jogo) this.pessoas = this.pessoas.filter((x) => x.presente)
+      // gente de verdade toma o lugar de um bot
+      if (this.pessoas.length >= motor.MAX_JOGADORES && !this.jogo) this.tirarBot()
       if (this.pessoas.length >= motor.MAX_JOGADORES) { this.transport.enviar(id, { t: 'recusado', motivo: 'A mesa está cheia.', cheia: true }); return true }
       p = { id, nome: nomeLimpo(dados.nome), bicho: this.bichoLivre(), presente: true, local: !!dados.local }
       this.pessoas.push(p)
@@ -81,6 +84,24 @@ export class Mesa {
 
   aoSair(id) { this.aoSumir(id, true) }
 
+  adicionarBot() {
+    if ((this.jogo && this.jogo.fase !== 'fim') || this.pessoas.length >= motor.MAX_JOGADORES) return false
+    const nome = NOMES_BOT.find((n) => !this.pessoas.some((p) => p.nome === n))
+    if (!nome) return false
+    this.pessoas.push({ id: `bot-${NOMES_BOT.indexOf(nome)}`, nome, bicho: this.bichoLivre(), presente: true, bot: true })
+    this.mudou()
+    return true
+  }
+
+  tirarBot() {
+    if (this.jogo && this.jogo.fase !== 'fim') return false
+    const i = this.pessoas.findLastIndex((p) => p.bot)
+    if (i < 0) return false
+    this.pessoas.splice(i, 1)
+    this.mudou()
+    return true
+  }
+
   tirar(id) {
     if (this.jogo && this.jogo.fase !== 'fim') return
     this.pessoas = this.pessoas.filter((p) => p.id !== id)
@@ -96,7 +117,8 @@ export class Mesa {
     this.desde = this.clock()
     this.partida = null
     const jogo = this.jogo.jogadores
-    this.competitivo?.abrir().then((id) => {
+    // mesa com bot é treino: não vale para o ranking
+    if (!this.pessoas.some((x) => x.bot)) this.competitivo?.abrir().then((id) => {
       if (this.jogo?.jogadores.some((j, i) => j.id !== jogo[i]?.id)) return
       this.partida = id
       this.mudou()
@@ -131,6 +153,8 @@ export class Mesa {
       p.bicho = this.bichoLivre(p.bicho) ?? p.bicho
       this.mudou()
     } else if (m.t === 'comecar') this.comecar()
+    else if (m.t === 'bot' && p.local) this.adicionarBot()
+    else if (m.t === 'tirarBot' && p.local) this.tirarBot()
     else if (m.t === 'lobby' && this.jogo?.fase === 'fim') this.voltarAoLobby()
     // `turno` evita que um toque repetido ou atrasado valha em outra vez
     else if (this.jogo && m.turno === this.jogo.turno) {
@@ -149,6 +173,14 @@ export class Mesa {
     else if (j.fase === 'disparo' && passou >= DURACAO.disparo) this.aplicar(motor.seguir(j, this.sorte))
     else if (j.fase === 'jogando') {
       const p = this.pessoa(j.vez)
+      if (p?.bot) {
+        // pensa um pouco antes de jogar
+        if (passou >= 2200 + ((j.turno * 700) % 1800)) {
+          const jogada = decidir(j, j.vez, this.sorte)
+          this.aplicar(jogada.t === 'duvidar' ? motor.duvidar(j, j.vez) : motor.jogar(j, j.vez, jogada.cartas))
+        }
+        return
+      }
       const sumido = p && !p.presente && this.clock() - Math.max(p.sumiuEm ?? 0, this.desde) >= TEMPO_SUMIDO
       if (sumido || passou >= TEMPO_DA_VEZ) this.aplicar(motor.jogadaAutomatica(j, this.sorte))
     }
@@ -158,7 +190,7 @@ export class Mesa {
   visao() {
     return {
       codigo: this.codigo,
-      pessoas: this.pessoas.filter((p) => this.jogo || p.presente).map((p) => ({ id: p.id, nome: p.nome, bicho: p.bicho, presente: p.presente })),
+      pessoas: this.pessoas.filter((p) => this.jogo || p.presente).map((p) => ({ id: p.id, nome: p.nome, bicho: p.bicho, presente: p.presente, bot: !!p.bot })),
       jogo: motor.publico(this.jogo),
       prazo: this.jogo?.fase === 'jogando' ? Math.max(0, Math.ceil((TEMPO_DA_VEZ - (this.clock() - this.desde)) / 1000)) : null,
     }
@@ -171,7 +203,7 @@ export class Mesa {
 
   enviarPara(id) { this.transport.enviar(id, this.mensagemPara(id)) }
 
-  enviarTodos() { for (const p of this.pessoas) if (p.presente) this.enviarPara(p.id) }
+  enviarTodos() { for (const p of this.pessoas) if (p.presente && !p.bot) this.enviarPara(p.id) }
 
   mudou() {
     this.salvar()
