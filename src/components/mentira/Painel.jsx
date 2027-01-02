@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import MesaCelular from './MesaCelular.jsx'
+import Retrato from './Retrato.jsx'
 import { CAMARAS, MAX_POR_JOGADA, MIN_JOGADORES, PLURAIS, dizer } from './motor.js'
 import { desenharCarta, logoPronto, rotuloDaCarta, temLogo } from './cena/cartas.js'
 import { CORES, ROTULOS } from './cena/bichos.js'
@@ -19,10 +20,6 @@ export function Camaras({ disparos, vivo = true }) {
       ))}
     </span>
   )
-}
-
-export function Bolinha({ bicho, children }) {
-  return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black text-black" style={{ background: CORES[bicho] }}>{children}</span>
 }
 
 const botao = 'w-full rounded-2xl p-4 font-display text-xl font-extrabold disabled:opacity-35'
@@ -45,13 +42,15 @@ export default function Painel({ visao, eu, mao, enviar }) {
     const meu = visao.pessoas.find((p) => p.id === eu)
     return (
       <div className="flex flex-col gap-3">
-        <ul className="flex flex-col gap-2">
+        {/* a tripulação: cada um com o seu retrato, em cartaz de procurado */}
+        <ul className="grid grid-cols-2 gap-3">
           {visao.pessoas.map((p) => (
-            <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-surface p-3">
-              <Bolinha bicho={p.bicho}>{p.nome[0]?.toUpperCase()}</Bolinha>
-              <span className="min-w-0 flex-1 truncate font-bold">{p.nome}{p.id === eu && ' (você)'}</span>
-              <span className="text-sm text-secondary">{ROTULOS[p.bicho]}</span>
-            </li>
+            <motion.li key={`${p.id}-${p.bicho}`} initial={{ opacity: 0, scale: 0.6, rotate: -6 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 220, damping: 16 }}
+              className="flex flex-col items-center gap-1 rounded-3xl border-2 bg-surface px-2 py-4" style={{ borderColor: p.id === eu ? CORES[p.bicho] : 'transparent', background: `radial-gradient(circle at 50% 30%, ${CORES[p.bicho]}55, transparent 70%), var(--bg-surface)` }}>
+              <Retrato bicho={p.bicho} className="h-24 w-24" />
+              <span className="mt-2 max-w-full truncate font-display text-lg font-extrabold">{p.nome}{p.id === eu && ' (você)'}</span>
+              <span className="text-xs text-secondary">{ROTULOS[p.bicho]}</span>
+            </motion.li>
           ))}
         </ul>
         {meu && <button type="button" className={`${botao} bg-white/10`} onClick={() => enviar({ t: 'bicho' })}>Trocar de bicho</button>}

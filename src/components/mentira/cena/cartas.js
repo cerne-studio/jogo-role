@@ -154,12 +154,19 @@ export function desenharCarta(valor) {
   c.fillStyle = '#ffffff'
   c.font = `900 66px ${LETRA}`
   c.fillText(letra, 52, 60)
-  c.save(); c.translate(206, 308); c.rotate(Math.PI); c.fillText(letra, 0, 0); c.restore()
   c.shadowBlur = 0
-  c.fillStyle = cor
-  c.font = `800 24px ${LETRA}`
-  c.letterSpacing = '5px'
-  c.fillText(rotuloDaCarta(valor).toUpperCase(), 130, 250)
+  // o nome numa plaqueta embaixo (a letra de ponta-cabeça ficava estranha)
+  const nome = rotuloDaCarta(valor).toUpperCase()
+  retangulo(c, 34, 280, 188, 48, 12)
+  c.fillStyle = `${cor}2b`
+  c.fill()
+  c.strokeStyle = cor
+  c.lineWidth = 2
+  c.stroke()
+  c.fillStyle = '#ffffff'
+  c.font = `800 26px ${LETRA}`
+  c.letterSpacing = '4px'
+  c.fillText(nome, 130, 305)
   // marca da casa no canto de cima
   c.letterSpacing = '0px'
   if (temLogo()) c.drawImage(logo, 184, 30, 44, 44)

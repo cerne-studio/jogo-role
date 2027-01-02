@@ -11,6 +11,7 @@ Registro de alterações. Mais recente no topo.
 ---
 
 ## 2027-01-02 — Claude
+- Mar de Mentiras no celular: marujos em retrato no lobby e na mesa; carta com plaqueta do nome no lugar da letra de ponta-cabeça.
 - Mar de Mentiras: baralho redesenhado (tecnológico e premium, com a marca da Cerne).
 - Mar de Mentiras: voo das cartas maior e mais longo no celular, inclusive com "reduzir animações" ligado.
 - HINT: tabuleiro com peões, roda redesenhada (toca na carta), desafio sorteado nas cartas de falar. db/047 (pendente no Supabase): regras oficiais, cartas mais difíceis, Papelitos até 10.

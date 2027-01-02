@@ -1,7 +1,7 @@
 // A mesa vista de cima no celular: todo mundo sentado em volta e as cartas voando até o meio.
 // Você sempre fica embaixo, então as suas saem da sua mão e viram no caminho.
 import { MotionConfig, motion } from 'motion/react'
-import { CORES } from './cena/bichos.js'
+import Retrato from './Retrato.jsx'
 import { nomeDe } from './comum.js'
 import { rotuloDaCarta } from './cena/cartas.js'
 
@@ -80,7 +80,10 @@ export default function MesaCelular({ visao, eu, minhas, veredito, imagem }) {
         const vez = jogo.fase === 'jogando' && jogo.vez === j.id
         return (
           <div key={j.id} className={`absolute z-20 flex w-[76px] -translate-x-1/2 -translate-y-1/2 flex-col items-center ${j.vivo ? '' : 'opacity-40'}`} style={{ left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)` }}>
-            <motion.span animate={vez ? { scale: [1, 1.18, 1] } : { scale: 1 }} transition={vez ? { duration: 1.1, repeat: Infinity } : undefined} className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-black text-black shadow-lg ${vez ? 'ring-4 ring-accent' : 'ring-2 ring-black/60'}`} style={{ background: CORES[j.bicho] }}>{j.vivo ? j.cartas : '✕'}</motion.span>
+            <motion.span animate={vez ? { scale: [1, 1.18, 1] } : { scale: 1 }} transition={vez ? { duration: 1.1, repeat: Infinity } : undefined} className="relative">
+              <Retrato bicho={j.bicho} className={`h-12 w-12 ${vez ? 'outline outline-4 outline-offset-4 outline-accent' : ''} ${j.vivo ? '' : 'grayscale'}`} />
+              <span className="absolute -bottom-1 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-black text-black" aria-label={j.vivo ? `${j.cartas} cartas` : 'fora'}>{j.vivo ? j.cartas : '✕'}</span>
+            </motion.span>
             <span className="mt-0.5 max-w-full truncate rounded-full bg-black/80 px-2 text-[11px] font-bold">{j.id === eu ? 'Você' : nomeDe(visao, j.id)}</span>
             <span className="text-[9px] leading-none text-[#ffc933]" aria-label={`${j.disparos} de 6 gatilhos puxados`}>{'●'.repeat(6 - j.disparos)}<span className="text-white/30">{'●'.repeat(j.disparos)}</span></span>
           </div>
