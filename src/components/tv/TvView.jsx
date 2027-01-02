@@ -1,8 +1,9 @@
 import { Crown, Trophy } from 'lucide-react'
 import { LOGO } from '../../assets/role/index.js'
 import HintRoda from '../hint/HintRoda.jsx'
+import HintPlacar from '../hint/HintPlacar.jsx'
 import HintQuadro from '../hint/HintQuadro.jsx'
-import { EQUIPES, MODS, outraEquipe } from '../hint/hintUtils.js'
+import { EQUIPES, MODS, desafioDe, outraEquipe } from '../hint/hintUtils.js'
 import { JOGOS_TV_LISTA } from '../../lib/jogosTv.js'
 import useTvSala from './useTvSala.js'
 import TvPalco from './TvPalco.jsx'
@@ -16,29 +17,15 @@ const NOMES_JOGO = Object.fromEntries(JOGOS_TV_LISTA.map((j) => [j.id, j.nome]))
 // ------------------------------------------------------------------ HINT
 function PlacarGrande({ est, jogadores }) {
   return (
-    <div className="flex flex-col gap-5">
-      {['azul', 'vermelha'].map((eq) => {
-        const pts = est.placar?.[eq] ?? 0
-        const pct = Math.max(0, Math.min(1, pts / est.meta)) * 100
-        const emVez = est.vez === eq && est.fase !== 'fim'
-        return (
-          <div key={eq} className="rounded-3xl border border-border bg-surface px-8 py-6" style={emVez ? { borderColor: EQUIPES[eq].cor } : undefined}>
-            <div className="flex items-end justify-between">
-              <span className="text-4xl font-bold" style={{ color: EQUIPES[eq].cor }}>
-                Equipe {EQUIPES[eq].nome} {emVez && <span className="ml-3 rounded-full bg-white/10 px-4 py-1 text-3xl font-medium text-secondary">vez</span>}
-              </span>
-              <span className="shrink-0 whitespace-nowrap text-7xl font-bold tabular-nums">
-                {pts}
-                <span className="text-3xl text-muted"> / {est.meta}</span>
-              </span>
-            </div>
-            <div className="relative mt-4 h-6 overflow-hidden rounded-full bg-white/10">
-              <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: EQUIPES[eq].cor }} />
-            </div>
-            <p className="mt-3 truncate text-3xl text-muted">{est.equipes[eq].map((id) => nomeDe(jogadores, id)).join(' · ')}</p>
-          </div>
-        )
-      })}
+    <div className="flex flex-col gap-4">
+      <div className="mx-auto w-full" style={{ maxWidth: '52vh' }}>
+        <HintPlacar est={est} />
+      </div>
+      {['azul', 'vermelha'].map((eq) => (
+        <p key={eq} className="truncate text-2xl" style={{ color: EQUIPES[eq].cor }}>
+          {est.equipes[eq].map((id) => nomeDe(jogadores, id)).join(' · ')}
+        </p>
+      ))}
     </div>
   )
 }
@@ -158,6 +145,7 @@ function TvHint({ dados, offset }) {
               </p>
             )}
             {est.fase === 'palpite' && <p className="text-4xl text-accent">Equipe {EQUIPES[outraEquipe(est.vez)].nome}: uma tentativa de palpite!</p>}
+            {desafioDe(est.carta, est.turno) && <p className="rounded-3xl border-4 border-dashed border-accent px-6 py-4 text-center text-4xl font-bold text-accent">{desafioDe(est.carta, est.turno)}</p>}
             <Relogio fim={est.fim} offset={offset} total={total} />
           </div>
         )}

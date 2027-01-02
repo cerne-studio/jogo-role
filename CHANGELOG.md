@@ -11,6 +11,7 @@ Registro de alterações. Mais recente no topo.
 ---
 
 ## 2027-01-02 — Claude
+- HINT: tabuleiro com peões, roda redesenhada (toca na carta), desafio sorteado nas cartas de falar. db/047 (pendente no Supabase): regras oficiais, cartas mais difíceis, Papelitos até 10.
 - Capas de Brasil Party, Nitro Rumble e Mar de Mentiras refeitas no padrão das outras; logo da Cerne animado na do Mar de Mentiras.
 - Mar de Mentiras no celular: mesa vista de cima, zoom na sua vez e cartas saindo da mão e virando até a mesa.
 - "Como jogar" em todos os jogos: texto antes de começar e vídeo animado com narração em português (também nos convites por QR e nos lobbies).

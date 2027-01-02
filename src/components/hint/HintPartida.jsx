@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabase.js'
 import HintRoda from './HintRoda.jsx'
 import HintPlacar from './HintPlacar.jsx'
 import HintQuadro from './HintQuadro.jsx'
-import { EQUIPES, MODS, equipeDe, nomeDe, outraEquipe, useCartaPrivada } from './hintUtils.js'
+import { EQUIPES, MODS, desafioDe, equipeDe, nomeDe, outraEquipe, useCartaPrivada } from './hintUtils.js'
 
 function Relogio({ restante, total }) {
   if (restante === null || restante === undefined) return null
@@ -29,6 +29,17 @@ function ChipMod({ modalidade }) {
     <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold text-black" style={{ background: m.cor }}>
       <Icone className="h-3.5 w-3.5" /> {m.nome}
     </span>
+  )
+}
+
+function Desafio({ est }) {
+  const d = desafioDe(est.carta, est.turno)
+  if (!d) return null
+  return (
+    <p className="mt-3 rounded-2xl border-2 border-dashed border-accent bg-accent-glow px-4 py-3 text-center text-base font-bold text-accent">
+      <span className="block text-[10px] uppercase tracking-widest">Desafio de quem fala</span>
+      {d}
+    </p>
   )
 }
 
@@ -88,19 +99,25 @@ function Selecao({ salaId, est, jogadores, userId, restante }) {
   const bonusOn = est.regras?.bonus !== false
 
   let aviso
-  if (est.obrigatoria_id) aviso = 'Tem carta no último setor: ela é obrigatória e precisa ser jogada.'
+  if (est.obrigatoria_id) aviso = 'Tem carta no +1! obrigatório: é ela que precisa ser jogada.'
   else if (est.reta_ativa) aviso = `Reta final! A equipe ${EQUIPES[est.escolhe].nome} escolhe a carta da equipe ${EQUIPES[est.vez].nome}.`
   else aviso = null
 
   return (
     <>
-      <HintRoda roda={est.roda} zonas={est.zonas} regras={est.regras} obrigatoriaId={est.obrigatoria_id} />
+      <HintRoda
+        roda={est.roda}
+        zonas={est.zonas}
+        regras={est.regras}
+        obrigatoriaId={est.obrigatoria_id}
+        onEscolher={podeEscolher && !ocupado ? (id) => rodar('hint_escolher', { p_sala_id: salaId, p_carta: id }) : undefined}
+      />
       <div className="mt-4">
         <Relogio restante={restante} total={60} />
         <p className="mt-2 text-center text-sm text-secondary">
           {podeEscolher
             ? naVez
-              ? 'Escolha a carta que seu time vai jogar'
+              ? 'Toque na carta que seu time vai jogar'
               : 'Escolha a carta que o adversário vai jogar'
             : `Aguardando ${naVez ? nomeDe(jogadores, est.responsavel) : `a equipe ${EQUIPES[est.escolhe].nome}`} escolher a carta...`}
         </p>
@@ -161,6 +178,7 @@ function Revelacao({ salaId, est, jogadores, userId, restante }) {
         </div>
         <h2 className="mt-3 text-xl font-bold tracking-tight">{est.carta.tema}</h2>
         <p className="mt-1 text-xs text-muted">{m.regra}</p>
+        <Desafio est={est} />
 
         {souResp ? (
           <>
@@ -236,6 +254,7 @@ function Rodada({ salaId, est, jogadores, userId, restante }) {
       <div className="mt-3">
         <Relogio restante={restante} total={est.tempo} />
       </div>
+      <Desafio est={est} />
 
       {desenhar && (
         <div className="mt-3">
@@ -432,6 +451,9 @@ function Resultado({ salaId, est, userId, restante }) {
             A equipe {EQUIPES[est.vencedor_pendente].nome} chegou lá!
           </p>
         )}
+        {!est.vencedor_pendente && !est.desempate && (est.placar?.[r.equipe] ?? 0) >= est.meta && (
+          <p className="mt-4 text-center text-sm font-bold text-accent">A equipe {eq.nome} chegou! A outra ainda tem a última vez.</p>
+        )}
         {!est.vencedor_pendente && est.desempate && <p className="mt-4 text-center text-sm font-bold text-accent">Empate na meta! Turnos extras pra desempatar.</p>}
       </div>
       {desenhar && (
@@ -462,11 +484,14 @@ export default function HintPartida({ salaId, sala, jogadores, userId, restante,
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col px-5 pb-10 pt-6 lg:max-w-4xl xl:max-w-[clamp(72rem,75vw,90rem)] lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-x-8">
       <ExitButton onExit={onExit} mensagem="Você sai da partida. Dá pra voltar com o mesmo código." />
-      <div className="mt-8 flex flex-col gap-3 lg:col-start-1">
-        <HintPlacar est={est} />
+      <div className="order-1 mt-8 lg:col-start-1 lg:row-start-1">
         <TituloVez est={est} jogadores={jogadores} userId={userId} />
       </div>
-      <div className="mt-4 lg:col-start-2 lg:row-start-1">
+      {/* No celular o tabuleiro sobe quando os peões andam e desce na hora de jogar. */}
+      <div className={`mt-4 lg:order-none lg:col-start-1 lg:row-start-2 ${['resultado', 'rotacao'].includes(est.fase) ? 'order-2' : 'order-4'}`}>
+        <HintPlacar est={est} />
+      </div>
+      <div className="order-3 mt-4 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-8">
         {est.fase === 'selecao' && <Selecao salaId={salaId} est={est} jogadores={jogadores} userId={userId} restante={restante} />}
         {est.fase === 'revelacao' && <Revelacao salaId={salaId} est={est} jogadores={jogadores} userId={userId} restante={restante} />}
         {est.fase === 'jogando' && <Rodada salaId={salaId} est={est} jogadores={jogadores} userId={userId} restante={restante} />}

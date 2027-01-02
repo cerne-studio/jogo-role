@@ -96,10 +96,10 @@ export const ROTEIROS = {
     nome: 'HINT',
     passos: [
       p('Duas equipes', 'São duas equipes, azul e vermelha, de quatro a doze pessoas. Na vez da equipe, ela escolhe uma carta da roda.', [['pessoas:Azul*,Azul*,Vermelho,Vermelho'], ['icone:circle|Roda de cartas']]),
-      p('Um jeito só', 'Só uma pessoa vê as respostas. A carta diz como passar as dicas: falando, desenhando, fazendo mímica ou cantarolando.', [['icone:mic|Falar', 'icone:pencil|Desenhar'], ['icone:hand|Mímica', 'icone:music|Cantarolar']]),
+      p('Um jeito só', 'Só uma pessoa vê as respostas. A carta diz como passar as dicas: falando, desenhando, fazendo mímica ou cantarolando. Quem fala ainda cumpre um desafio.', [['icone:mic|Falar', 'icone:pencil|Desenhar'], ['icone:hand|Mímica', 'icone:music|Cantarolar']]),
       p('A palavra proibida', 'Cada resposta acertada vale um ponto. Se disser a palavra proibida, a equipe perde dois pontos.', [['sim:Acertou: +1'], ['nao:Proibida: -2'], ['tempo:90']]),
       p('O palpite do outro time', 'No fim, os adversários têm um palpite: acertar uma que faltou vale um, e descobrir a proibida vale dois. Errar tira um.', [['pessoas:Vermelho*,Vermelho*', 'balao:Já sei!'], ['pontos:+2|se for a proibida']]),
-      p('Quem vence', 'A primeira equipe a chegar na meta vence. Perto do fim, é o adversário que escolhe a sua carta.', [['icone:trophy|Meta de pontos']]),
+      p('Quem vence', 'Cada ponto é uma casa no tabuleiro. A primeira equipe a chegar no fim vence. Perto do fim, é o adversário que escolhe a sua carta.', [['icone:trophy|Meta de pontos']]),
     ],
   },
   palpite: {

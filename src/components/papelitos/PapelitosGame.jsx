@@ -196,7 +196,7 @@ export default function PapelitosGame({ players, onBack }) {
             <span className="w-10 text-center text-3xl font-bold tabular-nums">{quantidade}</span>
             <motion.button
               whileTap={{ scale: 0.9 }}
-              onClick={() => setQuantidade((q) => Math.min(6, q + 1))}
+              onClick={() => setQuantidade((q) => Math.min(10, q + 1))}
               className="flex h-12 w-12 items-center justify-center rounded-xl border border-border-strong"
             >
               <Plus className="h-5 w-5" />
